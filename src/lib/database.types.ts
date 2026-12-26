@@ -495,6 +495,9 @@ isOneToOne: false
                            },
 "video_to_play":
 { Args: { "p_lesson": string,"p_user": string }; Returns: string
+                           },
+"video_totals":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {

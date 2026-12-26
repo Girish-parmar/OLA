@@ -12,7 +12,7 @@ const RIGHT = "admin.assign";
 export default async function SuperLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   const links = viewer?.rights.has(RIGHT)
-    ? [{ href: "/super/roles", title: t("access.people") }, { href: "/super/roles/rights", title: t("access.rights") }]
+    ? [{ href: "/super/roles", title: t("access.people") }, { href: "/super/roles/rights", title: t("access.rights") }, { href: "/super/video", title: t("usage.title") }]
     : [];
   return <StaffShell links={links}><RequireRight viewer={viewer} right={RIGHT}>{children}</RequireRight></StaffShell>;
 }

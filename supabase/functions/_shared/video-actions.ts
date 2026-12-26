@@ -77,3 +77,33 @@ export function getPlayback(admin: SupabaseClient, video: VideoHost | null): Act
     },
   };
 }
+
+const usageInput = z.strictObject({});
+type Totals = { videos: number; seconds: number; bytes: number; deliveryCentsPerGb: number; storageCentsPerGb: number; warningCents: number };
+const GB = 1_000_000_000;
+
+/** Stored video, data delivered this month (UTC) and an estimate of its cost in US cents (CR-6). */
+export function getVideoUsage(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof usageInput> {
+  return {
+    action: "get-video-usage", input: usageInput,
+    access: { kind: "user", permission: "setting.view", userLimit: { max: 60, windowSeconds: HOUR } },
+    ipLimit: { max: 120, windowSeconds: HOUR },
+    async service() {
+      const totals = await callDatabase(admin, "video_totals", {}) as Totals;
+      const today = new Date();
+      let deliveredBytes: number | null = null;
+      let delivery: "ok" | "not_set_up" | "failed" = "not_set_up";
+      try {
+        deliveredBytes = video ? await video.delivered(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)), today) : null;
+        if (deliveredBytes !== null) delivery = "ok";
+      } catch {
+        delivery = "failed"; // The rest of the page is still useful.
+      }
+      const estimateCents = Math.round((totals.bytes / GB) * totals.storageCentsPerGb + ((deliveredBytes ?? 0) / GB) * totals.deliveryCentsPerGb);
+      return {
+        videos: totals.videos, seconds: totals.seconds, storedBytes: totals.bytes, deliveredBytes, delivery,
+        estimateCents, warningCents: totals.warningCents, over: estimateCents >= totals.warningCents,
+      };
+    },
+  };
+}

@@ -34,3 +34,25 @@ describe("Bunny adapter", () => {
     await expect(bunny(keys, answer({})).create("x")).rejects.toThrow("no video ID");
   });
 });
+
+describe("Bunny delivery figures", () => {
+  it("are not asked for without the statistics key", async () => {
+    const request = answer({});
+    expect(await bunny(keys, request).delivered(new Date(0), new Date(1))).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("are read for one pull zone with the statistics key, not the library key", async () => {
+    const request = answer({ TotalBandwidthUsed: 1234 });
+    const host = bunny({ ...keys, statistics: { apiKey: "stats-key", pullZoneId: "99" } }, request);
+    expect(await host.delivered(new Date("2026-12-01T00:00:00Z"), new Date("2026-12-26T00:00:00Z"))).toBe(1234);
+    const [url, init] = request.mock.calls[0]!;
+    expect(String(url)).toBe("https://api.bunny.net/statistics?pullZone=99&dateFrom=2026-12-01T00%3A00%3A00.000Z&dateTo=2026-12-26T00%3A00%3A00.000Z&loadBandwidthUsed=true");
+    expect(init).toMatchObject({ headers: { AccessKey: "stats-key" } });
+  });
+
+  it("fail loudly when the answer holds no figure", async () => {
+    const host = bunny({ ...keys, statistics: { apiKey: "k", pullZoneId: "1" } }, answer({}));
+    await expect(host.delivered(new Date(0), new Date(1))).rejects.toThrow("no bandwidth figure");
+  });
+});

@@ -10,6 +10,8 @@ export function fakeHost() {
     async create() { const id = randomUUID(); host.made.push(id); return id; },
     async state() { return host.next; },
     async uploadTarget(videoId: string) { return { endpoint: "https://video.example.test/tus", headers: { VideoId: videoId } }; },
+    bytes: null as number | null,
+    async delivered() { return host.bytes; },
     async playbackUrl(videoId: string, expires: number) { return `https://player.mediadelivery.net/embed/1/${videoId}?token=test&expires=${expires}`; },
   };
   return host satisfies VideoHost & Record<string, unknown>;

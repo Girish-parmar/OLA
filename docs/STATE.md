@@ -21,7 +21,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
 
 ## Not finished
-- **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark, creator upload screen with resume. Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 122 of 122, database 175 of 175, API 52 of 52, unit 101 of 101. Not built: captions, usage and cost alerts (CR-6, waiting), document uploads with scanning (needs a scanner).
+- **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark, creator upload screen with resume, usage and cost page with a warning (CR-6). Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 125 of 125, database 175 of 175, API 53 of 53, unit 104 of 104. Not built: captions (owner's yes), document uploads with scanning (needs a scanner), email alerts (P17a).
 - P9 NOT RUN: anything against a real Bunny account. No account exists yet. See `docs/design/P9.md` for the set-up and tests.
 - The repository is public. The owner should confirm that is intended and turn on Dependabot alerts.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
@@ -59,4 +59,4 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-The owner's answers on CR-6, captions and the scanner. Then the rest of P9, or P10a (course builder).
+The owner's answers on captions and the scanner, or P10a (course builder).

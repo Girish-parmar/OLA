@@ -196,6 +196,7 @@ Release 1 actions (every action can also return the common codes above):
 | decide-course / publish-course | versionId, decision, comments / versionId | status | INVALID_STATE |
 | create-upload / complete-upload | lessonId, kind, name, size / assetId | upload target / status | VALIDATION_FAILED |
 | get-playback / get-file | lessonId / assetId | short-lived URL or token | FORBIDDEN |
+| get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
 | save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |
 | submit-review / post-question | courseId, rating, body / lessonId, body | record | FORBIDDEN (under 30% progress) |
 | create-order | courseIds, billing | orderId, price lines, provider order | ALREADY_OWNED |

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
-import { completeUpload, createUpload, getPlayback } from "../../supabase/functions/_shared/video-actions.ts";
+import { completeUpload, createUpload, getPlayback, getVideoUsage } from "../../supabase/functions/_shared/video-actions.ts";
 import { admin, person, signedInUser, testPorts, visitorKeys } from "./local";
 import { fakeHost, videoLesson } from "./video-fixtures";
 
@@ -11,6 +11,8 @@ const handlers = {
   complete: createHandler(completeUpload(admin, host), testPorts()),
   play: createHandler(getPlayback(admin, host), testPorts()),
   off: createHandler(getPlayback(admin, null), testPorts()),
+  usage: createHandler(getVideoUsage(admin, host), testPorts()),
+  noKeys: createHandler(getVideoUsage(admin, null), testPorts()),
 };
 async function call(action: keyof typeof handlers, token: string, input: object) {
   const response = await handlers[action](new Request("http://local.test", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ v: 1, ...input }) }));
@@ -77,5 +79,29 @@ describe("video", () => {
     expect((await call("play", learner.token, { lessonId: draft.lessonId })).code).toBe("FORBIDDEN");
     expect((await call("create", creator.token, { lessonId: draft.lessonId, kind: "video", name: "a.mp4", size: 1 })).code).toBe("INVALID_STATE");
     expect((await call("off", visitorKeys.key, { lessonId: draft.lessonId })).code).toBe("FEATURE_DISABLED");
+  });
+});
+
+describe("video usage", () => {
+  it("is for people who may see settings, and warns at the limit", async () => {
+    const boss = await person("super_admin");
+    const creator = await person("creator");
+    clean.push(boss.removeRole, creator.removeRole);
+    for (const token of [creator.token, visitorKeys.key]) {
+      expect(["FORBIDDEN", "UNAUTHENTICATED"]).toContain((await call("usage", token, {})).code);
+    }
+
+    host.bytes = 1_000_000_000_000; // 1,000 GB
+    const before = (await call("usage", boss.token, {})).data!;
+    const stored = (before.storedBytes as number) / 1e9;
+    expect(before).toMatchObject({ delivery: "ok", deliveredBytes: 1e12, warningCents: 6600, over: false, estimateCents: Math.round(stored + 3000) });
+    host.bytes = 3_000_000_000_000;
+    expect((await call("usage", boss.token, {})).data).toMatchObject({ over: true });
+
+    host.bytes = null;
+    expect((await call("usage", boss.token, {})).data).toMatchObject({ delivery: "not_set_up", deliveredBytes: null });
+    expect((await call("noKeys", boss.token, {})).data).toMatchObject({ delivery: "not_set_up" });
+    host.delivered = async () => { throw new Error("down"); };
+    expect((await call("usage", boss.token, {})).data).toMatchObject({ delivery: "failed", deliveredBytes: null });
   });
 });

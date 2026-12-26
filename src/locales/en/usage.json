@@ -1,0 +1,16 @@
+{
+  "usage.title": "Video usage",
+  "usage.intro": "Figures for this month. The cost is an estimate in US dollars before tax; Bunny's bill is the real figure.",
+  "usage.failed": "The figures could not be loaded",
+  "usage.over": "The estimate has reached the warning limit of {limit}.",
+  "usage.limit": "Warning limit",
+  "usage.estimate": "Estimated cost",
+  "usage.delivered": "Data delivered",
+  "usage.notSetUp": "Not set up",
+  "usage.unreadable": "Could not be read",
+  "usage.stored": "Original files stored",
+  "usage.storedHint": "Bunny also keeps smaller copies, so its storage figure is higher.",
+  "usage.videos": "Ready videos",
+  "usage.hours": "Hours of video",
+  "usage.partial": "Delivery is not in this estimate."
+}

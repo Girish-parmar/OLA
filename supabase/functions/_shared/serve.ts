@@ -24,5 +24,8 @@ export function videoFromEnv(): VideoHost | null {
   const libraryId = Deno.env.get("VIDEO_LIBRARY_ID");
   const apiKey = Deno.env.get("VIDEO_API_KEY");
   const tokenKey = Deno.env.get("VIDEO_TOKEN_KEY");
-  return libraryId && apiKey && tokenKey ? bunny({ libraryId, apiKey, tokenKey }) : null;
+  const statsKey = Deno.env.get("VIDEO_STATS_API_KEY");
+  const pullZoneId = Deno.env.get("VIDEO_PULL_ZONE_ID");
+  const statistics = statsKey && pullZoneId ? { apiKey: statsKey, pullZoneId } : undefined;
+  return libraryId && apiKey && tokenKey ? bunny({ libraryId, apiKey, tokenKey, statistics }) : null;
 }

@@ -43,10 +43,10 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** none while there are no uploads.
 - **Owner's reply:** APPROVED, 26 Dec 2026
 
-## CR-6 Video usage and cost figures · PROPOSED
+## CR-6 Video usage and cost figures · APPROVED
 - **Problem:** The P9 task asks for a usage and cost dashboard with alerts. The frozen API list and page map have no action or page for it, and the Bunny keys exist only in Supabase.
 - **Proposed change:** one server action `get-video-usage` (right: `setting.view`) and one page `/super/video` showing minutes stored, data delivered this month from Bunny, an estimated cost, and a warning when it passes a limit. Prices and the limit are settings, not code. Email alerts follow with notifications (P17a).
 - **Screens and tables affected:** `/super`; `settings` rows. **Migration:** new settings rows only.
 - **Risk:** low. The estimate can differ from Bunny's bill.
 - **Alternative:** use Bunny's own dashboard for usage for now.
-- **Owner's reply:**
+- **Owner's reply:** APPROVED, 26 Dec 2026

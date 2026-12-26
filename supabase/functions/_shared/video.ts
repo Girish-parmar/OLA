@@ -5,9 +5,12 @@ export type VideoHost = {
   /** What a browser needs to upload straight to the host, resumably (TUS). Holds no API key. */
   uploadTarget(videoId: string, expires: number): Promise<{ endpoint: string; headers: Record<string, string> }>;
   playbackUrl(videoId: string, expires: number): Promise<string>;
+  /** Bytes delivered between two times, or null when the statistics key is not set. */
+  delivered(from: Date, to: Date): Promise<number | null>;
 };
 
-type BunnyKeys = { libraryId: string; apiKey: string; tokenKey: string };
+/** `statistics` is a separate, account-level key, limited as far as Bunny allows. It may be left out. */
+type BunnyKeys = { libraryId: string; apiKey: string; tokenKey: string; statistics?: { apiKey: string; pullZoneId: string } };
 
 // Bunny's VideoModelStatus numbers. Check them against a real library before launch.
 const READY = [4, 8];
@@ -18,7 +21,7 @@ async function hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function bunny({ libraryId, apiKey, tokenKey }: BunnyKeys, request: typeof fetch = fetch): VideoHost {
+export function bunny({ libraryId, apiKey, tokenKey, statistics }: BunnyKeys, request: typeof fetch = fetch): VideoHost {
   async function call(path: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
     const response = await request(`https://video.bunnycdn.com/library/${encodeURIComponent(libraryId)}${path}`, {
       ...init,
@@ -29,6 +32,18 @@ export function bunny({ libraryId, apiKey, tokenKey }: BunnyKeys, request: typeo
     return await response.json() as Record<string, unknown>;
   }
   return {
+    async delivered(from, to) {
+      if (!statistics) return null;
+      const query = new URLSearchParams({ pullZone: statistics.pullZoneId, dateFrom: from.toISOString(), dateTo: to.toISOString(), loadBandwidthUsed: "true" });
+      const response = await request(`https://api.bunny.net/statistics?${query}`, {
+        headers: { AccessKey: statistics.apiKey, Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error(`Video host statistics answered ${response.status}`);
+      const { TotalBandwidthUsed: bytes } = await response.json() as { TotalBandwidthUsed?: unknown };
+      if (typeof bytes !== "number" || bytes < 0) throw new Error("Video host sent no bandwidth figure");
+      return bytes;
+    },
     async create(title) {
       const { guid } = await call("/videos", { method: "POST", body: JSON.stringify({ title }) });
       if (typeof guid !== "string" || !guid) throw new Error("Video host sent no video ID");

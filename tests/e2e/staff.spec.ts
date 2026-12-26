@@ -3,6 +3,8 @@ import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
 import { assignRole, createRole, revokeRole, updateRole } from "../../supabase/functions/_shared/role-actions.ts";
+import { getVideoUsage } from "../../supabase/functions/_shared/video-actions.ts";
+import { fakeHost } from "../integration/video-fixtures";
 import { admin, person, type RoleKey, testPorts, visitorKeys } from "../integration/local";
 
 const ORIGIN = "http://localhost:3111";
@@ -28,6 +30,7 @@ async function connectActions(page: Page) {
   const handlers = {
     "assign-role": createHandler(assignRole(admin), ports), "revoke-role": createHandler(revokeRole(admin), ports),
     "create-role": createHandler(createRole(admin), ports), "update-role": createHandler(updateRole(admin), ports),
+    "get-video-usage": createHandler(getVideoUsage(admin, Object.assign(fakeHost(), { bytes: 3_000_000_000_000 })), ports),
   };
   await page.route("**/functions/v1/*", async (route) => {
     const request = route.request();
@@ -156,4 +159,14 @@ test("a super admin makes a role, previews the change and saves it", async ({ pa
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("checkbox", { name: `ticket.view for ${name}` })).toBeChecked();
   await expect(page.getByRole("status").filter({ hasText: "Unsaved" })).toHaveCount(0);
+});
+
+test("a super admin sees video usage and the warning", async ({ page, context }) => {
+  await signIn(context, "super_admin");
+  await connectActions(page);
+  await page.goto("/super/video");
+  await expect(page.getByRole("alert").filter({ hasText: "warning limit" })).toHaveText("The estimate has reached the warning limit of $66.00.");
+  await expect(page.getByText("3,000 GB")).toBeVisible();
+  await check(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/P9-usage.png`, fullPage: true });
 });
