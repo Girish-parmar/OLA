@@ -16,10 +16,13 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
 
 ## Waiting for approval
-Nothing.
+| Task | Evidence (run on 26 Dec 2026) |
+| --- | --- |
+| P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
 
 ## Not finished
-- **P8 is in progress.** Built: threat model (`docs/design/P8.md`), protective headers, secret checks for the repository, browser files and logs, lint rules, automatic checks on GitHub. Run on 26 Dec 2026, local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. Waiting for the owner: threat model, scanner choice.
+- **P9:** comparison in `docs/design/P9.md`. Waiting for the owner's provider and DRM choice. File checks and a malware scanner are part of P9 (CR-5).
+- The repository is public. The owner should confirm that is intended and turn on Dependabot alerts.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
 - "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
 - Nothing calls `can_access` yet. P9 (video) and file links must.
@@ -55,4 +58,4 @@ Nothing.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-Finish P8 after the owner's answers, then P9.
+Build P9 after the owner chooses the video provider.
