@@ -1,12 +1,17 @@
-import en from "@/locales/en/common.json";
+import catalogue from "@/locales/en/catalogue.json";
+import common from "@/locales/en/common.json";
+import pages from "@/locales/en/pages.json";
 import hi from "@/locales/hi/common.json";
+
+const en = { ...common, ...catalogue, ...pages };
 
 export type Locale = "en" | "hi";
 export type TextKey = keyof typeof en;
 
 const texts: Record<Locale, Partial<Record<TextKey, string>>> = { en, hi };
 
-/** Falls back to English until a translation exists. */
-export function t(key: TextKey, locale: Locale = "en"): string {
-  return texts[locale][key] ?? en[key];
+/** Fills {name} placeholders. Falls back to English until a translation exists. */
+export function t(key: TextKey, values: Record<string, string | number> = {}, locale: Locale = "en"): string {
+  const text = texts[locale][key] ?? en[key];
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));
 }

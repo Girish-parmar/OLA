@@ -34,6 +34,7 @@ Docker must be running. In a cloud session start it with `dockerd` first.
 
 - `pnpm install`, `pnpm db:start`, `pnpm db:reset` (migrations and made-up seed data), `pnpm db:types` after a schema change
 - `pnpm typecheck`, `pnpm typecheck:functions`, `pnpm lint`, `pnpm build`
-- `pnpm test:unit`, `pnpm test:db`, `pnpm test:integration` (the last two need the local database)
+- `pnpm test:unit`, `pnpm test:db`, `pnpm test:integration`, `pnpm test:e2e` (the last three need the local database)
+- `DESIGN_PREVIEW=1 pnpm start` shows every component at `/design-system`. Without it that page answers 404.
 
 Behind the cloud proxy, run `typecheck:functions` with `DENO_TLS_CA_STORE=system`.

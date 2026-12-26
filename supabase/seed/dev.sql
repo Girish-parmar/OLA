@@ -45,3 +45,8 @@ update public.course_versions set status = 'approved' where id = '00000000-0000-
 update public.course_versions set status = 'published' where id = '00000000-0000-4000-8000-0000000000e1';
 update public.courses set status = 'published', published_version_id = '00000000-0000-4000-8000-0000000000e1'
 where id = '00000000-0000-4000-8000-0000000000d1';
+
+update public.course_versions set subtitle = 'Plan, lay out and finish a poster', level = 'beginner',
+  description = 'A made-up course for local development. It walks through planning a poster, choosing type and preparing it for print.'
+where id = '00000000-0000-4000-8000-0000000000e1';
+update public.courses set is_featured = true where slug = 'sample-poster-design';

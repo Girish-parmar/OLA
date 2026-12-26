@@ -22,7 +22,7 @@ select set_eq($$ select table_name || '.' || column_name from information_schema
   $$ values ('profiles.full_name'), ('profiles.locale') $$, 'only two columns are writable from the browser');
 select set_eq($$ select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace
   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) $$,
-  $$ values ('my_permissions') $$, 'only my_permissions can be called from the browser');
+  $$ values ('my_permissions'), ('catalogue_search'), ('course_detail') $$, 'only the listed functions can be called from the browser');
 select is_empty($$ select p.oid::regprocedure from pg_proc p where p.pronamespace in ('public'::regnamespace, 'app'::regnamespace)
   and not exists (select 1 from unnest(p.proconfig) s where s like 'search_path=%') $$, 'every function fixes its search path');
 

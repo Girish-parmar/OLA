@@ -4,7 +4,13 @@ import { t } from "@/lib/i18n";
 
 describe("texts", () => {
   it("falls back to English", () => {
-    expect(t("app.name", "hi")).toBe("Online Learning Academy");
+    expect(t("app.name", {}, "hi")).toBe("Online Learning Academy");
+  });
+});
+
+describe("placeholders", () => {
+  it("fills values and leaves unknown names visible", () => {
+    expect(t("ui.pageOf", { page: 2 })).toBe("Page 2 of {pages}");
   });
 });
 

@@ -1,1 +1,109 @@
 @import "tailwindcss";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/800.css";
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/noto-sans-devanagari/wght.css";
+
+/* Tokens are frozen in docs/DECISIONS.md section 7. */
+:root {
+  color-scheme: light dark;
+  --background: #fbfcfb;
+  --surface: #ffffff;
+  --foreground: #16211f;
+  --muted: #55625f;
+  --primary: #0f5c5c;
+  --on-primary: #ffffff;
+  --accent: #b45309;
+  --danger: #b3261e;
+  --success: #1b6e3c;
+  --warning: #8a5a00;
+  --input: #7c8a87;
+  --line: color-mix(in srgb, var(--input) 35%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1716;
+    --surface: #172220;
+    --foreground: #e8efed;
+    --muted: #a3b1ae;
+    --primary: #5cc4be;
+    --on-primary: #06201f;
+    --accent: #f5a95b;
+    --danger: #ff9a8f;
+    --success: #7bd39b;
+    --warning: #f0be62;
+    --input: #7a8a87;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-input: var(--input);
+  --color-line: var(--line);
+  /* Exercise-book covers keep the light values in both themes. */
+  --color-cover-teal: #0f5c5c;
+  --color-cover-saffron: #b45309;
+  --color-label: #fbfcfb;
+  --color-label-ink: #16211f;
+
+  --font-sans: "Noto Sans Variable", "Noto Sans Devanagari Variable", sans-serif;
+  --font-heading: "Mukta", "Noto Sans Variable", sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --radius-control: 6px;
+  --radius-card: 10px;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  button:not(:disabled), select, summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* The margin rule of an exercise-book page. Content starts to the right of it. */
+@utility margin-rule {
+  background: linear-gradient(var(--accent), var(--accent)) 27px 0 / 1.5px 100% no-repeat;
+}
+
+/* Blank ruled lines. Decoration only: never put text on top. */
+@utility ruled-lines {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

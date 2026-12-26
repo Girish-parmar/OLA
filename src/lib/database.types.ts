@@ -41,14 +41,14 @@ isOneToOne: false
                   ]
                 },"course_versions": {
                   Row: {
-                    "course_id": string,"created_at": string,"id": string,"outcomes": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
+                    "course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id": string,"created_at"?: string,"id"?: string,"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
+                    "course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
                   }
                   Update: {
-                    "course_id"?: string,"created_at"?: string,"id"?: string,"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
+                    "course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
                   }
                   Relationships: [
                     {
@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"courses": {
                   Row: {
-                    "category_id": string | null,"created_at": string,"creator_id": string,"deleted_at": string | null,"id": string,"published_version_id": string | null,"rating_avg": number | null,"regulated_topic": Database["public"]['Enums']["regulated_topic"] | null,"slug": string,"status": Database["public"]['Enums']["course_status"],"updated_at": string
+                    "category_id": string | null,"created_at": string,"creator_id": string,"deleted_at": string | null,"id": string,"is_featured": boolean,"published_version_id": string | null,"rating_avg": number | null,"regulated_topic": Database["public"]['Enums']["regulated_topic"] | null,"slug": string,"status": Database["public"]['Enums']["course_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"created_at"?: string,"creator_id": string,"deleted_at"?: string | null,"id"?: string,"published_version_id"?: string | null,"rating_avg"?: number | null,"regulated_topic"?: Database["public"]['Enums']["regulated_topic"] | null,"slug": string,"status"?: Database["public"]['Enums']["course_status"],"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"creator_id": string,"deleted_at"?: string | null,"id"?: string,"is_featured"?: boolean,"published_version_id"?: string | null,"rating_avg"?: number | null,"regulated_topic"?: Database["public"]['Enums']["regulated_topic"] | null,"slug": string,"status"?: Database["public"]['Enums']["course_status"],"updated_at"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"created_at"?: string,"creator_id"?: string,"deleted_at"?: string | null,"id"?: string,"published_version_id"?: string | null,"rating_avg"?: number | null,"regulated_topic"?: Database["public"]['Enums']["regulated_topic"] | null,"slug"?: string,"status"?: Database["public"]['Enums']["course_status"],"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"creator_id"?: string,"deleted_at"?: string | null,"id"?: string,"is_featured"?: boolean,"published_version_id"?: string | null,"rating_avg"?: number | null,"regulated_topic"?: Database["public"]['Enums']["regulated_topic"] | null,"slug"?: string,"status"?: Database["public"]['Enums']["course_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -333,8 +333,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_permission":
+            "catalogue_search":
+{ Args: { "p_category"?: string,"p_featured"?: boolean,"p_language"?: string,"p_level"?: Database["public"]['Enums']["course_level"],"p_min_rating"?: number,"p_page"?: number,"p_page_size"?: number,"p_price"?: string,"p_query"?: string,"p_sort"?: string }; Returns: {
+              "category_name": string,"category_slug": string,"creator_name": string,"language": string,"level": Database["public"]['Enums']["course_level"],"price_paise": number,"rating_avg": number,"slug": string,"subtitle": string,"title": string,"total": number,"validity_days": number
+            }[]
+                           },
+"check_permission":
 { Args: { "p_permission": string,"p_user": string }; Returns: boolean
+                           },
+"course_detail":
+{ Args: { "p_slug": string }; Returns: Json
                            },
 "hit_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: {
@@ -357,7 +365,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted"
+            "asset_kind": "document"|"slides"|"caption"|"resource","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -473,7 +481,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"]
           }
         }
 } as const
