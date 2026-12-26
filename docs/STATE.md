@@ -43,6 +43,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - The owner should confirm the default rights in `docs/design/P6.md`: admins have no export rights.
 - Owner to answer Q7 (refund rule) before P13a, and Q9 (named people) before P32a. Q11 only if outside creators sell.
 - High risks K1 to K5 in `DECISIONS.md` section 1.4.
+- K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there. P7 waits for the owner's choice.
 
 ## Next task
 P7 (sign-in, two-step, sessions), started on the owner's instruction on 26 Dec 2026 with P6 still in review.
