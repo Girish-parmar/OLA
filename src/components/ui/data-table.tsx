@@ -23,8 +23,8 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, sort, onSort, f
   return (
     <div className="grid min-w-0 gap-4">
       {filters}
-      {/* Scrolls inside its own box, so the page never moves sideways. */}
-      <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-card border border-line bg-surface">
+      {/* Scrolls inside its own box, so the page never moves sideways. `relative` keeps screen-reader text inside it too. */}
+      <div role="region" aria-label={caption} tabIndex={0} className="relative overflow-x-auto rounded-card border border-line bg-surface">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>

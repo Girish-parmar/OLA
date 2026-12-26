@@ -333,7 +333,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "catalogue_search":
+            "assign_role":
+{ Args: { "p_actor": string,"p_expires_at": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
+                           },
+"catalogue_search":
 { Args: { "p_category"?: string,"p_creator"?: string,"p_featured"?: boolean,"p_language"?: string,"p_level"?: Database["public"]['Enums']["course_level"],"p_min_rating"?: number,"p_page"?: number,"p_page_size"?: number,"p_price"?: string,"p_query"?: string,"p_sort"?: string }; Returns: {
               "category_name": string,"category_slug": string,"creator_name": string,"language": string,"level": Database["public"]['Enums']["course_level"],"price_paise": number,"rating_avg": number,"slug": string,"subtitle": string,"title": string,"total": number,"validity_days": number
             }[]
@@ -365,8 +368,16 @@ isOneToOne: false
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"people_with_roles":
+{ Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
+              "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
+            }[]
+                           },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
+                           },
+"revoke_role":
+{ Args: { "p_actor": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            }
           }
           Enums: {

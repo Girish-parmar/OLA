@@ -5,11 +5,11 @@ import { Dialog as Primitive } from "radix-ui";
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
 
-type DialogProps = { trigger: ReactNode; title: string; description: string; children?: ReactNode };
+type DialogProps = { trigger: ReactNode; title: string; description: string; children?: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void };
 
-export function Dialog({ trigger, title, description, children }: DialogProps) {
+export function Dialog({ trigger, title, description, children, open, onOpenChange }: DialogProps) {
   return (
-    <Primitive.Root>
+    <Primitive.Root open={open} onOpenChange={onOpenChange}>
       <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>
       <Primitive.Portal>
         <Primitive.Overlay className="fixed inset-0 bg-black/60" />

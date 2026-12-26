@@ -6,7 +6,7 @@ const status = JSON.parse(
   execFileSync("pnpm", ["-s", "supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
 ) as { API_URL: string; PUBLISHABLE_KEY: string };
 
-const testMatch = "public.spec.ts";
+const testMatch = ["public.spec.ts", "staff.spec.ts"];
 const PORT = 3111;
 // Made up for each run and shared with the refresh test.
 process.env.E2E_REVALIDATE_SECRET ??= randomBytes(32).toString("hex");

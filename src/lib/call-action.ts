@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { browserDatabase } from "./supabase-browser";
+import { env } from "./env";
+import { t } from "./i18n";
+
+const envelope = z.object({
+  ok: z.boolean(),
+  data: z.unknown(),
+  error: z.object({ code: z.string(), message: z.string() }).nullable(),
+  requestId: z.string(),
+});
+
+/** The message is written for the user. */
+export class ActionError extends Error {
+  constructor(readonly code: string, message: string, readonly requestId?: string) {
+    super(message);
+    this.name = "ActionError";
+  }
+}
+
+/** Calls an Edge Function as the signed-in user. */
+export async function callAction(action: string, input: Record<string, unknown>): Promise<unknown> {
+  const { data } = await browserDatabase().auth.getSession();
+  if (!data.session) throw new ActionError("UNAUTHENTICATED", t("ui.signedOut"));
+  let answer: z.output<typeof envelope>;
+  try {
+    const response = await fetch(`${env.supabaseUrl}/functions/v1/${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: env.supabaseKey, Authorization: `Bearer ${data.session.access_token}` },
+      body: JSON.stringify({ v: 1, ...input }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    answer = envelope.parse(await response.json());
+  } catch {
+    throw new ActionError("NETWORK", t("ui.actionFailed"));
+  }
+  if (answer.error) throw new ActionError(answer.error.code, answer.error.message, answer.requestId);
+  return answer.data;
+}

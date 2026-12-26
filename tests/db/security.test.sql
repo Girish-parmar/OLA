@@ -22,7 +22,7 @@ select set_eq($$ select table_name || '.' || column_name from information_schema
   $$ values ('profiles.full_name'), ('profiles.locale') $$, 'only two columns are writable from the browser');
 select set_eq($$ select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace
   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) $$,
-  $$ values ('my_permissions'), ('catalogue_search'), ('course_detail'), ('creator_list') $$, 'only the listed functions can be called from the browser');
+  $$ values ('my_permissions'), ('catalogue_search'), ('course_detail'), ('creator_list'), ('people_with_roles') $$, 'only the listed functions can be called from the browser');
 select is_empty($$ select p.oid::regprocedure from pg_proc p where p.pronamespace in ('public'::regnamespace, 'app'::regnamespace)
   and not exists (select 1 from unnest(p.proconfig) s where s like 'search_path=%') $$, 'every function fixes its search path');
 
@@ -78,6 +78,8 @@ update user_roles set expires_at = now() - interval '1 second' where user_id = :
 select pg_temp.act_as(:'admin');
 select is((select count(*) from courses), 1::bigint, 'an expired role stops working at once');
 reset role;
+-- A second super_admin, because the last one cannot be suspended (P6)
+insert into user_roles (user_id, role_id, reason) select :'user1', id, 'Second super admin for this test' from roles where key = 'super_admin';
 update profiles set state = 'suspended' where user_id = :'super';
 select pg_temp.act_as(:'super');
 select is_empty('select my_permissions()', 'a suspended super_admin has no permissions');

@@ -17,10 +17,21 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** none before launch, because P21a comes before P32a.
 - **Owner's reply:** APPROVED, build in P21a, 26 Dec 2026
 
-## CR-3 One new profile field for creator page addresses · WAITING FOR OWNER · decide with P5
+## CR-3 One new profile field for creator page addresses · APPROVED
 - **Problem:** The frozen design has the page `/creators/[slug]`, but the `profiles` table has no slug to find a creator by. Using the internal user ID in the address would show it to the public.
 - **Change, built in P5 on the working branch only:** add `profiles.creator_slug` (optional, unique, set by the server only). A creator has no public page until it is filled in.
 - **Screens and tables affected:** creator page, course page, home, sitemap; `profiles`. **Migration:** one new empty column. No data is changed or removed.
 - **Risk:** low. A creator's full name becomes public with their page. The name was already shown on their courses. P9a or P10a must let staff set the address.
 - **If refused:** remove the column and the creator pages before P5 is done.
+- **Owner's reply:** APPROVED, 26 Dec 2026
+
+## CR-4 Two new actions for custom roles · WAITING FOR OWNER · needed for P6
+- **Problem:** The task prompt for P6 asks for custom roles, made by cloning one, and a permission grid that can be saved. The frozen API list (`DECISIONS.md` section 6) has only `assign-role` and `revoke-role`, so nothing could save those two screens.
+- **Proposed change:** add two server actions.
+  - `create-role`: name, role to clone, reason. Returns the new role.
+  - `update-role`: role, rights to add, rights to remove, reason. Returns the new rights.
+- **Safety rules:** only super_admin may use them by default. Nobody can change a role they hold themselves, so the super_admin role cannot be changed by anyone. Every change needs a reason and is saved in the audit log.
+- **Alternative:** build only role assignment and a read-only grid now. New roles such as Support Agent would then need a developer and a migration each time.
+- **Screens and tables affected:** `/super` roles screens; existing tables `roles` and `role_permissions`. **Migration:** no new tables or columns for this change.
+- **Risk:** a wrong change to a role affects everyone who holds it at once. The preview shows how many people that is before saving.
 - **Owner's reply:**

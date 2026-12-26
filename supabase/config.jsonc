@@ -456,6 +456,12 @@
     }
   },
 
+  // Each function checks the session itself (pipeline step 4), so errors keep one format.
+  "functions": {
+    "assign-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "revoke-role": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

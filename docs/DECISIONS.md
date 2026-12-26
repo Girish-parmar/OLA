@@ -1,7 +1,7 @@
 # DECISIONS
 
 **Status: APPROVED and FROZEN** · approved by the owner on 26 Dec 2026
-Changes need a Change Request (section 14). Approved so far: CR-1 and CR-2, in `CHANGE_REQUESTS.md`.
+Changes need a Change Request (section 14). Approved so far: CR-1, CR-2 and CR-3, in `CHANGE_REQUESTS.md`.
 
 Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Still open: Q7 (refund rule), Q9 (named people) and Q11 (creator share, only if outside creators sell).
 
@@ -118,7 +118,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 ### 4.2 Release 1 tables
 | Table | Main columns beyond the standard ones | Created in |
 | --- | --- | --- |
-| profiles | user_id, full_name, dob, state, locale, is_minor | P3 |
+| profiles | user_id, full_name, dob, state, locale, is_minor, creator_slug (CR-3) | P3 |
 | roles, permissions, role_permissions | key, name, is_system; key `module.action`; pair | P3 |
 | user_roles | user_id, role_id, expires_at, reason, granted_by | P3 |
 | audit_logs | actor_id, action, entity, entity_id, before, after, ip, request_id | P3 |
