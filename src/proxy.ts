@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self' ${new URL(env.supabaseUrl).origin}`,
+    // Video files go straight from the browser to the video host.
+    `connect-src 'self' ${new URL(env.supabaseUrl).origin} https://video.bunnycdn.com`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

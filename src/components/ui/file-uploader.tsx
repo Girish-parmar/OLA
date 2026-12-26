@@ -29,7 +29,7 @@ export function FileUploader({ label, types, maxMegabytes, upload }: FileUploade
 
   async function start(file: File | undefined) {
     if (!file || busy) return;
-    if (!(file.type in types)) return setState({ step: "idle", error: t("uploader.wrongType", { types: Object.values(types).join(", ") }) });
+    if (!(file.type in types)) return setState({ step: "idle", error: t("uploader.wrongType", { types: [...new Set(Object.values(types))].join(", ") }) });
     if (file.size > maxMegabytes * 1024 * 1024) return setState({ step: "idle", error: t("uploader.tooLarge", { limit: maxMegabytes }) });
     setState({ step: "uploading", file, percent: 0 });
     try {
@@ -60,7 +60,7 @@ export function FileUploader({ label, types, maxMegabytes, upload }: FileUploade
         <span className="text-sm text-muted">
           <span className="text-primary underline">{t("uploader.choose")}</span> {t("uploader.drop")}
         </span>
-        <span className="text-sm text-muted">{Object.values(types).join(", ")} · {maxMegabytes} MB</span>
+        <span className="text-sm text-muted">{[...new Set(Object.values(types))].join(", ")} · {maxMegabytes} MB</span>
         <input
           id={id}
           type="file"

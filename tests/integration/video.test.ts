@@ -38,6 +38,12 @@ describe("video", () => {
     const upload = await call("create", creator.token, file);
     expect(upload.status).toBe(200);
     expect(upload.data).toMatchObject({ endpoint: "https://video.example.test/tus" });
+    // The same file again carries on; a different one starts a new video.
+    expect((await call("create", creator.token, file)).data!.assetId).toBe(upload.data!.assetId);
+    expect(host.made).toHaveLength(1);
+    expect((await creator.client.rpc("my_video_lessons")).data).toMatchObject([{ lesson_id: draft.lessonId, status: "uploading" }]);
+    expect((await other.client.rpc("my_video_lessons")).data).toEqual([]);
+    expect((await learner.client.rpc("my_video_lessons")).data).toEqual([]);
     expect((await call("play", creator.token, { lessonId: draft.lessonId })).code).toBe("NOT_FOUND"); // not ready
 
     expect((await call("complete", other.token, { assetId: upload.data!.assetId })).code).toBe("NOT_FOUND");

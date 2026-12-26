@@ -34,8 +34,10 @@ export function createUpload(admin: SupabaseClient, video: VideoHost | null): Ac
       const host = need(video);
       // Checked before anything is made at the host, and again when it is recorded.
       const title = await callDatabase(admin, "prepare_video", { p_user: userId, p_lesson: input.lessonId, p_size: input.size });
-      const videoId = await host.create(String(title));
-      const assetId = await callDatabase(admin, "add_video", {
+      const earlier = await callDatabase(admin, "resume_video", { p_user: userId, p_lesson: input.lessonId, p_size: input.size }) as
+        { assetId: string; videoId: string } | null;
+      const videoId = earlier?.videoId ?? await host.create(String(title));
+      const assetId = earlier?.assetId ?? await callDatabase(admin, "add_video", {
         p_user: userId, p_lesson: input.lessonId, p_provider_id: videoId, p_size: input.size, p_ip: ip, p_request_id: requestId,
       });
       return { assetId, ...(await host.uploadTarget(videoId, now() + UPLOAD_SECONDS)) };

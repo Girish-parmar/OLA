@@ -445,6 +445,11 @@ isOneToOne: false
 "my_two_step":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_video_lessons":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "asset_id": string,"course_title": string,"duration_s": number,"lesson_id": string,"lesson_title": string,"max_bytes": number,"status": Database["public"]['Enums']["video_status"]
+            }[]
+                           },
 "note_sign_in":
 { Args: { "p_agent": string,"p_ip": unknown,"p_session": string }; Returns: undefined
                            },
@@ -458,6 +463,9 @@ isOneToOne: false
                            },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
+                           },
+"resume_video":
+{ Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: Json
                            },
 "revoke_role":
 { Args: { "p_actor": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json

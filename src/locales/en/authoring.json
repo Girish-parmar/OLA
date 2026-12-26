@@ -1,0 +1,14 @@
+{
+  "authoring.title": "My courses",
+  "authoring.intro": "Add a video to each video lesson of your drafts. If an upload stops, choose the same file again to carry on.",
+  "authoring.empty.title": "No lessons to add videos to",
+  "authoring.empty.body": "Video lessons in your draft courses will appear here.",
+  "authoring.failed": "Your lessons could not be loaded",
+  "authoring.upload": "Video for {name}",
+  "authoring.replace": "New video for {name}",
+  "authoring.status.none": "No video",
+  "authoring.status.uploading": "Waiting for the file",
+  "authoring.status.processing": "Processing",
+  "authoring.status.ready": "Ready",
+  "authoring.status.failed": "Failed, upload again"
+}
