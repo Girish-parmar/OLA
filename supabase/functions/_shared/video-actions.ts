@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { callDatabase } from "./database.ts";
 import { AppError } from "./errors.ts";
+import { finishFileUpload, type Scanner, startFileUpload } from "./file-uploads.ts";
 import type { ActionConfig } from "./pipeline.ts";
 import type { VideoHost } from "./video.ts";
 
@@ -20,17 +21,24 @@ function need(host: VideoHost | null): VideoHost {
   return host;
 }
 
-const createInput = z.strictObject({
-  lessonId: z.uuid(),
-  kind: z.literal("video"),
-  name: z.string().max(200).regex(/\.(mp4|mov|mkv|webm)$/i, "Use an MP4, MOV, MKV or WebM file."),
-  size: z.number().int().positive(),
-});
+const size = z.number().int().positive();
+const fileName = (pattern: RegExp, message: string) => z.string().max(200).regex(pattern, message);
+
+const createInput = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("video"), lessonId: z.uuid(), name: fileName(/\.(mp4|mov|mkv|webm)$/i, "Use an MP4, MOV, MKV or WebM file."), size }),
+  z.strictObject({ kind: z.literal("document"), lessonId: z.uuid(), name: fileName(/\.pdf$/i, "Use a PDF file."), size }),
+  z.strictObject({ kind: z.literal("slides"), lessonId: z.uuid(), name: fileName(/\.(pdf|pptx)$/i, "Use a PDF or PowerPoint (PPTX) file."), size }),
+  // A thumbnail belongs to the course version, not to a lesson.
+  z.strictObject({ kind: z.literal("thumbnail"), versionId: z.uuid(), name: fileName(/\.(jpe?g|png)$/i, "Use a JPEG or PNG image."), size }),
+]);
 
 export function createUpload(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof createInput> {
   return {
     ...uploader, action: "create-upload", input: createInput,
     async service({ input, userId, ip, requestId }) {
+      if (input.kind !== "video") {
+        return startFileUpload(admin, userId, input.kind, input.kind === "thumbnail" ? input.versionId : input.lessonId, input.size);
+      }
       const host = need(video);
       // Checked before anything is made at the host, and again when it is recorded.
       const title = await callDatabase(admin, "prepare_video", { p_user: userId, p_lesson: input.lessonId, p_size: input.size });
@@ -47,13 +55,15 @@ export function createUpload(admin: SupabaseClient, video: VideoHost | null): Ac
 
 const completeInput = z.strictObject({ assetId: z.uuid() });
 
-/** Asks the host how far it has got. Call again while the answer is "processing". */
-export function completeUpload(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof completeInput> {
+/** Checks an uploaded file, or asks the video host how far it has got. Call again while the answer is "processing". */
+export function completeUpload(admin: SupabaseClient, video: VideoHost | null, scanner: Scanner | null = null): ActionConfig<typeof completeInput> {
   return {
     ...uploader, action: "complete-upload", input: completeInput,
     access: { ...uploader.access, userLimit: { max: 600, windowSeconds: HOUR } },
     ipLimit: { max: 1200, windowSeconds: HOUR },
-    async service({ input, userId }) {
+    async service({ input, userId, ip, requestId }) {
+      const file = await finishFileUpload(admin, scanner, { userId, assetId: input.assetId, ip, requestId });
+      if (file) return file;
       const videoId = await callDatabase(admin, "video_of_upload", { p_user: userId, p_asset: input.assetId });
       const state = await need(video).state(String(videoId));
       const { error } = await admin.from("video_assets").update({ status: state.status, duration_s: state.durationS }).eq("id", input.assetId);

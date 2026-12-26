@@ -59,7 +59,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## P10a (course builder), doing
-Part 1 built: tables, rules and the actions save-course-draft, submit-course, decide-course and publish-course. Local: browser 125 of 125, database 175 of 175, API 55 of 55, unit 104 of 104. Not built: thumbnail and document uploads, builder screens, review screen. Design: `docs/design/P10a.md`. The hosted site needs `SITE_URL` set for Edge Functions.
+Part 1 built: tables, rules and the actions save-course-draft, submit-course, decide-course and publish-course. Local: browser 125 of 125, database 175 of 175, API 55 of 55, unit 104 of 104. Part 2 built: thumbnail and document uploads through create-upload and complete-upload, checked by content, private storage, scan hook (no scanner chosen, so documents stay pending). Now: API 56 of 56, unit 106 of 106. Not built: builder screens, review screen. Design: `docs/design/P10a.md`. The hosted site needs `SITE_URL` set for Edge Functions.
 
 ## Next task
-P10a part 2: thumbnail and document uploads.
+P10a part 3: the builder screens.

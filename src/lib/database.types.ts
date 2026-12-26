@@ -369,6 +369,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"upload_tickets": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"size_bytes"?: number,"storage_key"?: string,"target_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "upload_tickets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"user_roles": {
                   Row: {
                     "created_at": string,"expires_at": string | null,"granted_by": string | null,"id": string,"reason": string,"role_id": string,"updated_at": string,"user_id": string
@@ -470,6 +490,12 @@ isOneToOne: false
 "decide_course":
 { Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
+"drop_upload":
+{ Args: { "p_id": string,"p_user": string }; Returns: undefined
+                           },
+"finish_upload":
+{ Args: { "p_id": string,"p_ip": unknown,"p_request_id": string,"p_scan": Database["public"]['Enums']["scan_status"],"p_user": string }; Returns: undefined
+                           },
 "hit_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: {
               "allowed": boolean,"retry_after_seconds": number
@@ -506,6 +532,9 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
             }[]
+                           },
+"prepare_upload":
+{ Args: { "p_kind": string,"p_size": number,"p_target": string,"p_user": string }; Returns: Json
                            },
 "prepare_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: string
@@ -544,6 +573,9 @@ isOneToOne: false
                            },
 "update_role":
 { Args: { "p_actor": string,"p_add": (string)[],"p_ip": unknown,"p_reason": string,"p_remove": (string)[],"p_request_id": string,"p_role": string }; Returns: Json
+                           },
+"upload_ticket":
+{ Args: { "p_id": string,"p_user": string }; Returns: Json
                            },
 "use_session":
 { Args: { "p_session": string,"p_user": string }; Returns: boolean
