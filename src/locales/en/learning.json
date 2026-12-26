@@ -1,0 +1,12 @@
+{
+  "player.title": "Lesson",
+  "player.frame": "Video: {title}",
+  "player.loading": "Loading the video",
+  "player.unavailable": "This video can't be played",
+  "player.fullscreen": "Full screen",
+  "player.exitFullscreen": "Leave full screen",
+  "player.watermark": "Your email is shown on the video.",
+  "player.lessons": "Lessons",
+  "player.locked": "Available after purchase",
+  "player.back": "Course page"
+}

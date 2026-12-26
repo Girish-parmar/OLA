@@ -49,10 +49,12 @@ export function CoursePage({ course }: { course: CourseDetail }) {
                   </span>
                 </summary>
                 <ol className="border-t border-line">
-                  {section.lessons.map((lesson, position) => (
-                    <li key={position} className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 last:border-0">
+                  {section.lessons.map((lesson) => (
+                    <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 last:border-0">
                       <span className="min-w-0 wrap-anywhere">{lesson.title} <span className="text-sm text-muted">{t(`course.lesson.${lesson.type}`)}</span></span>
-                      {lesson.is_preview && <Badge tone="primary">{t("course.preview")}</Badge>}
+                      {lesson.is_preview && (lesson.type === "video"
+                        ? <Link href={`/learn/${course.slug}/${lesson.id}`} aria-label={`${t("course.watchPreview")}: ${lesson.title}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("course.watchPreview")}</Link>
+                        : <Badge tone="primary">{t("course.preview")}</Badge>)}
                     </li>
                   ))}
                 </ol>

@@ -6,7 +6,7 @@ const status = JSON.parse(
   execFileSync("pnpm", ["-s", "supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
 ) as { API_URL: string; PUBLISHABLE_KEY: string };
 
-const testMatch = ["public.spec.ts", "staff.spec.ts", "identity.spec.ts", "two-step.spec.ts", "devices.spec.ts", "security.spec.ts"];
+const testMatch = ["public.spec.ts", "staff.spec.ts", "identity.spec.ts", "two-step.spec.ts", "devices.spec.ts", "security.spec.ts", "player.spec.ts"];
 const PORT = 3111;
 // Made up for each run and shared with the refresh test.
 process.env.E2E_REVALIDATE_SECRET ??= randomBytes(32).toString("hex");
@@ -26,7 +26,8 @@ export default defineConfig({
     { name: "refresh", testMatch: "refresh.spec.ts", dependencies: ["phone-light", "phone-dark", "desktop"] },
   ],
   webServer: {
-    command: `pnpm build && pnpm start -p ${PORT}`,
+    // Saved course data outlives a database reset and would name lessons that no longer exist.
+    command: `node -e "fs.rmSync('.next/cache/fetch-cache',{recursive:true,force:true})" && pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     env: {

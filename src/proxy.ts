@@ -18,7 +18,8 @@ export async function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(env.captchaSiteKey ? ["frame-src https://challenges.cloudflare.com"] : []),
+    // The video player, and the CAPTCHA when it is switched on.
+    `frame-src https://player.mediadelivery.net${env.captchaSiteKey ? " https://challenges.cloudflare.com" : ""}`,
   ].join("; ");
 
   // Next.js reads the nonce from the request header and adds it to its own scripts.

@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import { type ActionConfig, createHandler } from "./pipeline.ts";
 import { supabasePorts } from "./supabase-ports.ts";
+import { bunny, type VideoHost } from "./video.ts";
 
 function required(name: string): string {
   const value = Deno.env.get(name);
@@ -16,4 +17,12 @@ export function serve<Schema extends z.ZodType>(action: (admin: SupabaseClient) 
   });
   const origins = required("ALLOWED_ORIGINS").split(",").map((origin) => origin.trim()).filter(Boolean);
   Deno.serve(createHandler(action(admin), supabasePorts(admin, origins)));
+}
+
+/** Null until all three video keys are set, so the actions say so instead of failing. */
+export function videoFromEnv(): VideoHost | null {
+  const libraryId = Deno.env.get("VIDEO_LIBRARY_ID");
+  const apiKey = Deno.env.get("VIDEO_API_KEY");
+  const tokenKey = Deno.env.get("VIDEO_TOKEN_KEY");
+  return libraryId && apiKey && tokenKey ? bunny({ libraryId, apiKey, tokenKey }) : null;
 }

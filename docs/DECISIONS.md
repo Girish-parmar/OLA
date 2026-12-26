@@ -277,7 +277,7 @@ Where you enter values, never in chat or git:
 | --- | --- | --- |
 | Backend | Supabase Pro, 2 projects | $25 with $10 compute credit, extra project $10: about $35 ([pricing](https://supabase.com/pricing.md), [example](https://supabase.com/docs/guides/platform/billing-on-supabase.md)) |
 | Site hosting | Vercel Pro, 1 seat | $20, includes $20 usage credit ([docs](https://vercel.com/docs/plans/pro)) |
-| Video | Bunny Stream, **provisional**; you choose in P9 | Asia delivery $0.03/GB, storage $0.03/GB used (the page is unclear), DRM $0.005 per licence ([docs](https://docs.bunny.net/stream/pricing.md)) |
+| Video | Bunny Stream without DRM (owner's choice, P9) | Asia delivery $0.03/GB, storage $0.03/GB used (the page is unclear), DRM $0.005 per licence ([docs](https://docs.bunny.net/stream/pricing.md)) |
 | Email | Resend Pro | $20 for 50,000, then $0.90 per 1,000 ([docs](https://resend.com/pricing.md)) |
 | SMS sign-in codes | MSG91 or similar | ₹0.25 plus 18% GST ([third party](https://echai.ventures/d2c/r/msg91-sms-pricing--t5-d2c-r063)) |
 | Payments | Razorpay | 2% plus GST on the fee, 2.36% of domestic sales ([Razorpay](https://razorpay.com/pricing)). Marketplace split fee not found |

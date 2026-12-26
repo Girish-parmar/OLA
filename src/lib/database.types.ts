@@ -355,13 +355,42 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"video_assets": {
+                  Row: {
+                    "created_at": string,"created_by": string,"duration_s": number | null,"id": string,"lesson_id": string,"provider": string,"provider_id": string,"size_bytes": number,"status": Database["public"]['Enums']["video_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"duration_s"?: number | null,"id"?: string,"lesson_id": string,"provider"?: string,"provider_id": string,"size_bytes": number,"status"?: Database["public"]['Enums']["video_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"duration_s"?: number | null,"id"?: string,"lesson_id"?: string,"provider"?: string,"provider_id"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["video_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_assets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "video_assets_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "assign_role":
+            "add_video":
+{ Args: { "p_ip": unknown,"p_lesson": string,"p_provider_id": string,"p_request_id": string,"p_size": number,"p_user": string }; Returns: string
+                           },
+"assign_role":
 { Args: { "p_actor": string,"p_expires_at": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            },
 "can_access":
@@ -424,6 +453,9 @@ isOneToOne: false
               "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
             }[]
                            },
+"prepare_video":
+{ Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: string
+                           },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
                            },
@@ -449,10 +481,16 @@ isOneToOne: false
                            },
 "use_session":
 { Args: { "p_session": string,"p_user": string }; Returns: boolean
+                           },
+"video_of_upload":
+{ Args: { "p_asset": string,"p_user": string }; Returns: string
+                           },
+"video_to_play":
+{ Args: { "p_lesson": string,"p_user": string }; Returns: string
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted"
+            "asset_kind": "document"|"slides"|"caption"|"resource","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -568,7 +606,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const

@@ -9,9 +9,12 @@ type Limit = { max: number; windowSeconds: number };
  * public:  steps 4 and 5 are skipped.
  * webhook: the signature check replaces steps 4 and 5.
  * user:    signed in, and `permission` is required unless it is null.
+ * optional: visitors are welcome. A signed-in person is named only with a live session and,
+ *          if they need it, the second step; otherwise they are treated as a visitor.
  */
 type Access =
   | { kind: "public" }
+  | { kind: "optional" }
   | { kind: "webhook"; verify(request: Request, rawBody: string): Promise<boolean> }
   | { kind: "user"; permission: string | null; userLimit: Limit };
 
@@ -63,6 +66,13 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
       if (access.kind === "webhook") {
         rawBody = await readBody(request, maxBytes);
         if (!(await access.verify(request, rawBody))) throw new AppError("UNAUTHENTICATED", "Invalid signature.");
+      } else if (access.kind === "optional") {
+        const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+        const session = token ? await ports.authenticate(token) : null;
+        if (session && (await ports.useSession(session.userId, session.sessionId))
+          && (session.level === "aal2" || !(await ports.needsTwoStep(session.userId)))) {
+          userId = session.userId;
+        }
       } else if (access.kind === "user") {
         const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
         const session = token ? await ports.authenticate(token) : null;

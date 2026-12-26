@@ -21,7 +21,8 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
 
 ## Not finished
-- **P9:** comparison in `docs/design/P9.md`. Waiting for the owner's provider and DRM choice. File checks and a malware scanner are part of P9 (CR-5).
+- **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark. Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 119 of 119, database 175 of 175, API 52 of 52, unit 101 of 101. Not built: upload screen, captions and thumbnails, usage and cost alerts, document uploads with scanning.
+- P9 NOT RUN: anything against a real Bunny account. No account exists yet. See `docs/design/P9.md` for the set-up and tests.
 - The repository is public. The owner should confirm that is intended and turn on Dependabot alerts.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
 - "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
@@ -58,4 +59,4 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-Build P9 after the owner chooses the video provider.
+P9 parts 3 and 4. Part 4 needs the owner's scanner choice.

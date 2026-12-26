@@ -28,6 +28,12 @@ export async function callAction(action: string, input: Record<string, unknown>)
 /** Calls an Edge Function that needs no session, such as sign-in. */
 export const callPublicAction = (action: string, input: Record<string, unknown>) => send(action, input, env.supabaseKey);
 
+/** For actions that visitors may use too: sends the session when there is one. */
+export async function callOptionalAction(action: string, input: Record<string, unknown>): Promise<unknown> {
+  const { data } = await browserDatabase().auth.getSession();
+  return send(action, input, data.session?.access_token ?? env.supabaseKey);
+}
+
 async function send(action: string, input: Record<string, unknown>, token: string): Promise<unknown> {
   let answer: z.output<typeof envelope>;
   try {

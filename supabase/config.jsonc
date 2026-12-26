@@ -467,7 +467,10 @@
     "create-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "update-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "sign-in": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "revoke-session": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "revoke-session": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "create-upload": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "complete-upload": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "get-playback": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

@@ -46,7 +46,7 @@ export const courseDetailSchema = z.object({
   outcomes: z.array(z.string()),
   sections: z.array(z.object({
     title: z.string(),
-    lessons: z.array(z.object({ title: z.string(), type: z.enum(["video", "pdf", "article", "slides"]), is_preview: z.boolean() })),
+    lessons: z.array(z.object({ id: z.uuid(), title: z.string(), type: z.enum(["video", "pdf", "article", "slides"]), is_preview: z.boolean() })),
   })),
 });
 export type CourseDetail = z.output<typeof courseDetailSchema>;

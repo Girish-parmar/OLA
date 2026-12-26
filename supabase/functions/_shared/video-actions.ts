@@ -1,0 +1,77 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { callDatabase } from "./database.ts";
+import { AppError } from "./errors.ts";
+import type { ActionConfig } from "./pipeline.ts";
+import type { VideoHost } from "./video.ts";
+
+/** A playback link must be used to start watching within this time. */
+export const PLAYBACK_SECONDS = 300;
+/** An interrupted upload can be resumed for this long. */
+export const UPLOAD_SECONDS = 6 * 3600;
+
+const HOUR = 3600;
+// The database functions decide who may add a video: the course's creator or staff who edit courses.
+const uploader = { access: { kind: "user", permission: null, userLimit: { max: 30, windowSeconds: HOUR } }, ipLimit: { max: 60, windowSeconds: HOUR } } as const;
+const now = () => Math.floor(Date.now() / 1000);
+
+function need(host: VideoHost | null): VideoHost {
+  if (!host) throw new AppError("FEATURE_DISABLED", "Video is not set up yet.");
+  return host;
+}
+
+const createInput = z.strictObject({
+  lessonId: z.uuid(),
+  kind: z.literal("video"),
+  name: z.string().max(200).regex(/\.(mp4|mov|mkv|webm)$/i, "Use an MP4, MOV, MKV or WebM file."),
+  size: z.number().int().positive(),
+});
+
+export function createUpload(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof createInput> {
+  return {
+    ...uploader, action: "create-upload", input: createInput,
+    async service({ input, userId, ip, requestId }) {
+      const host = need(video);
+      // Checked before anything is made at the host, and again when it is recorded.
+      const title = await callDatabase(admin, "prepare_video", { p_user: userId, p_lesson: input.lessonId, p_size: input.size });
+      const videoId = await host.create(String(title));
+      const assetId = await callDatabase(admin, "add_video", {
+        p_user: userId, p_lesson: input.lessonId, p_provider_id: videoId, p_size: input.size, p_ip: ip, p_request_id: requestId,
+      });
+      return { assetId, ...(await host.uploadTarget(videoId, now() + UPLOAD_SECONDS)) };
+    },
+  };
+}
+
+const completeInput = z.strictObject({ assetId: z.uuid() });
+
+/** Asks the host how far it has got. Call again while the answer is "processing". */
+export function completeUpload(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof completeInput> {
+  return {
+    ...uploader, action: "complete-upload", input: completeInput,
+    access: { ...uploader.access, userLimit: { max: 600, windowSeconds: HOUR } },
+    ipLimit: { max: 1200, windowSeconds: HOUR },
+    async service({ input, userId }) {
+      const videoId = await callDatabase(admin, "video_of_upload", { p_user: userId, p_asset: input.assetId });
+      const state = await need(video).state(String(videoId));
+      const { error } = await admin.from("video_assets").update({ status: state.status, duration_s: state.durationS }).eq("id", input.assetId);
+      if (error) throw new Error(`Video status not saved (${error.code})`);
+      return state;
+    },
+  };
+}
+
+const playInput = z.strictObject({ lessonId: z.uuid() });
+
+export function getPlayback(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof playInput> {
+  return {
+    action: "get-playback", input: playInput,
+    access: { kind: "optional" },
+    ipLimit: { max: 120, windowSeconds: 300 },
+    async service({ input, userId }) {
+      const videoId = await callDatabase(admin, "video_to_play", { p_user: userId, p_lesson: input.lessonId });
+      const expires = now() + PLAYBACK_SECONDS;
+      return { url: await need(video).playbackUrl(String(videoId), expires), expiresAt: new Date(expires * 1000).toISOString() };
+    },
+  };
+}

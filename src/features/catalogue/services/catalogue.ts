@@ -18,7 +18,7 @@ const searchRows = z.array(courseCardSchema.extend({ total: z.number() }));
  * whenever the shape of the data changes.
  */
 function cached<Args extends (string | number)[], Result>(name: string, read: (...args: Args) => Promise<Result>) {
-  return cache(unstable_cache(read, [name, "v1"], { tags: [CATALOGUE_TAG], revalidate: 300 }));
+  return cache(unstable_cache(read, [name, "v2"], { tags: [CATALOGUE_TAG], revalidate: 300 }));
 }
 
 type SearchOptions = { featured?: boolean; creator?: string; pageSize?: number };
