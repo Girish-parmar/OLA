@@ -34,6 +34,7 @@ export default async function Page({ params }: PageProps<"/courses/[slug]">) {
   return (
     <>
       {/* "<" is escaped so course text can never close the script tag. */}
+      {/* eslint-disable-next-line react/no-danger -- JSON made here, with "<" escaped so it cannot close the tag */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c") }} />
       <CoursePage course={course} />
     </>

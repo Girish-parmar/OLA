@@ -26,6 +26,10 @@ const config = [
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
+  // Logs go through one place in the functions, so secrets cannot be printed by accident.
+  { files: ["src/**", "supabase/functions/**"], ignores: ["supabase/functions/_shared/supabase-ports.ts"], rules: { "no-console": "error" } },
+  // User text must never be put into a page as HTML.
+  { files: ["src/**"], rules: { "react/no-danger": "error" } },
   { files: ["src/features/**"], rules: restrict(crossModule, upAndOut) },
   { files: ["src/features/*/components/**"], rules: restrict(crossModule, upAndOut, database, services) },
   { files: ["src/features/*/hooks/**"], rules: restrict(crossModule, upAndOut, database) },

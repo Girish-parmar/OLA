@@ -13,13 +13,13 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P4a Design system and public pages | Owner approved on 26 Dec 2026, with CR-1 and CR-2 |
 | P5 Search-friendly public pages | Owner approved on 26 Dec 2026, with CR-3 |
 | P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
+| P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
 
 ## Waiting for approval
-| Task | Evidence (run on 26 Dec 2026, local) |
-| --- | --- |
-| P7 Sign-in, sessions, access, for Release 1 | Browser 98 of 98, database 175 of 175, API 50 of 50, unit 86 of 86; type check, lint and function check pass; no known vulnerabilities in packages |
+Nothing.
 
 ## Not finished
+- **P8 is in progress.** Built: threat model (`docs/design/P8.md`), protective headers, secret checks for the repository, browser files and logs, lint rules, automatic checks on GitHub. Run on 26 Dec 2026, local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. Waiting for the owner: threat model, scanner choice.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
 - "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
 - Nothing calls `can_access` yet. P9 (video) and file links must.
@@ -55,4 +55,4 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-P8 (security hardening), after the owner approves P7.
+Finish P8 after the owner's answers, then P9.

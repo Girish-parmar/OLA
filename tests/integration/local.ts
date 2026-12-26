@@ -5,9 +5,9 @@ import type { Ports } from "../../supabase/functions/_shared/ports.ts";
 import { supabasePorts } from "../../supabase/functions/_shared/supabase-ports.ts";
 
 // Keys come from the running local stack, so none are stored here.
-const status = JSON.parse(
+export const status = JSON.parse(
   execFileSync("pnpm", ["-s", "supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
-) as { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string };
+) as { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string; SERVICE_ROLE_KEY?: string; JWT_SECRET?: string };
 
 if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(status.API_URL)) throw new Error("These tests only run against a local database");
 
