@@ -1,6 +1,6 @@
 # TASKS
 
-Proposed with Stage 0. Full requirements for each task are in `docs/TASK_PROMPTS.md` under the P number. A letter marks the release part (P17a, then P17b).
+Approved by the owner on 26 Dec 2026. Full requirements for each task are in `docs/TASK_PROMPTS.md` under the P number. A letter marks the release part (P17a, then P17b).
 
 - **Status:** `todo`, `doing`, `review`, `done`, `blocked`. Only the owner moves a task to `done`.
 - **Order:** top to bottom. A task starts only when everything in "Depends on" is `done`.
@@ -24,12 +24,12 @@ Proposed with Stage 0. Full requirements for each task are in `docs/TASK_PROMPTS
 ## Stage 0
 | ID | Release | Module | Task | Depends on | Files/tables | Acceptance check | Validation rules | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S0 | 0 | planning | Audit and plan | none | docs/*, CLAUDE.md, .env.example | Owner replies APPROVED | Every task row complete; anything unchecked marked | review |
+| S0 | 0 | planning | Audit and plan | none | docs/*, CLAUDE.md, .env.example | Owner replies APPROVED | Every task row complete; anything unchecked marked | done |
 
 ## Release 1
 | ID | Release | Module | Task | Depends on | Files/tables | Acceptance check | Validation rules | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P2 | 1 | planning | Confirm release scope, costs, success measures | S0 | docs/DECISIONS.md sections 11 and 12 | Scope approved by owner | Each release lists screens, tables, services, cost, measure | todo |
+| P2 | 1 | planning | Confirm release scope, costs, success measures | S0 | docs/RELEASES.md | Scope approved by owner | Each release lists screens, tables, services, cost, measure | review |
 | P3 | 1 | foundation | Project skeleton, core database, middleware, test setup | P2 | src/*, supabase/functions/_shared, identity and course tables (4.2) | Migrations run clean on an empty database; a user cannot read another's records | RLS on every table; invalid status changes rejected; seed people are made up | todo |
 | P4a | 1 | catalogue | Design system and public pages (home, catalogue, course, about, contact, errors) | P3 | src/components/ui, src/app/(public), features/catalogue | No sideways scroll at 360 px; Lighthouse accessibility and SEO 90+ | Filters allow-listed and kept in URL; contact form rate limited; no invented testimonials | todo |
 | P5 | 1 | catalogue | Pre-rendered pages, sitemap, refresh on publish | P4a | src/app/(public), api/revalidate, sitemap, robots | Raw HTML of a course page holds title, description, syllabus | Refresh request signed and under 5 minutes old; only published courses listed | todo |

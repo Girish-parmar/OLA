@@ -1,7 +1,9 @@
 # DECISIONS
 
-**Status: PROPOSED** · Stage 0 · 26 Dec 2026
-Only the owner changes this to APPROVED. Once approved it is FROZEN, and changes need a Change Request (section 14).
+**Status: APPROVED and FROZEN** · approved by the owner on 26 Dec 2026
+Changes need a Change Request (section 14).
+
+Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Still open: Q7 (refund rule), Q9 (named people) and Q11 (creator share, only if outside creators sell).
 
 Sources: `docs/Academy-Master-Prompt.md` (the contract, "MP") and `docs/TASK_PROMPTS.md` (details, "TP").
 R1, R2 and R3 are the releases defined in TP P2.
