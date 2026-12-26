@@ -36,6 +36,15 @@ export function Input({ label, hint, error, className, ...props }: FieldProps & 
   );
 }
 
+export function Textarea({ label, hint, error, className, ...props }: FieldProps & Omit<ComponentProps<"textarea">, "id">) {
+  const id = useId();
+  return (
+    <Field id={id} label={label} hint={hint} error={error} required={props.required}>
+      <textarea id={id} rows={4} className={cn(control, "py-2", className)} {...describe(id, { label, hint, error })} {...props} />
+    </Field>
+  );
+}
+
 export function Select({ label, hint, error, className, ...props }: FieldProps & Omit<ComponentProps<"select">, "id">) {
   const id = useId();
   return (

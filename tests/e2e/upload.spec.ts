@@ -62,6 +62,8 @@ test("a creator uploads a video, after a failed first try, and sees it become re
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await page.getByRole("link", { name: "My courses" }).click();
+  await page.getByRole("link", { name: "Video test course" }).click();
+  for (let step = 0; step < 2; step += 1) await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
   await expect(page.getByText("No video")).toBeVisible();
   await check(page);
