@@ -11,7 +11,8 @@ export const personSchema = z.object({
 });
 export type Person = z.output<typeof personSchema>;
 
-export type Role = { id: string; name: string; rights: string[] };
+/** `held` means the signed-in person has this role, so they may not change it. */
+export type Role = { id: string; key: string; name: string; rights: string[]; held: boolean; people: number };
 
 /** Today's date in India, as YYYY-MM-DD. */
 export function todayInIndia(now = new Date()): string {
@@ -30,6 +31,13 @@ export const assignSchema = z.object({
   reason: reasonSchema,
 });
 export type AssignForm = z.output<typeof assignSchema>;
+
+export const newRoleSchema = z.object({
+  name: z.string().trim().min(2, "access.error.name").max(120, "access.error.name"),
+  cloneRoleId: z.uuid("access.error.role"),
+  reason: reasonSchema,
+});
+export type NewRoleForm = z.output<typeof newRoleSchema>;
 
 export const revokeSchema = z.object({ reason: reasonSchema });
 export type RevokeForm = z.output<typeof revokeSchema>;

@@ -25,7 +25,7 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **If refused:** remove the column and the creator pages before P5 is done.
 - **Owner's reply:** APPROVED, 26 Dec 2026
 
-## CR-4 Two new actions for custom roles · WAITING FOR OWNER · needed for P6
+## CR-4 Two new actions for custom roles · APPROVED
 - **Problem:** The task prompt for P6 asks for custom roles, made by cloning one, and a permission grid that can be saved. The frozen API list (`DECISIONS.md` section 6) has only `assign-role` and `revoke-role`, so nothing could save those two screens.
 - **Proposed change:** add two server actions.
   - `create-role`: name, role to clone, reason. Returns the new role.
@@ -34,4 +34,4 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Alternative:** build only role assignment and a read-only grid now. New roles such as Support Agent would then need a developer and a migration each time.
 - **Screens and tables affected:** `/super` roles screens; existing tables `roles` and `role_permissions`. **Migration:** no new tables or columns for this change.
 - **Risk:** a wrong change to a role affects everyone who holds it at once. The preview shows how many people that is before saving.
-- **Owner's reply:**
+- **Owner's reply:** APPROVED, 26 Dec 2026

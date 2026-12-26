@@ -16,10 +16,10 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 ## Waiting for approval
 | Task | Evidence (run on 26 Dec 2026, local) |
 | --- | --- |
-| P6 Roles and role assignment | API 28 of 28: every role against every role action, plus writes past the actions. Database 102 of 102: every role against all 42 rights, own role, last super_admin. Browser 80 of 80, unit 73 of 73. Checked once by hand: two super_admins removing each other at the same moment leaves one; the assign-role entry file starts under Deno and refuses a missing session and an unknown website |
+| P6 Roles and role assignment, with custom roles (CR-4) | API 37 of 37: every role against every role action, plus writes past the actions. Database 123 of 123. Browser 83 of 83, unit 73 of 73. Checked once by hand earlier: two super_admins removing each other at the same moment leaves one |
 
 ## Not finished
-- **P6: custom roles and saving the rights grid wait for CR-4.** The grid is read-only.
+- Custom roles cannot be renamed or deleted. Say if you need that (a new change request).
 - Role change notices are queued as `notify_role_changed` jobs. P17a sends them.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
@@ -34,7 +34,6 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Refresh with more than one web server. Each server may keep its own cache; check on the chosen host.
 
 ## Open issues
-- CR-4 (custom roles) needs the owner's decision. See `docs/CHANGE_REQUESTS.md`.
 - Page text for home, about and the four questions is a draft for the owner to check.
 - Catalogue search scans course titles. Review the index when there are thousands of courses (P23b).
 - The IP limit trusts the first `x-forwarded-for` address, which a caller may be able to fake. Check on staging and settle in P8. Per-user limits are not affected.
@@ -46,4 +45,4 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - High risks K1 to K5 in `DECISIONS.md` section 1.4.
 
 ## Next task
-CR-4 if approved (finish P6), then P7 (sign-in, two-step, sessions) after the owner approves P6.
+P7 (sign-in, two-step, sessions), started on the owner's instruction on 26 Dec 2026 with P6 still in review.

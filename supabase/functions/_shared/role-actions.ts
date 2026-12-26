@@ -29,6 +29,34 @@ export function assignRole(admin: SupabaseClient): ActionConfig<typeof assignInp
   };
 }
 
+const reason = change.reason;
+const rights = z.array(z.string().max(100)).max(200);
+const createInput = z.strictObject({ name: z.string().trim().min(2, "Give a name of at least 2 characters.").max(120), cloneRoleId: z.uuid(), reason });
+const updateInput = z.strictObject({ roleId: z.uuid(), add: rights.default([]), remove: rights.default([]), reason });
+
+// Only people who may appoint admins change what roles can do (CR-4).
+const roleAdmin = { ...limits, access: { ...limits.access, permission: "admin.assign" } } as const;
+
+export function createRole(admin: SupabaseClient): ActionConfig<typeof createInput> {
+  return {
+    ...roleAdmin, action: "create-role", input: createInput,
+    service: ({ input, userId, ip, requestId }) =>
+      callDatabase(admin, "create_role", {
+        p_actor: userId, p_name: input.name, p_clone: input.cloneRoleId, p_reason: input.reason, p_ip: ip, p_request_id: requestId,
+      }),
+  };
+}
+
+export function updateRole(admin: SupabaseClient): ActionConfig<typeof updateInput> {
+  return {
+    ...roleAdmin, action: "update-role", input: updateInput,
+    service: ({ input, userId, ip, requestId }) =>
+      callDatabase(admin, "update_role", {
+        p_actor: userId, p_role: input.roleId, p_add: input.add, p_remove: input.remove, p_reason: input.reason, p_ip: ip, p_request_id: requestId,
+      }),
+  };
+}
+
 export function revokeRole(admin: SupabaseClient): ActionConfig<typeof revokeInput> {
   return {
     ...limits, action: "revoke-role", input: revokeInput,

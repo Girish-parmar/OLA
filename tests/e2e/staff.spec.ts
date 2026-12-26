@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
-import { assignRole, revokeRole } from "../../supabase/functions/_shared/role-actions.ts";
+import { assignRole, createRole, revokeRole, updateRole } from "../../supabase/functions/_shared/role-actions.ts";
 import { admin, person, type RoleKey, testPorts, visitorKeys } from "../integration/local";
 
 const ORIGIN = "http://localhost:3111";
@@ -25,7 +25,10 @@ async function signIn(context: BrowserContext, key: RoleKey) {
 /** Edge Functions do not run in the local stack here, so their real handlers answer from this process. */
 async function connectActions(page: Page) {
   const ports = testPorts([ORIGIN]);
-  const handlers = { "assign-role": createHandler(assignRole(admin), ports), "revoke-role": createHandler(revokeRole(admin), ports) };
+  const handlers = {
+    "assign-role": createHandler(assignRole(admin), ports), "revoke-role": createHandler(revokeRole(admin), ports),
+    "create-role": createHandler(createRole(admin), ports), "update-role": createHandler(updateRole(admin), ports),
+  };
   await page.route("**/functions/v1/*", async (route) => {
     const request = route.request();
     const handler = handlers[request.url().split("/").at(-1) as keyof typeof handlers];
@@ -120,6 +123,37 @@ test("the rights grid shows and filters every right", async ({ page, context }) 
   await expect(page.getByRole("row")).toHaveCount(43);
   await check(page);
   await page.getByLabel("Search rights").fill("admin.");
-  await expect(page.getByRole("row", { name: "admin.assign No No Yes No" })).toBeVisible();
+  // Roles made by other tests add columns, so look only for the one "Yes".
+  await expect(page.getByRole("row", { name: /^admin\.assign( No)* Yes( No)*$/ })).toBeVisible();
   await expect(page.getByRole("row")).toHaveCount(2);
+});
+
+test("a super admin makes a role, previews the change and saves it", async ({ page, context }) => {
+  await connectActions(page);
+  await signIn(context, "super_admin");
+  const name = `Support ${crypto.randomUUID().slice(0, 8)}`;
+  await page.goto("/super/roles/rights");
+  await page.getByRole("button", { name: "New role" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Create role" }).click();
+  await expect(dialog.getByText("Give a name of 2 to 120 characters")).toBeVisible();
+  await dialog.getByLabel("Name").fill(name);
+  await dialog.getByLabel("Copy rights from").selectOption({ label: "User" });
+  await dialog.getByLabel("Reason").fill("New support team");
+  await dialog.getByRole("button", { name: "Create role" }).click();
+  await expect(dialog).toBeHidden();
+
+  // Their own role has no boxes to tick.
+  await expect(page.getByRole("checkbox", { name: /for SupAdmin$/ })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: `ticket.view for ${name}` }).check();
+  await expect(page.getByRole("status").filter({ hasText: "1 added, 0 removed" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "ticket.view for Admin" })).toBeDisabled();
+  await check(page);
+  await page.getByRole("button", { name: "Review and save" }).click();
+  await expect(dialog.getByText("People with this role: 0.")).toBeVisible();
+  await dialog.getByLabel("Reason").fill("Support needs to read tickets");
+  await dialog.getByRole("button", { name: "Save rights" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: `ticket.view for ${name}` })).toBeChecked();
+  await expect(page.getByRole("status").filter({ hasText: "Unsaved" })).toHaveCount(0);
 });

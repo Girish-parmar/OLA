@@ -347,6 +347,9 @@ isOneToOne: false
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"create_role":
+{ Args: { "p_actor": string,"p_clone": string,"p_ip": unknown,"p_name": string,"p_reason": string,"p_request_id": string }; Returns: Json
+                           },
 "creator_list":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_slug"?: string }; Returns: {
               "course_count": number,"name": string,"slug": string
@@ -378,6 +381,9 @@ isOneToOne: false
                            },
 "revoke_role":
 { Args: { "p_actor": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
+                           },
+"update_role":
+{ Args: { "p_actor": string,"p_add": (string)[],"p_ip": unknown,"p_reason": string,"p_remove": (string)[],"p_request_id": string,"p_role": string }; Returns: Json
                            }
           }
           Enums: {

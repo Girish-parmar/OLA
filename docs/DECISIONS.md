@@ -1,7 +1,7 @@
 # DECISIONS
 
 **Status: APPROVED and FROZEN** · approved by the owner on 26 Dec 2026
-Changes need a Change Request (section 14). Approved so far: CR-1, CR-2 and CR-3, in `CHANGE_REQUESTS.md`.
+Changes need a Change Request (section 14). Approved so far: CR-1 to CR-4, in `CHANGE_REQUESTS.md`.
 
 Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Still open: Q7 (refund rule), Q9 (named people) and Q11 (creator share, only if outside creators sell).
 
@@ -190,6 +190,7 @@ Release 1 actions (every action can also return the common codes above):
 | request-parental-consent / verify-parental-consent | guardian contact / token | status | INVALID_STATE |
 | apply-creator / decide-creator | details, documents / id, decision, reason | status | INVALID_STATE |
 | assign-role / revoke-role | userId, roleId, expiresAt?, reason | assignment | FORBIDDEN (own role, last super_admin) |
+| create-role / update-role (CR-4) | name, cloneRoleId, reason / roleId, add, remove, reason | role / rights | FORBIDDEN (a held or owner role) |
 | set-user-state | userId, state, reason | state | INVALID_STATE |
 | save-course-draft / submit-course | version fields / versionId | version | INVALID_STATE |
 | decide-course / publish-course | versionId, decision, comments / versionId | status | INVALID_STATE |

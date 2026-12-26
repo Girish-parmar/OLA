@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
-import { assignRole, revokeRole } from "../../supabase/functions/_shared/role-actions.ts";
+import { assignRole, createRole, revokeRole, updateRole } from "../../supabase/functions/_shared/role-actions.ts";
 import { admin, person, type RoleKey, roleId, testPorts } from "./local";
 
 const KEYS = ["super_admin", "admin", "creator", "user"] as const;
@@ -16,7 +16,10 @@ beforeAll(async () => {
 afterAll(() => Promise.all(Object.values(people).map((one) => one.removeRole())));
 
 const ports = testPorts();
-const handlers = { assign: createHandler(assignRole(admin), ports), revoke: createHandler(revokeRole(admin), ports) };
+const handlers = {
+  assign: createHandler(assignRole(admin), ports), revoke: createHandler(revokeRole(admin), ports),
+  create: createHandler(createRole(admin), ports), update: createHandler(updateRole(admin), ports),
+};
 
 async function call(action: keyof typeof handlers, actor: Person | null, body: object) {
   const response = await handlers[action](new Request("http://local.test", {
@@ -115,5 +118,35 @@ describe("assign-role and revoke-role", () => {
       { action: "revoke-role", actor_id: people.super_admin.id },
       { action: "assign-role", actor_id: people.super_admin.id },
     ]);
+  });
+});
+
+describe("create-role and update-role, by direct API call", () => {
+  it.each(KEYS)("%s", async (actor) => {
+    const may = actor === "super_admin";
+    const name = `Test role ${randomUUID().slice(0, 8)}`;
+    const made = await call("create", people[actor], { name, cloneRoleId: roles.user });
+    expect(made.code).toBe(may ? null : "FORBIDDEN");
+    const own = await call("create", people.super_admin, { name: `${name} b`, cloneRoleId: roles.user });
+    const changed = await call("update", people[actor], { roleId: own.data!.roleId, add: ["ticket.view"] });
+    expect(changed.code).toBe(may ? null : "FORBIDDEN");
+    const rights = await admin.from("role_permissions").select("permissions(key)").eq("role_id", own.data!.roleId as string);
+    expect(rights.data).toHaveLength(may ? 1 : 0);
+  });
+
+  it("refuses bad input", async () => {
+    for (const bad of [{ name: "x" }, { cloneRoleId: "user" }, { reason: "short" }, { extra: 1 }]) {
+      expect((await call("create", people.super_admin, { name: "A fine name", cloneRoleId: roles.user, ...bad })).code).toBe("VALIDATION_FAILED");
+    }
+    expect((await call("update", people.super_admin, { roleId: roles.super_admin, add: ["course.edit"] })).code).toBe("FORBIDDEN");
+  });
+
+  it.each(KEYS)("%s cannot call the database functions from the browser", async (actor) => {
+    const { client, id } = people[actor];
+    const results = await Promise.all([
+      client.rpc("create_role", { p_actor: people.super_admin.id, p_name: "Sneaky", p_clone: roles.user, p_reason: "Going around the action", p_ip: null, p_request_id: null }),
+      client.rpc("update_role", { p_actor: people.super_admin.id, p_role: roles.user, p_add: ["ticket.view"], p_remove: [], p_reason: `Going around ${id}`, p_ip: null, p_request_id: null }),
+    ]);
+    expect(results.map((result) => result.error?.code)).toEqual(["42501", "42501"]);
   });
 });

@@ -17,7 +17,7 @@ const featureInternals = {
 const restrict = (...patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
 
 const config = [
-  { ignores: [".next/", "node_modules/", "supabase/.temp/", "src/lib/database.types.ts", "next-env.d.ts"] },
+  { ignores: [".next/", "test-results/", "node_modules/", "supabase/.temp/", "src/lib/database.types.ts", "next-env.d.ts"] },
   ...nextVitals,
   ...nextTypescript,
   {
