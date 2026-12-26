@@ -50,3 +50,6 @@ update public.course_versions set subtitle = 'Plan, lay out and finish a poster'
   description = 'A made-up course for local development. It walks through planning a poster, choosing type and preparing it for print.'
 where id = '00000000-0000-4000-8000-0000000000e1';
 update public.courses set is_featured = true where slug = 'sample-poster-design';
+
+update public.profiles set creator_slug = 'sample-creator1' where user_id = '00000000-0000-4000-8000-000000000011';
+update public.profiles set creator_slug = 'sample-creator2' where user_id = '00000000-0000-4000-8000-000000000012';

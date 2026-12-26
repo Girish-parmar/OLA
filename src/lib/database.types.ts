@@ -195,14 +195,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"dob": string | null,"full_name": string | null,"id": string,"is_minor": boolean | null,"locale": string,"state": Database["public"]['Enums']["user_state"],"updated_at": string,"user_id": string
+                    "created_at": string,"creator_slug": string | null,"deleted_at": string | null,"dob": string | null,"full_name": string | null,"id": string,"is_minor": boolean | null,"locale": string,"state": Database["public"]['Enums']["user_state"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"dob"?: string | null,"full_name"?: string | null,"id"?: string,"is_minor"?: boolean | null,"locale"?: string,"state"?: Database["public"]['Enums']["user_state"],"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"creator_slug"?: string | null,"deleted_at"?: string | null,"dob"?: string | null,"full_name"?: string | null,"id"?: string,"is_minor"?: boolean | null,"locale"?: string,"state"?: Database["public"]['Enums']["user_state"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"dob"?: string | null,"full_name"?: string | null,"id"?: string,"is_minor"?: boolean | null,"locale"?: string,"state"?: Database["public"]['Enums']["user_state"],"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"creator_slug"?: string | null,"deleted_at"?: string | null,"dob"?: string | null,"full_name"?: string | null,"id"?: string,"is_minor"?: boolean | null,"locale"?: string,"state"?: Database["public"]['Enums']["user_state"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -334,7 +334,7 @@ isOneToOne: false
           }
           Functions: {
             "catalogue_search":
-{ Args: { "p_category"?: string,"p_featured"?: boolean,"p_language"?: string,"p_level"?: Database["public"]['Enums']["course_level"],"p_min_rating"?: number,"p_page"?: number,"p_page_size"?: number,"p_price"?: string,"p_query"?: string,"p_sort"?: string }; Returns: {
+{ Args: { "p_category"?: string,"p_creator"?: string,"p_featured"?: boolean,"p_language"?: string,"p_level"?: Database["public"]['Enums']["course_level"],"p_min_rating"?: number,"p_page"?: number,"p_page_size"?: number,"p_price"?: string,"p_query"?: string,"p_sort"?: string }; Returns: {
               "category_name": string,"category_slug": string,"creator_name": string,"language": string,"level": Database["public"]['Enums']["course_level"],"price_paise": number,"rating_avg": number,"slug": string,"subtitle": string,"title": string,"total": number,"validity_days": number
             }[]
                            },
@@ -343,6 +343,11 @@ isOneToOne: false
                            },
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"creator_list":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_slug"?: string }; Returns: {
+              "course_count": number,"name": string,"slug": string
+            }[]
                            },
 "hit_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: {

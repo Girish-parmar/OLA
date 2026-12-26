@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
 
 const status = JSON.parse(
   execFileSync("pnpm", ["-s", "supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
 ) as { API_URL: string; PUBLISHABLE_KEY: string };
 
+const testMatch = "public.spec.ts";
 const PORT = 3111;
+// Made up for each run and shared with the refresh test.
+process.env.E2E_REVALIDATE_SECRET ??= randomBytes(32).toString("hex");
+
 const phone = { width: 360, height: 740 };
 
 export default defineConfig({
@@ -14,9 +19,11 @@ export default defineConfig({
   fullyParallel: true,
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [
-    { name: "phone-light", use: { viewport: phone, colorScheme: "light" } },
-    { name: "phone-dark", use: { viewport: phone, colorScheme: "dark" } },
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+    { name: "phone-light", testMatch, use: { viewport: phone, colorScheme: "light" } },
+    { name: "phone-dark", testMatch, use: { viewport: phone, colorScheme: "dark" } },
+    { name: "desktop", testMatch, use: { viewport: { width: 1280, height: 800 } } },
+    // Changes a course, so it runs alone after the others.
+    { name: "refresh", testMatch: "refresh.spec.ts", dependencies: ["phone-light", "phone-dark", "desktop"] },
   ],
   webServer: {
     command: `pnpm build && pnpm start -p ${PORT}`,
@@ -27,6 +34,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
       DESIGN_PREVIEW: "1",
+      REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET,
     },
   },
 });

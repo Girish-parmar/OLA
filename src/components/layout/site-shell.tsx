@@ -9,7 +9,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-10 rounded-control bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("nav.skip")}</a>
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
+        {/* Rows are set by screen width, not by wrapping, so the page does not jump when fonts load. */}
+        <div className="mx-auto flex max-w-6xl flex-col items-start px-4 py-2 min-[30rem]:flex-row min-[30rem]:items-center min-[30rem]:justify-between">
           <Link href="/" aria-label={t("nav.home")} className="inline-flex min-h-11 items-center font-heading text-lg leading-tight font-extrabold text-primary">{t("app.name")}</Link>
           <nav aria-label={t("nav.main")} className="flex gap-6">
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>

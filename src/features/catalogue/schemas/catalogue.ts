@@ -41,6 +41,7 @@ export type CourseCard = z.output<typeof courseCardSchema>;
 
 export const courseDetailSchema = z.object({
   ...base,
+  creator_slug: z.string().nullable(),
   description: z.string().nullable(),
   outcomes: z.array(z.string()),
   sections: z.array(z.object({
@@ -50,3 +51,6 @@ export const courseDetailSchema = z.object({
 });
 export type CourseDetail = z.output<typeof courseDetailSchema>;
 export const slugSchema = slug;
+
+export const creatorSchema = z.object({ slug, name: z.string(), course_count: z.number().int() });
+export type Creator = z.output<typeof creatorSchema>;

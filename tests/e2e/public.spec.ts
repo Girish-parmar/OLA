@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/courses", "/courses?q=nothing-matches", "/courses/sample-poster-design", "/about", "/contact", "/maintenance", "/no-such-page", "/design-system"];
+const PAGES = ["/", "/courses", "/courses?q=nothing-matches", "/courses/sample-poster-design", "/creators/sample-creator1", "/about", "/contact", "/maintenance", "/no-such-page", "/design-system"];
 
 for (const path of PAGES) {
   test(`${path} fits the screen and passes the accessibility scan`, async ({ page }) => {
@@ -18,7 +18,7 @@ for (const path of PAGES) {
 }
 
 test("missing, malformed and draft courses answer 404", async ({ request }) => {
-  for (const path of ["/no-such-page", "/courses/no-such-course", "/courses/BAD%20slug", "/courses/sample-colour-basics"]) {
+  for (const path of ["/no-such-page", "/courses/no-such-course", "/courses/BAD%20slug", "/courses/sample-colour-basics", "/creators/nobody", "/creators/sample-creator2", "/creators/sample-creator1?page=2"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
@@ -110,4 +110,71 @@ test("the uploader checks files, reports failure and tries again", async ({ page
 test("the home page lists a course once, even when it is both featured and new", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sample: Poster design" })).toHaveCount(1);
+});
+
+test("raw HTML holds the content, without running any script", async ({ request }) => {
+  const course = await (await request.get("/courses/sample-poster-design")).text();
+  for (const text of ["<title>Sample: Poster design", "Plan, lay out and finish a poster", "It walks through planning a poster", "Getting started", "Welcome", "Course notes"]) {
+    expect(course).toContain(text);
+  }
+  for (const path of ["/", "/courses", "/creators/sample-creator1"]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain("Sample: Poster design</a>");
+    expect(html, path).toMatch(/<meta name="description" content="[^"]{20,}"/);
+  }
+});
+
+test("only this visit's scripts can run", async ({ page, request }) => {
+  const policies = await Promise.all([1, 2].map(async () => (await request.get("/about")).headers()["content-security-policy"]));
+  const nonces = policies.map((policy) => /'nonce-([^']+)'/.exec(policy ?? "")?.[1]);
+  expect(nonces[0]).toBeTruthy();
+  expect(nonces[0]).not.toBe(nonces[1]);
+  expect(/script-src [^;]*/.exec(policies[0]!)![0]).not.toContain("unsafe-inline");
+
+  // The same attack with the policy taken away, to prove that the policy is what stops it.
+  for (const protectedPage of [false, true]) {
+    await page.route("**/about", async (route) => {
+      const response = await route.fetch();
+      const headers = response.headers();
+      if (!protectedPage) delete headers["content-security-policy"];
+      const body = (await response.text()).replace("</main>", '<script>window.attacks = ["script"]</script><img src="data:," onerror="(window.attacks ??= []).push(\'handler\')"></main>');
+      await route.fulfill({ response, headers, body });
+    });
+    await page.goto("/about");
+    const attacks = () => page.evaluate(() => (window as { attacks?: string[] }).attacks ?? []);
+    if (protectedPage) expect(await attacks()).toEqual([]);
+    else await expect.poll(attacks).toEqual(["script", "handler"]);
+    await page.unroute("**/about");
+  }
+});
+
+test("search engines get a sitemap and rules", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/courses/sample-poster-design</loc>");
+  expect(sitemap).toContain("/creators/sample-creator1</loc>");
+  expect(sitemap).not.toContain("sample-colour-basics");
+  expect(sitemap).not.toContain("sample-creator2");
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toMatch(/Sitemap: http.+\/sitemap\.xml/);
+});
+
+test("the header keeps its height while fonts load", async ({ page }) => {
+  const heights = async () => {
+    const result: number[] = [];
+    for (const width of [360, 390, 412, 430, 480, 640]) {
+      await page.setViewportSize({ width, height: 800 });
+      result.push(await page.locator("header").evaluate((header) => header.getBoundingClientRect().height));
+    }
+    return result;
+  };
+  await page.goto("/about");
+  await page.evaluate(() => document.fonts.ready);
+  const loaded = await heights();
+  for (const missing of [/\.woff2/, /mukta.*\.woff2/, /noto.*\.woff2/]) {
+    await page.route(missing, (route) => route.abort());
+    await page.goto("/about");
+    expect(await heights(), String(missing)).toEqual(loaded);
+    await page.unroute(missing);
+  }
 });

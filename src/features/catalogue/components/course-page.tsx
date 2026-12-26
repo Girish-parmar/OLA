@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
@@ -14,7 +15,13 @@ export function CoursePage({ course }: { course: CourseDetail }) {
           <div className="grid gap-2">
             <h1 className="text-3xl font-extrabold wrap-anywhere sm:text-4xl">{course.title}</h1>
             {course.subtitle && <p className="text-lg">{course.subtitle}</p>}
-            {course.creator_name && <p>{t("course.by", { name: course.creator_name })}</p>}
+            {course.creator_name && (
+              <p>
+                {course.creator_slug
+                  ? <Link href={`/creators/${course.creator_slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-label-ink">{t("course.by", { name: course.creator_name })}</Link>
+                  : t("course.by", { name: course.creator_name })}
+              </p>
+            )}
             {course.rating_avg !== null && <p>{t("course.rating", { rating: course.rating_avg.toFixed(1) })}</p>}
           </div>
         </CourseCover>

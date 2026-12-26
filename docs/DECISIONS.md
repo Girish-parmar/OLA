@@ -1,7 +1,7 @@
 # DECISIONS
 
 **Status: APPROVED and FROZEN** · approved by the owner on 26 Dec 2026
-Changes need a Change Request (section 14).
+Changes need a Change Request (section 14). Approved so far: CR-1 and CR-2, in `CHANGE_REQUESTS.md`.
 
 Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Still open: Q7 (refund rule), Q9 (named people) and Q11 (creator share, only if outside creators sell).
 
@@ -57,7 +57,7 @@ Rule for anything found later: MP wins over TP, and the conflict is reported.
 | K3 | High | Children's data without lawful parental consent | Under-18 sign-up stays blocked until the flow passes legal review |
 | K4 | High | Session tokens readable by page scripts could be stolen through XSS | Strict content policy, sanitised HTML, short token life, two-step re-check for admin actions. Prove in P8 |
 | K5 | High | Webhook replay or lost webhook | Unique event ID, idempotent handler, reconciliation every 15 minutes |
-| K6 | Medium | Strict per-request content policy can conflict with pre-rendered pages | Hash-based policy on public pages, nonce-based on signed-in pages. Prove in P4a |
+| K6 | Medium | Strict per-request content policy can conflict with pre-rendered pages | Nonce-based policy on every page, made per visit (CR-1) |
 | K7 | Medium | Video cost grows with viewing | Adapter, spend alert, cost per learner report |
 | K8 | Medium | SMS sender registration (DLT) and Razorpay account checks take outside time | Owner starts both during P3 to P8 |
 | K9 | Medium | Screen recording cannot be fully prevented | Moving watermark; say so plainly to creators |
@@ -77,7 +77,7 @@ Rule for anything found later: MP wins over TP, and the conflict is reported.
 
 | # | Decision | Reason |
 | --- | --- | --- |
-| D1 | **Next.js 16, App Router**, React, TypeScript strict | Pre-renders public pages and refreshes one page when a course changes. `src/app` matches MP 5. 16.x is the line in active support ([policy](https://nextjs.org/support-policy)) |
+| D1 | **Next.js 16, App Router**, React, TypeScript strict | Renders public pages on the server for each visit, with course data in a short cache that is refreshed when a course changes (CR-1). `src/app` matches MP 5. 16.x is the line in active support ([policy](https://nextjs.org/support-policy)) |
 | D2 | Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod | Set by MP |
 | D3 | Supabase: Postgres, Auth, Storage, Edge Functions, in the Mumbai region | Set by MP; region is close to users. Availability to confirm when creating the project |
 | D4 | Next.js only renders pages. **No business logic in Next.js** server actions or routes, except one signed "refresh this page" route | Keeps a single backend, as MP 7 and 8 require |

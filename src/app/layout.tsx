@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: t("app.name"), locale: "en_IN" },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Every page is made per visit, so its scripts can carry the nonce from src/proxy.ts (CR-1).
+  await connection();
   return (
     <html lang="en">
       <body>

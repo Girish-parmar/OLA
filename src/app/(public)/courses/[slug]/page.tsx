@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { CoursePage } from "@/features/catalogue/components/course-page";
 import { getCourse } from "@/features/catalogue/services/catalogue";
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
 
-// Pages are made on the first visit and kept. P5 refreshes them when a course changes.
-export const revalidate = 300;
-export const generateStaticParams = () => [];
-
-const readCourse = cache(getCourse);
-
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
-  const course = await readCourse((await params).slug);
+  const course = await getCourse((await params).slug);
   if (!course) return {};
   const description = course.subtitle ?? course.description?.slice(0, 160) ?? t("app.description");
   return {
@@ -25,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
 }
 
 export default async function Page({ params }: PageProps<"/courses/[slug]">) {
-  const course = await readCourse((await params).slug);
+  const course = await getCourse((await params).slug);
   if (!course) notFound();
 
   const structuredData = {
