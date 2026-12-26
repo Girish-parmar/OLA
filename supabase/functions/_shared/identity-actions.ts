@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { callDatabase } from "./database.ts";
 import { AppError } from "./errors.ts";
 import { sha256 } from "./http.ts";
 import type { ActionConfig } from "./pipeline.ts";
@@ -23,7 +24,7 @@ export function signIn(admin: SupabaseClient, visitor: () => SupabaseClient): Ac
     access: { kind: "public" },
     ipLimit: { max: 30, windowSeconds: 300 },
     input: signInInput,
-    async service({ input }) {
+    async service({ input, ip, userAgent }) {
       const email = input.email.toLowerCase();
       const key = await sha256(email);
       const [attempt] = await database<{ allowed: boolean; retry_after_seconds: number }>(admin, "sign_in_attempt", { p_key: key });
@@ -40,7 +41,24 @@ export function signIn(admin: SupabaseClient, visitor: () => SupabaseClient): Ac
       if (error || !data.session) throw new Error(`Sign-in failed (${error?.code ?? "no session"})`);
 
       await database(admin, "sign_in_succeeded", { p_key: key });
+      const claims = data.session.access_token.split(".")[1]!.replaceAll("-", "+").replaceAll("_", "/");
+      const { session_id: session } = JSON.parse(atob(claims)) as { session_id: string };
+      await database(admin, "note_sign_in", { p_session: session, p_agent: userAgent, p_ip: ip });
       return { accessToken: data.session.access_token, refreshToken: data.session.refresh_token };
     },
+  };
+}
+
+const revokeInput = z.union([z.strictObject({ deviceId: z.uuid() }), z.strictObject({ all: z.literal(true) })]);
+
+/** A person signs out their own devices. */
+export function revokeSession(admin: SupabaseClient): ActionConfig<typeof revokeInput> {
+  return {
+    action: "revoke-session",
+    access: { kind: "user", permission: null, userLimit: { max: 30, windowSeconds: 3600 } },
+    ipLimit: { max: 60, windowSeconds: 3600 },
+    input: revokeInput,
+    service: ({ input, userId, ip }) =>
+      callDatabase(admin, "revoke_sessions", { p_user: userId, p_device: "deviceId" in input ? input.deviceId : null, p_ip: ip }),
   };
 }

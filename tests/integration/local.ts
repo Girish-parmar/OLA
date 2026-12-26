@@ -15,6 +15,8 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } };
 export const admin = createClient(status.API_URL, status.SECRET_KEY, options);
 export const visitorKeys = { url: status.API_URL, key: status.PUBLISHABLE_KEY };
 export const visitor = () => createClient(status.API_URL, status.PUBLISHABLE_KEY, options);
+/** A browser holding a copied access token. */
+export const visitorWith = (token: string) => createClient(status.API_URL, status.PUBLISHABLE_KEY, { ...options, global: { headers: { Authorization: `Bearer ${token}` } } });
 
 const SEED_SUPER = "00000000-0000-4000-8000-000000000001";
 export type RoleKey = "super_admin" | "admin" | "creator" | "user";

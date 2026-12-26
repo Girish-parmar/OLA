@@ -14,7 +14,8 @@ beforeEach(() => {
   ports = {
     allowedOrigins: [ORIGIN],
     clientIp: () => "203.0.113.7",
-    authenticate: vi.fn(async (token) => { calls.push("authenticate"); return token === "good" ? { userId: "user-1", level: "aal1" } : null; }),
+    authenticate: vi.fn(async (token) => { calls.push("authenticate"); return token === "good" ? { userId: "user-1", level: "aal1", sessionId: "session-1" } : null; }),
+    useSession: vi.fn(async () => true),
     needsTwoStep: vi.fn(async () => false),
     hasPermission: vi.fn(async () => { calls.push("permission"); return true; }),
     hitRateLimit: vi.fn(async (bucket) => { calls.push(bucket.startsWith("ip:") ? "ip-limit" : "user-limit"); return { allowed: true, retryAfterSeconds: 9 }; }),
@@ -94,6 +95,13 @@ describe("access", () => {
     expect(service).not.toHaveBeenCalled();
   });
 
+  it("refuses a session that was ended or timed out", async () => {
+    ports.useSession = async () => false;
+    const response = await handler()(post());
+    expect(response.status).toBe(401);
+    expect(service).not.toHaveBeenCalled();
+  });
+
   it("asks for the second step before looking at rights", async () => {
     ports.needsTwoStep = async () => true;
     const response = await handler()(post());
@@ -105,7 +113,7 @@ describe("access", () => {
 
   it("lets a two-step session through", async () => {
     ports.needsTwoStep = async () => true;
-    ports.authenticate = async () => ({ userId: "user-1", level: "aal2" });
+    ports.authenticate = async () => ({ userId: "user-1", level: "aal2", sessionId: "session-1" });
     expect((await handler()(post())).status).toBe(200);
   });
 

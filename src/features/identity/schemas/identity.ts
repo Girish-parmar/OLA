@@ -35,3 +35,6 @@ export type CodeForm = z.output<typeof codeSchema>;
 export const recoverySchema = z.object({ code: z.string().trim().min(6, "identity.error.recovery").max(64, "identity.error.recovery") });
 
 export type TwoStepState = { required: boolean; step: "setup" | "verify" | "done"; factorId: string | null; secondStepDone: boolean };
+
+export const deviceSchema = z.object({ id: z.uuid(), label: z.string(), last_seen_at: z.string(), current: z.boolean() });
+export type Device = z.output<typeof deviceSchema>;

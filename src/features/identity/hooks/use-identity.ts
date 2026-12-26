@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ResetForm, SignInForm, SignUpForm } from "../schemas/identity";
-import { newRecoveryCodes, openEmailLink, readTwoStep, removeAuthenticator, requestReset, setPassword, signIn, signOut, signUp, startSetup, verifyCode, verifyRecoveryCode } from "../services/identity";
+import { newRecoveryCodes, openEmailLink, readTwoStep, removeAuthenticator, requestReset, revokeSessions, setPassword, signIn, signOut, signUp, startSetup, verifyCode, verifyRecoveryCode } from "../services/identity";
 
 export const useSignIn = () => useMutation({ mutationFn: (input: SignInForm & { captchaToken?: string }) => signIn({ email: input.email, password: input.password }, input.captchaToken) });
 export const useSignUp = () => useMutation({ mutationFn: ({ captchaToken, ...form }: SignUpForm & { captchaToken?: string }) => signUp(form, captchaToken) });
@@ -18,3 +18,4 @@ export function useRemoveAuthenticator() {
   const client = useQueryClient();
   return useMutation({ mutationFn: removeAuthenticator, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "two-step"] }) });
 }
+export const useRevokeSessions = () => useMutation({ mutationFn: revokeSessions });

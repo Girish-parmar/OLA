@@ -15,7 +15,7 @@ type Access =
   | { kind: "webhook"; verify(request: Request, rawBody: string): Promise<boolean> }
   | { kind: "user"; permission: string | null; userLimit: Limit };
 
-export type Context<Input> = { input: Input; userId: string | null; ip: string | null; requestId: string };
+export type Context<Input> = { input: Input; userId: string | null; ip: string | null; userAgent: string | null; requestId: string };
 
 export type ActionConfig<Schema extends z.ZodType> = {
   action: string;
@@ -66,7 +66,9 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
       } else if (access.kind === "user") {
         const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
         const session = token ? await ports.authenticate(token) : null;
-        if (!session) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+        if (!session || !(await ports.useSession(session.userId, session.sessionId))) {
+          throw new AppError("UNAUTHENTICATED", "Please sign in.");
+        }
         userId = session.userId;
 
         // 5. Limit by user, then permission
@@ -82,7 +84,7 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
       // 6. Validation
       const body = parseJson(rawBody ?? (await readBody(request, maxBytes)));
       const input = validate(config.input, access.kind === "webhook" ? body : withoutVersion(body));
-      const run = () => config.service({ input, userId, ip, requestId });
+      const run = () => config.service({ input, userId, ip, userAgent: request.headers.get("user-agent"), requestId });
 
       // 7 and 8. Idempotency, then the service
       const data = config.idempotent && userId

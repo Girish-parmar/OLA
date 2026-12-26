@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ActionError, callPublicAction } from "@/lib/call-action";
+import { ActionError, callAction, callPublicAction } from "@/lib/call-action";
 import { t } from "@/lib/i18n";
 import { browserDatabase } from "@/lib/supabase-browser";
 import type { SignInForm, SignUpForm, TwoStepState } from "../schemas/identity";
@@ -94,4 +94,10 @@ export async function setPassword(password: string): Promise<void> {
 export async function signOut(): Promise<void> {
   const { error } = await browserDatabase().auth.signOut({ scope: "local" });
   if (error) throw failed();
+}
+
+/** Signs out one of your own devices, or all of them including this one. */
+export async function revokeSessions(target: { deviceId: string } | { all: true }): Promise<void> {
+  await callAction("revoke-session", target);
+  if ("all" in target) await browserDatabase().auth.signOut({ scope: "local" });
 }

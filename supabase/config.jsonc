@@ -466,7 +466,8 @@
     "revoke-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "create-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "update-role": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "sign-in": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "sign-in": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "revoke-session": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

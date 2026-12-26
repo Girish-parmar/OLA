@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
@@ -16,5 +17,15 @@ export function SignOutButton() {
     >
       {t("identity.signOut")}
     </button>
+  );
+}
+
+/** What the header shows to someone who is signed in. */
+export function AccountLinks() {
+  return (
+    <>
+      <Link href="/learn/settings" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{t("identity.settings")}</Link>
+      <SignOutButton />
+    </>
   );
 }

@@ -46,7 +46,13 @@ async function refreshSession(request: NextRequest) {
       },
     },
   });
-  await database.auth.getUser().catch(() => null);
+  try {
+    const { data } = await database.auth.getUser();
+    // Records the visit. A session that was ended or timed out is signed out here.
+    if (data.user && (await database.rpc("touch_session")).status === 401) await database.auth.signOut({ scope: "local" });
+  } catch {
+    // The page still loads. Rights are checked again by the database.
+  }
   return changed;
 }
 

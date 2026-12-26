@@ -20,8 +20,9 @@ export function supabasePorts(admin: SupabaseClient, allowedOrigins: readonly st
     async authenticate(token) {
       const { data, error } = await admin.auth.getUser(token);
       // getUser has checked the signature, so the claims can be trusted.
-      return error ? null : { userId: data.user.id, level: claim(token, "aal") };
+      return error ? null : { userId: data.user.id, level: claim(token, "aal"), sessionId: claim(token, "session_id") };
     },
+    useSession: (userId, sessionId) => rpc<boolean>("use_session", { p_user: userId, p_session: sessionId }),
     needsTwoStep: (userId) => rpc<boolean>("check_two_step", { p_user: userId }),
     hasPermission: (userId, permission) =>
       rpc<boolean>("check_permission", { p_user: userId, p_permission: permission }),

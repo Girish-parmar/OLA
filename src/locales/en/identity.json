@@ -65,5 +65,15 @@
   "identity.twoStep.off": "Turn off two-step",
   "identity.reset.needsCode": "Enter your two-step code first.",
   "identity.error.code": "Enter the 6 digits",
-  "identity.error.recovery": "Enter a recovery code"
+  "identity.error.recovery": "Enter a recovery code",
+  "identity.settings": "Settings",
+  "identity.devices.title": "Your devices",
+  "identity.devices.body": "You can be signed in on 2 devices. Signing in on a third signs out the one used longest ago.",
+  "identity.devices.current": "This device",
+  "identity.devices.lastUsed": "Last used {time}",
+  "identity.devices.signOut": "Sign out",
+  "identity.devices.signOutNamed": "Sign out {name}",
+  "identity.devices.all": "Sign out everywhere",
+  "identity.devices.done": "Device signed out",
+  "identity.devices.twoStep": "Two-step sign-in"
 }
