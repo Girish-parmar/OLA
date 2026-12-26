@@ -28,3 +28,12 @@ The contract is `docs/Academy-Master-Prompt.md`. It wins over TASK_PROMPTS.md; r
 - Never weaken RLS, types or tests to make something pass. Never hard-code secrets, prices or roles. Never invent requirements, data, testimonials or results.
 - Ask first: destructive migrations, deleting data, live payment keys, production deployment.
 - Use the output format in section 13 of the contract.
+
+## Commands
+Docker must be running. In a cloud session start it with `dockerd` first.
+
+- `pnpm install`, `pnpm db:start`, `pnpm db:reset` (migrations and made-up seed data), `pnpm db:types` after a schema change
+- `pnpm typecheck`, `pnpm typecheck:functions`, `pnpm lint`, `pnpm build`
+- `pnpm test:unit`, `pnpm test:db`, `pnpm test:integration` (the last two need the local database)
+
+Behind the cloud proxy, run `typecheck:functions` with `DENO_TLS_CA_STORE=system`.

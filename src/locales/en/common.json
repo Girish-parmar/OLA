@@ -1,0 +1,6 @@
+{
+  "app.name": "Online Learning Academy",
+  "app.description": "Courses, exams and certificates",
+  "error.notFound.title": "Page not found",
+  "error.notFound.home": "Go to the home page"
+}
