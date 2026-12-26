@@ -364,6 +364,9 @@ isOneToOne: false
             "assign_role":
 { Args: { "p_actor": string,"p_expires_at": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            },
+"can_access":
+{ Args: { "p_lesson": string,"p_user": string }; Returns: boolean
+                           },
 "catalogue_search":
 { Args: { "p_category"?: string,"p_creator"?: string,"p_featured"?: boolean,"p_language"?: string,"p_level"?: Database["public"]['Enums']["course_level"],"p_min_rating"?: number,"p_page"?: number,"p_page_size"?: number,"p_price"?: string,"p_query"?: string,"p_sort"?: string }; Returns: {
               "category_name": string,"category_slug": string,"creator_name": string,"language": string,"level": Database["public"]['Enums']["course_level"],"price_paise": number,"rating_avg": number,"slug": string,"subtitle": string,"title": string,"total": number,"validity_days": number

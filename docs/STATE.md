@@ -15,10 +15,14 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
 
 ## Waiting for approval
-Nothing.
+| Task | Evidence (run on 26 Dec 2026, local) |
+| --- | --- |
+| P7 Sign-in, sessions, access, for Release 1 | Browser 98 of 98, database 175 of 175, API 50 of 50, unit 86 of 86; type check, lint and function check pass; no known vulnerabilities in packages |
 
 ## Not finished
-- **P7 is in progress.** Part 3 (devices) is built: at most 2 sessions, device list and sign out, 30-minute idle limit for staff, ended sessions refused at once. Part 2 (two-step) is built: required for roles that give roles, checked in the database and in every server action; recovery codes work locally (Supabase marks them experimental). Part 1 is built: sign-up, email check, sign-in with lockout, password reset, sign-out, age check, session refresh. Run on 26 Dec 2026, local: browser 98 of 98, database 162 of 162, API 50 of 50, unit 86 of 86.
+- P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
+- "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
+- Nothing calls `can_access` yet. P9 (video) and file links must.
 - Hosted Supabase must have TOTP and recovery codes switched on. Before the first real admin signs in, they must set up two-step at once.
 - On hosted Supabase, check after the first migration that an ended session is refused: it relies on the `db_pre_request` setting.
 - P7 NOT RUN: a real authenticator app scanning the picture, recovery codes on hosted Supabase, the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
@@ -51,4 +55,4 @@ Nothing.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-P7 part 4 (`can_access`). See `docs/design/P7.md`.
+P8 (security hardening), after the owner approves P7.
