@@ -58,5 +58,8 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Do not open sign-up to real people before the privacy notice and consent (P20a).
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
+## P10a (course builder), doing
+Part 1 built: tables, rules and the actions save-course-draft, submit-course, decide-course and publish-course. Local: browser 125 of 125, database 175 of 175, API 55 of 55, unit 104 of 104. Not built: thumbnail and document uploads, builder screens, review screen. Design: `docs/design/P10a.md`. The hosted site needs `SITE_URL` set for Edge Functions.
+
 ## Next task
-The owner's answers on captions and the scanner, or P10a (course builder).
+P10a part 2: thumbnail and document uploads.

@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import { type ActionConfig, createHandler } from "./pipeline.ts";
+import { refreshCatalogue } from "./refresh.ts";
 import { supabasePorts } from "./supabase-ports.ts";
 import { bunny, type VideoHost } from "./video.ts";
 
@@ -28,4 +29,11 @@ export function videoFromEnv(): VideoHost | null {
   const pullZoneId = Deno.env.get("VIDEO_PULL_ZONE_ID");
   const statistics = statsKey && pullZoneId ? { apiKey: statsKey, pullZoneId } : undefined;
   return libraryId && apiKey && tokenKey ? bunny({ libraryId, apiKey, tokenKey, statistics }) : null;
+}
+
+/** Tells the website to rebuild its public course pages. */
+export function refreshFromEnv(): () => Promise<boolean> {
+  const site = Deno.env.get("SITE_URL");
+  const secret = Deno.env.get("REVALIDATE_SECRET");
+  return async () => (site && secret ? refreshCatalogue(site, secret) : false);
 }

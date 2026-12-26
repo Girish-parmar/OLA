@@ -39,16 +39,42 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"course_versions": {
+                },"course_reviews_admin": {
                   Row: {
-                    "course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
+                    "checklist": NonNullable<Json>,"comments": NonNullable<Json>,"created_at": string,"decision": Database["public"]['Enums']["course_version_status"],"id": string,"reviewer_id": string,"updated_at": string,"version_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
+                    "checklist": NonNullable<Json>,"comments"?: NonNullable<Json>,"created_at"?: string,"decision": Database["public"]['Enums']["course_version_status"],"id"?: string,"reviewer_id": string,"updated_at"?: string,"version_id": string
                   }
                   Update: {
-                    "course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
+                    "checklist"?: NonNullable<Json>,"comments"?: NonNullable<Json>,"created_at"?: string,"decision"?: Database["public"]['Enums']["course_version_status"],"id"?: string,"reviewer_id"?: string,"updated_at"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_reviews_admin_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "course_reviews_admin_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "course_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"course_versions": {
+                  Row: {
+                    "copyright_declared_at": string | null,"course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"prerequisites": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"thumbnail_key": string | null,"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "copyright_declared_at"?: string | null,"course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
+                  }
+                  Update: {
+                    "copyright_declared_at"?: string | null,"course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
                   }
                   Relationships: [
                     {
@@ -169,6 +195,26 @@ isOneToOne: false
       foreignKeyName: "lesson_assets_lesson_id_fkey"
       columns: ["lesson_id"]
 isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lesson_contents": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"lesson_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"lesson_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_contents_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: true
       referencedRelation: "lessons"
       referencedColumns: ["id"]
     }
@@ -421,6 +467,9 @@ isOneToOne: false
               "course_count": number,"name": string,"slug": string
             }[]
                            },
+"decide_course":
+{ Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+                           },
 "hit_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: {
               "allowed": boolean,"retry_after_seconds": number
@@ -461,6 +510,9 @@ isOneToOne: false
 "prepare_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: string
                            },
+"publish_course":
+{ Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+                           },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
                            },
@@ -473,6 +525,9 @@ isOneToOne: false
 "revoke_sessions":
 { Args: { "p_device": string,"p_ip": unknown,"p_user": string }; Returns: Json
                            },
+"save_course_draft":
+{ Args: { "p_course": string,"p_data": Json,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "sign_in_attempt":
 { Args: { "p_key": string }; Returns: {
               "allowed": boolean,"retry_after_seconds": number
@@ -480,6 +535,9 @@ isOneToOne: false
                            },
 "sign_in_succeeded":
 { Args: { "p_key": string }; Returns: undefined
+                           },
+"submit_course":
+{ Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
 "touch_session":
 { Args: Record<PropertyKey, never>; Returns: undefined

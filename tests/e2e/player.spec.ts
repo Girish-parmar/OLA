@@ -13,7 +13,8 @@ test.beforeAll(async () => {
   const creator = await admin.from("courses").select("creator_id").eq("slug", "sample-poster-design").single();
   const existing = await admin.from("video_assets").select("id").eq("lesson_id", lesson);
   if (!existing.data?.length) {
-    await admin.from("video_assets").upsert({ lesson_id: lesson, provider_id: "e2e-preview", status: "ready", size_bytes: 10, created_by: creator.data!.creator_id }, { onConflict: "provider_id" });
+    const added = await admin.from("video_assets").upsert({ lesson_id: lesson, provider_id: "e2e-preview", status: "ready", size_bytes: 10, created_by: creator.data!.creator_id }, { onConflict: "lesson_id,provider_id" });
+    expect(added.error).toBeNull();
   }
 });
 

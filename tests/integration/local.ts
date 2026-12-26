@@ -18,7 +18,7 @@ export const visitor = () => createClient(status.API_URL, status.PUBLISHABLE_KEY
 /** A browser holding a copied access token. */
 export const visitorWith = (token: string) => createClient(status.API_URL, status.PUBLISHABLE_KEY, { ...options, global: { headers: { Authorization: `Bearer ${token}` } } });
 
-const SEED_SUPER = "00000000-0000-4000-8000-000000000001";
+export const SEED_SUPER = "00000000-0000-4000-8000-000000000001";
 export type RoleKey = "super_admin" | "admin" | "creator" | "user";
 
 export async function roleId(key: RoleKey): Promise<string> {
