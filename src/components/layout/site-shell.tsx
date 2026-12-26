@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 
 const link = "inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline";
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({ children, account }: { children: ReactNode; account?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-10 rounded-control bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("nav.skip")}</a>
@@ -15,6 +15,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <nav aria-label={t("nav.main")} className="flex gap-6">
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>
             <Link href="/contact" className={link}>{t("nav.contact")}</Link>
+            {account ?? <Link href="/sign-in" className={link}>{t("nav.signIn")}</Link>}
           </nav>
         </div>
       </header>

@@ -11,7 +11,6 @@ import { Input, Select } from "@/components/ui/field";
 import { FileUploader } from "@/components/ui/file-uploader";
 import { Stepper } from "@/components/ui/stepper";
 import { Tabs } from "@/components/ui/tabs";
-import { Toaster } from "@/components/ui/toaster";
 import { CourseList } from "@/features/catalogue/components/course-list";
 
 const SAMPLE_ROWS = [{ name: "Sample A", price: 300 }, { name: "Sample B", price: 100 }, { name: "Sample C", price: 200 }];
@@ -71,7 +70,6 @@ export function Examples() {
       />
       <ChartCard title="Chart card" summary="Says in words what the chart shows." />
       <FileUploader label="Lesson document" types={{ "application/pdf": "PDF" }} maxMegabytes={1} upload={fakeUpload} />
-      <Toaster />
     </div>
   );
 }

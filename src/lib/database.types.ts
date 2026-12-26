@@ -382,6 +382,14 @@ isOneToOne: false
 "revoke_role":
 { Args: { "p_actor": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            },
+"sign_in_attempt":
+{ Args: { "p_key": string }; Returns: {
+              "allowed": boolean,"retry_after_seconds": number
+            }[]
+                           },
+"sign_in_succeeded":
+{ Args: { "p_key": string }; Returns: undefined
+                           },
 "update_role":
 { Args: { "p_actor": string,"p_add": (string)[],"p_ip": unknown,"p_reason": string,"p_remove": (string)[],"p_request_id": string,"p_role": string }; Returns: Json
                            }

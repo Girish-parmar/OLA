@@ -1,8 +1,10 @@
+import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
 
 /** Gives every page its own content policy. Only scripts carrying this visit's nonce can run. */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const cookies = await refreshSession(request);
   const nonce = btoa(crypto.randomUUID());
   const development = process.env.NODE_ENV === "development";
   const policy = [
@@ -16,6 +18,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    ...(env.captchaSiteKey ? ["frame-src https://challenges.cloudflare.com"] : []),
   ].join("; ");
 
   // Next.js reads the nonce from the request header and adds it to its own scripts.
@@ -23,7 +26,28 @@ export function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
+  for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
   return response;
+}
+
+/** Renews an expiring session before the page reads it. Visitors without one cost nothing. */
+async function refreshSession(request: NextRequest) {
+  const changed: { name: string; value: string; options: Record<string, unknown> }[] = [];
+  if (!request.cookies.getAll().some(({ name }) => name.includes("-auth-token"))) return changed;
+  const database = createServerClient(env.supabaseUrl, env.supabaseKey, {
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8_000) }) },
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const cookie of list) {
+          request.cookies.set(cookie.name, cookie.value);
+          changed.push(cookie);
+        }
+      },
+    },
+  });
+  await database.auth.getUser().catch(() => null);
+  return changed;
 }
 
 export const config = {

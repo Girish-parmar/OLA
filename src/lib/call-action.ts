@@ -22,11 +22,18 @@ export class ActionError extends Error {
 export async function callAction(action: string, input: Record<string, unknown>): Promise<unknown> {
   const { data } = await browserDatabase().auth.getSession();
   if (!data.session) throw new ActionError("UNAUTHENTICATED", t("ui.signedOut"));
+  return send(action, input, data.session.access_token);
+}
+
+/** Calls an Edge Function that needs no session, such as sign-in. */
+export const callPublicAction = (action: string, input: Record<string, unknown>) => send(action, input, env.supabaseKey);
+
+async function send(action: string, input: Record<string, unknown>, token: string): Promise<unknown> {
   let answer: z.output<typeof envelope>;
   try {
     const response = await fetch(`${env.supabaseUrl}/functions/v1/${action}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: env.supabaseKey, Authorization: `Bearer ${data.session.access_token}` },
+      headers: { "Content-Type": "application/json", apikey: env.supabaseKey, Authorization: `Bearer ${token}` },
       body: JSON.stringify({ v: 1, ...input }),
       signal: AbortSignal.timeout(20_000),
     });

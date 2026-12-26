@@ -185,7 +185,7 @@ Error codes:
 Release 1 actions (every action can also return the common codes above):
 | Action | Input | Output | Specific errors |
 | --- | --- | --- | --- |
-| sign-in | email, password, captcha? | session or MFA step | RATE_LIMITED (locked) |
+| sign-in | email, password, captchaToken? | session or MFA step | RATE_LIMITED (locked), UNAUTHENTICATED, FORBIDDEN (email not confirmed) |
 | revoke-session | deviceId or all | count | NOT_FOUND |
 | request-parental-consent / verify-parental-consent | guardian contact / token | status | INVALID_STATE |
 | apply-creator / decide-creator | details, documents / id, decision, reason | status | INVALID_STATE |

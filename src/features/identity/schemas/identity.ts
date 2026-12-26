@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+export const email = z.string().trim().max(254, "identity.error.email").pipe(z.email("identity.error.email"));
+export const newPassword = z.string().min(10, "identity.error.passwordShort").max(72, "identity.error.passwordLong");
+
+/** The latest date of birth that is 18 or older today, in India. */
+export function latestAdultBirthDate(now = new Date()): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
+  const [year, month, day] = today.split("-").map(Number);
+  const date = new Date(Date.UTC(year! - 18, month! - 1, day));
+  // 29 February has no match 18 years earlier. Use the 28th, as the database does.
+  if (date.getUTCMonth() !== month! - 1) date.setUTCDate(0);
+  return date.toISOString().slice(0, 10);
+}
+
+export const signInSchema = z.object({ email, password: z.string().min(1, "identity.error.passwordEmpty").max(72, "identity.error.passwordLong") });
+export type SignInForm = z.output<typeof signInSchema>;
+
+export const signUpSchema = z.object({
+  email,
+  password: newPassword,
+  dob: z.iso.date("identity.error.dob")
+    .refine((date) => date >= "1900-01-01", "identity.error.dob")
+    .refine((date) => date <= latestAdultBirthDate(), "identity.error.under18"),
+});
+export type SignUpForm = z.output<typeof signUpSchema>;
+
+export const resetSchema = z.object({ email });
+export type ResetForm = z.output<typeof resetSchema>;
+export const passwordSchema = z.object({ password: newPassword });
+export type PasswordForm = z.output<typeof passwordSchema>;

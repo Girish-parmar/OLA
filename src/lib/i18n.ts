@@ -1,10 +1,11 @@
 import access from "@/locales/en/access.json";
 import catalogue from "@/locales/en/catalogue.json";
+import identity from "@/locales/en/identity.json";
 import common from "@/locales/en/common.json";
 import pages from "@/locales/en/pages.json";
 import hi from "@/locales/hi/common.json";
 
-const en = { ...common, ...catalogue, ...pages, ...access };
+const en = { ...common, ...catalogue, ...pages, ...access, ...identity };
 
 export type Locale = "en" | "hi";
 export type TextKey = keyof typeof en;

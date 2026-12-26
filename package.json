@@ -14,7 +14,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "typecheck:functions": "deno check --config supabase/functions/deno.json supabase/functions/*/*.ts",
-    "db:start": "supabase start -x studio,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor",
+    "db:start": "supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types --local --lang typescript --schema public > src/lib/database.types.ts",
