@@ -14,7 +14,8 @@ beforeEach(() => {
   ports = {
     allowedOrigins: [ORIGIN],
     clientIp: () => "203.0.113.7",
-    authenticate: vi.fn(async (token) => { calls.push("authenticate"); return token === "good" ? "user-1" : null; }),
+    authenticate: vi.fn(async (token) => { calls.push("authenticate"); return token === "good" ? { userId: "user-1", level: "aal1" } : null; }),
+    needsTwoStep: vi.fn(async () => false),
     hasPermission: vi.fn(async () => { calls.push("permission"); return true; }),
     hitRateLimit: vi.fn(async (bucket) => { calls.push(bucket.startsWith("ip:") ? "ip-limit" : "user-limit"); return { allowed: true, retryAfterSeconds: 9 }; }),
     beginIdempotent: vi.fn(async () => { calls.push("begin"); return { outcome: "new" as const, response: null }; }),
@@ -91,6 +92,21 @@ describe("access", () => {
   it.each([["no token", ""], ["bad token", "Bearer bad"], ["wrong scheme", "Basic good"]])("rejects %s", async (_name, authorization) => {
     expect(await errorOf(await handler()(post(undefined, { authorization })))).toMatchObject({ status: 401, code: "UNAUTHENTICATED" });
     expect(service).not.toHaveBeenCalled();
+  });
+
+  it("asks for the second step before looking at rights", async () => {
+    ports.needsTwoStep = async () => true;
+    const response = await handler()(post());
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "MFA_REQUIRED" } });
+    expect(service).not.toHaveBeenCalled();
+    expect(calls).not.toContain("permission");
+  });
+
+  it("lets a two-step session through", async () => {
+    ports.needsTwoStep = async () => true;
+    ports.authenticate = async () => ({ userId: "user-1", level: "aal2" });
+    expect((await handler()(post())).status).toBe(200);
   });
 
   it("rejects and audits a missing permission", async () => {

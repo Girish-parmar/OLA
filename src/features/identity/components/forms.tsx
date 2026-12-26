@@ -3,18 +3,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/state-message";
 import { t, type TextKey } from "@/lib/i18n";
-import { useConfirmLink, useResetRequest, useSetPassword, useSignIn, useSignUp } from "../hooks/use-identity";
+import { useConfirmLink, useResetRequest, useSetPassword, useSignIn, useSignUp, useTwoStep } from "../hooks/use-identity";
+import { CodeCheck } from "./two-step";
 import {
   latestAdultBirthDate, type PasswordForm, passwordSchema, type ResetForm, resetSchema,
   type SignInForm as SignInValues, signInSchema, type SignUpForm as SignUpValues, signUpSchema,
 } from "../schemas/identity";
 import { Captcha } from "./captcha";
+import { Page } from "./page-frame";
 
 const message = (error?: { message?: string }) => (error?.message ? t(error.message as TextKey) : undefined);
 const linkStyle = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
@@ -23,10 +25,6 @@ const linkStyle = "inline-flex min-h-11 items-center font-semibold text-primary 
 function useGoHome() {
   const router = useRouter();
   return () => { router.replace("/"); router.refresh(); };
-}
-
-function Page({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="mx-auto grid w-full max-w-md gap-6"><h1 className="text-3xl font-extrabold">{title}</h1>{children}</div>;
 }
 
 /** A failed try uses up the CAPTCHA token, so each submit asks for a new one. */
@@ -39,10 +37,11 @@ function useCaptcha() {
 export function SignInForm() {
   const signIn = useSignIn();
   const goHome = useGoHome();
+  const router = useRouter();
   const captcha = useCaptcha();
   const { register, handleSubmit, formState: { errors } } = useForm<SignInValues>({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
   const submit = handleSubmit((form) =>
-    signIn.mutate({ ...form, captchaToken: captcha.token }, { onSuccess: goHome, onError: captcha.renew }));
+    signIn.mutate({ ...form, captchaToken: captcha.token }, { onSuccess: (step) => (step === "done" ? goHome() : router.push("/two-step")), onError: captcha.renew }));
   return (
     <Page title={t("identity.signIn.title")}>
       <form noValidate method="post" onSubmit={submit} className="grid gap-4">
@@ -111,6 +110,15 @@ export function ConfirmLink({ tokenHash, type }: { tokenHash: string; type: "ema
 }
 
 function NewPassword() {
+  const twoStep = useTwoStep();
+  if (twoStep.isError) return <StateMessage level="h1" title={t("identity.failed")} body={t("error.server.body")} />;
+  if (!twoStep.data) return <p role="status">{t("ui.loading")}</p>;
+  // Supabase only changes the password of a two-step account after the code.
+  if (twoStep.data.factorId && !twoStep.data.secondStepDone) return <Page title={t("identity.twoStep.title")}><CodeCheck factorId={twoStep.data.factorId} onDone={() => void twoStep.refetch()} /></Page>;
+  return <PasswordFields />;
+}
+
+function PasswordFields() {
   const save = useSetPassword();
   const goHome = useGoHome();
   const { register, handleSubmit, formState: { errors } } = useForm<PasswordForm>({ resolver: zodResolver(passwordSchema), defaultValues: { password: "" } });

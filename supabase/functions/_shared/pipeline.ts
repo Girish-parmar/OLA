@@ -65,11 +65,15 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
         if (!(await access.verify(request, rawBody))) throw new AppError("UNAUTHENTICATED", "Invalid signature.");
       } else if (access.kind === "user") {
         const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-        userId = token ? await ports.authenticate(token) : null;
-        if (!userId) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+        const session = token ? await ports.authenticate(token) : null;
+        if (!session) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+        userId = session.userId;
 
         // 5. Limit by user, then permission
         await limit(ports, `user:${action}:${userId}`, access.userLimit);
+        if (session.level !== "aal2" && (await ports.needsTwoStep(userId))) {
+          throw new AppError("MFA_REQUIRED", "Finish two-step sign-in first.");
+        }
         if (access.permission !== null && !(await ports.hasPermission(userId, access.permission))) {
           throw new AppError("FORBIDDEN", "You do not have permission to do this.");
         }

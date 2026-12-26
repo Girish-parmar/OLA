@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { IdempotencyStart, Ports } from "./ports.ts";
 
+function claim(token: string, name: string): string {
+  const payload = token.split(".")[1]?.replaceAll("-", "+").replaceAll("_", "/") ?? "";
+  return String((JSON.parse(atob(payload)) as Record<string, unknown>)[name] ?? "");
+}
+
 /** The real ports. `admin` must be a client made with the service key. */
 export function supabasePorts(admin: SupabaseClient, allowedOrigins: readonly string[]): Ports {
   async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -14,8 +19,10 @@ export function supabasePorts(admin: SupabaseClient, allowedOrigins: readonly st
     clientIp: (request) => request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
     async authenticate(token) {
       const { data, error } = await admin.auth.getUser(token);
-      return error ? null : data.user.id;
+      // getUser has checked the signature, so the claims can be trusted.
+      return error ? null : { userId: data.user.id, level: claim(token, "aal") };
     },
+    needsTwoStep: (userId) => rpc<boolean>("check_two_step", { p_user: userId }),
     hasPermission: (userId, permission) =>
       rpc<boolean>("check_permission", { p_user: userId, p_permission: permission }),
     async hitRateLimit(bucket, limit, windowSeconds) {

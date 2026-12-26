@@ -13,8 +13,9 @@ export type IdempotencyStart = { outcome: "new" | "replay" | "conflict"; respons
 export type Ports = {
   allowedOrigins: readonly string[];
   clientIp(request: Request): string | null;
-  /** Returns the user ID, or null when the token is not valid. */
-  authenticate(token: string): Promise<string | null>;
+  /** Returns null when the token is not valid. `level` is aal2 after the second sign-in step. */
+  authenticate(token: string): Promise<{ userId: string; level: string } | null>;
+  needsTwoStep(userId: string): Promise<boolean>;
   hasPermission(userId: string, permission: string): Promise<boolean>;
   hitRateLimit(bucket: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number }>;
   beginIdempotent(userId: string, action: string, key: string, hash: string): Promise<IdempotencyStart>;

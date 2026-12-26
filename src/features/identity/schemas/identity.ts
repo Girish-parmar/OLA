@@ -29,3 +29,9 @@ export const resetSchema = z.object({ email });
 export type ResetForm = z.output<typeof resetSchema>;
 export const passwordSchema = z.object({ password: newPassword });
 export type PasswordForm = z.output<typeof passwordSchema>;
+
+export const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "identity.error.code") });
+export type CodeForm = z.output<typeof codeSchema>;
+export const recoverySchema = z.object({ code: z.string().trim().min(6, "identity.error.recovery").max(64, "identity.error.recovery") });
+
+export type TwoStepState = { required: boolean; step: "setup" | "verify" | "done"; factorId: string | null; secondStepDone: boolean };

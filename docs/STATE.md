@@ -12,15 +12,15 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P3 Skeleton, database, middleware | Owner approved on 26 Dec 2026 |
 | P4a Design system and public pages | Owner approved on 26 Dec 2026, with CR-1 and CR-2 |
 | P5 Search-friendly public pages | Owner approved on 26 Dec 2026, with CR-3 |
+| P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
 
 ## Waiting for approval
-| Task | Evidence (run on 26 Dec 2026, local) |
-| --- | --- |
-| P6 Roles and role assignment, with custom roles (CR-4) | API 37 of 37: every role against every role action, plus writes past the actions. Database 123 of 123. Browser 83 of 83, unit 73 of 73. Checked once by hand earlier: two super_admins removing each other at the same moment leaves one |
+Nothing.
 
 ## Not finished
-- **P7 is in progress.** Part 1 is built: sign-up, email check, sign-in with lockout, password reset, sign-out, age check, session refresh. Run on 26 Dec 2026, local: browser 89 of 89, database 135 of 135, API 44 of 44, unit 83 of 83.
-- P7 NOT RUN: the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
+- **P7 is in progress.** Part 2 (two-step) is built: required for roles that give roles, checked in the database and in every server action; recovery codes work locally (Supabase marks them experimental). Part 1 is built: sign-up, email check, sign-in with lockout, password reset, sign-out, age check, session refresh. Run on 26 Dec 2026, local: browser 95 of 95, database 146 of 146, API 45 of 45, unit 85 of 85.
+- Hosted Supabase must have TOTP and recovery codes switched on. Before the first real admin signs in, they must set up two-step at once.
+- P7 NOT RUN: a real authenticator app scanning the picture, recovery codes on hosted Supabase, the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
 - Custom roles cannot be renamed or deleted. Say if you need that (a new change request).
 - Role change notices are queued as `notify_role_changed` jobs. P17a sends them.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
@@ -39,7 +39,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Page text for home, about and the four questions is a draft for the owner to check.
 - Catalogue search scans course titles. Review the index when there are thousands of courses (P23b).
 - The IP limit trusts the first `x-forwarded-for` address, which a caller may be able to fake. Check on staging and settle in P8. Per-user limits are not affected.
-- **Do not use the role screens with real people before P7.** Two-step sign-in for admins, the sign-in page and session refresh do not exist yet.
+- **Do not use the role screens with real people before P7 is finished.** Device limits and the staff idle limit do not exist yet.
 - The first super_admin on staging and production must be added by hand in the database. Write the steps in P32a.
 - A super_admin can give the creator role without the P7 approval and KYC check. An admin cannot.
 - The owner should confirm the default rights in `docs/design/P6.md`: admins have no export rights.
@@ -50,4 +50,4 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
 ## Next task
-P7 part 2 (two-step sign-in). Parts 3 (devices) and 4 (`can_access`) follow. See `docs/design/P7.md`.
+P7 part 3 (devices and idle limit), then part 4 (`can_access`). See `docs/design/P7.md`.

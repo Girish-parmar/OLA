@@ -1,6 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ResetForm, SignInForm, SignUpForm } from "../schemas/identity";
-import { requestReset, setPassword, signIn, signOut, signUp, openEmailLink } from "../services/identity";
+import { newRecoveryCodes, openEmailLink, readTwoStep, removeAuthenticator, requestReset, setPassword, signIn, signOut, signUp, startSetup, verifyCode, verifyRecoveryCode } from "../services/identity";
 
 export const useSignIn = () => useMutation({ mutationFn: (input: SignInForm & { captchaToken?: string }) => signIn({ email: input.email, password: input.password }, input.captchaToken) });
 export const useSignUp = () => useMutation({ mutationFn: ({ captchaToken, ...form }: SignUpForm & { captchaToken?: string }) => signUp(form, captchaToken) });
@@ -8,3 +8,13 @@ export const useResetRequest = () => useMutation({ mutationFn: (input: ResetForm
 export const useConfirmLink = () => useMutation({ mutationFn: (link: { tokenHash: string; type: "email" | "recovery" }) => openEmailLink(link.tokenHash, link.type) });
 export const useSetPassword = () => useMutation({ mutationFn: setPassword });
 export const useSignOut = () => useMutation({ mutationFn: signOut });
+
+export const useTwoStep = () => useQuery({ queryKey: ["identity", "two-step"], queryFn: readTwoStep, retry: false });
+export const useStartSetup = () => useMutation({ mutationFn: startSetup });
+export const useNewRecoveryCodes = () => useMutation({ mutationFn: newRecoveryCodes });
+export const useVerifyCode = () => useMutation({ mutationFn: (input: { factorId: string; code: string }) => verifyCode(input.factorId, input.code) });
+export const useVerifyRecoveryCode = () => useMutation({ mutationFn: verifyRecoveryCode });
+export function useRemoveAuthenticator() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: removeAuthenticator, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "two-step"] }) });
+}

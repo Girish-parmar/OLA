@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
 import { assignRole, createRole, revokeRole, updateRole } from "../../supabase/functions/_shared/role-actions.ts";
-import { admin, person, type RoleKey, roleId, testPorts } from "./local";
+import { admin, person, type RoleKey, roleId, testPorts, visitor } from "./local";
 
 const KEYS = ["super_admin", "admin", "creator", "user"] as const;
 type Person = Awaited<ReturnType<typeof person>>;
@@ -148,5 +148,23 @@ describe("create-role and update-role, by direct API call", () => {
       client.rpc("update_role", { p_actor: people.super_admin.id, p_role: roles.user, p_add: ["ticket.view"], p_remove: [], p_reason: `Going around ${id}`, p_ip: null, p_request_id: null }),
     ]);
     expect(results.map((result) => result.error?.code)).toEqual(["42501", "42501"]);
+  });
+});
+
+describe("without the second step", () => {
+  it("an admin's password alone gives no rights and changes nothing", async () => {
+    const boss = await person("super_admin");
+    const thief = visitor();
+    const login = await thief.auth.signInWithPassword({ email: boss.email, password: boss.password });
+    const stolen = { ...boss, token: login.data.session!.access_token };
+    const target = await person("user");
+
+    expect(await call("assign", stolen, { userId: target.id, roleId: roles.admin })).toMatchObject({ status: 403, code: "MFA_REQUIRED" });
+    expect((await thief.rpc("my_permissions")).data).toEqual([]);
+    expect((await thief.from("audit_logs").select("id").limit(1)).data).toEqual([]);
+    expect((await thief.auth.mfa.enroll({ factorType: "totp", friendlyName: "thief" })).error?.code).toBe("insufficient_aal");
+    expect((await thief.auth.mfa.unenroll({ factorId: boss.factorId! })).error?.code).toBe("insufficient_aal");
+    expect((await thief.auth.updateUser({ password: randomUUID() })).error?.code).toBe("insufficient_aal");
+    await boss.removeRole();
   });
 });

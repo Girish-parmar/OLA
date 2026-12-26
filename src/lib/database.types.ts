@@ -344,6 +344,9 @@ isOneToOne: false
 "check_permission":
 { Args: { "p_permission": string,"p_user": string }; Returns: boolean
                            },
+"check_two_step":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -370,6 +373,9 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"my_two_step":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "people_with_roles":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {

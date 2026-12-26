@@ -9,7 +9,7 @@ select plan(38);
 \set user1 '00000000-0000-4000-8000-000000000021'
 \set user2 '00000000-0000-4000-8000-000000000022'
 create function pg_temp.act_as(p_user text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true),
+  select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'aal', 'aal2')::text, true),
          set_config('role', 'authenticated', true)
 $$;
 create function pg_temp.role(p_key text) returns uuid language sql as $$ select id from public.roles where key = p_key $$;
