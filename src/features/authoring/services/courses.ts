@@ -1,8 +1,10 @@
 import { Upload } from "tus-js-client";
+import { z } from "zod";
 import { callAction, ActionError } from "@/lib/call-action";
 import { env } from "@/lib/env";
 import { browserDatabase } from "@/lib/supabase-browser";
 import { type Course, type CourseState, type Draft, type FileKind, type FileResult, type Files, fileTargetSchema, savedSchema, toInput } from "../schemas/builder";
+import type { Declarations } from "../schemas/content";
 
 const failed = (code: string) => new Error(`Courses could not be read (${code})`);
 
@@ -75,17 +77,19 @@ export async function loadFiles(versionId: string): Promise<Files> {
 
 export const saveDraft = async (draft: Draft, courseId: string | null) => savedSchema.parse(await callAction("save-course-draft", toInput(draft, courseId)));
 
-export const submitCourse = async (versionId: string) => { await callAction("submit-course", { versionId, copyrightDeclared: true }); };
+export const submitCourse = async (versionId: string, declarations: Declarations) => { await callAction("submit-course", { versionId, ...declarations }); };
 
 /** Kept so that "Try again" carries on with the same upload. */
 const unfinished = new Map<string, ReturnType<typeof fileTargetSchema.parse>>();
 
-/** Sends a file straight to private storage, in parts, then has the server check it. */
 export async function uploadFile(kind: FileKind, targetId: string, file: File, onProgress: (percent: number) => void): Promise<FileResult> {
-  const id = `${kind}-${targetId}-${file.name}-${file.size}-${file.lastModified}`;
-  const target = unfinished.get(id) ?? fileTargetSchema.parse(await callAction("create-upload", {
-    kind, name: file.name, size: file.size, ...(kind === "thumbnail" ? { versionId: targetId } : { lessonId: targetId }),
-  }));
+  return (await sendFile({ kind, ...(kind === "thumbnail" ? { versionId: targetId } : { lessonId: targetId }) }, file, onProgress)).status;
+}
+
+/** Sends a file straight to private storage, in parts, then has the server check it. */
+export async function sendFile(purpose: Record<string, string>, file: File, onProgress: (percent: number) => void): Promise<{ assetId: string; status: FileResult }> {
+  const id = `${Object.values(purpose).join("-")}-${file.name}-${file.size}-${file.lastModified}`;
+  const target = unfinished.get(id) ?? fileTargetSchema.parse(await callAction("create-upload", { ...purpose, name: file.name, size: file.size }));
   unfinished.set(id, target);
   await new Promise<void>((resolve, reject) => {
     const upload = new Upload(file, {
@@ -109,9 +113,13 @@ export async function uploadFile(kind: FileKind, targetId: string, file: File, o
   try {
     const result = await callAction("complete-upload", { assetId: target.assetId }) as { status: FileResult };
     unfinished.delete(id);
-    return result.status;
+    return { assetId: target.assetId, status: result.status };
   } catch (error) {
     if (error instanceof ActionError && error.code !== "NETWORK") unfinished.delete(id);
     throw error;
   }
 }
+
+const linkSchema = z.object({ url: z.url() });
+/** A link to one private file that works for 5 minutes. */
+export const fileLink = async (file: { assetId: string } | { versionId: string }) => linkSchema.parse(await callAction("get-file", file)).url;

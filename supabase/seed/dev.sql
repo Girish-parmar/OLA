@@ -42,6 +42,12 @@ select id, 'document', 'sample/' || id || '.pdf' from public.lessons where type 
 
 update public.course_versions set status = 'submitted' where version_no = 1 and id <> '00000000-0000-4000-8000-0000000000e2';
 update public.course_versions set status = 'approved' where id = '00000000-0000-4000-8000-0000000000e1';
+insert into public.content_checks (version_id, rule, result, reviewer_id)
+select '00000000-0000-4000-8000-0000000000e1', r, 'passed', '00000000-0000-4000-8000-000000000002'
+from unnest(array['topic', 'ai_label', 'claims', 'recognition', 'testimonials']::public.content_rule[]) r;
+insert into public.content_checks (version_id, rule)
+select '00000000-0000-4000-8000-0000000000e3', r from unnest(array['topic', 'ai_label', 'claims', 'recognition', 'testimonials']::public.content_rule[]) r;
+update public.course_versions set uses_ai = false where status in ('submitted', 'approved');
 update public.course_versions set status = 'published' where id = '00000000-0000-4000-8000-0000000000e1';
 update public.courses set status = 'published', published_version_id = '00000000-0000-4000-8000-0000000000e1'
 where id = '00000000-0000-4000-8000-0000000000d1';
@@ -53,3 +59,11 @@ update public.courses set is_featured = true where slug = 'sample-poster-design'
 
 update public.profiles set creator_slug = 'sample-creator1' where user_id = '00000000-0000-4000-8000-000000000011';
 update public.profiles set creator_slug = 'sample-creator2' where user_id = '00000000-0000-4000-8000-000000000012';
+
+-- Made-up texts for local development only. They are not legal documents.
+insert into public.policies (kind, version, body, effective_at, published_at)
+select k::public.policy_kind, 1, E'DRAFT, needs lawyer review.\n\n## Sample section\n\nThis is a made-up sample ' || k || E' text for local development.\nIt has no legal effect.', now(), now()
+from unnest(array['terms', 'privacy']) k;
+
+-- A page that moved (P23a).
+insert into public.redirects (from_path, to_path, code) values ('/courses/sample-old-poster-course', '/courses/sample-poster-design', 301);

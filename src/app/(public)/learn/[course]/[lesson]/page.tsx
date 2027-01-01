@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCourse } from "@/features/catalogue/services/catalogue";
 import { Player } from "@/features/learning/components/player";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("player.title"), robots: { index: false } };
+export const metadata = pageMetadata("/learn/[course]/[lesson]");
 
 export default async function LessonPage({ params }: PageProps<"/learn/[course]/[lesson]">) {
   const { course: slug, lesson: id } = await params;

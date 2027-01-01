@@ -11,14 +11,15 @@ type Limit = { max: number; windowSeconds: number };
  * user:    signed in, and `permission` is required unless it is null.
  * optional: visitors are welcome. A signed-in person is named only with a live session and,
  *          if they need it, the second step; otherwise they are treated as a visitor.
+ *          Visitors can have a tighter limit by address, and named people their own.
  */
 type Access =
   | { kind: "public" }
-  | { kind: "optional" }
+  | { kind: "optional"; limits?: { visitor: Limit; user: Limit } }
   | { kind: "webhook"; verify(request: Request, rawBody: string): Promise<boolean> }
   | { kind: "user"; permission: string | null; userLimit: Limit };
 
-export type Context<Input> = { input: Input; userId: string | null; ip: string | null; userAgent: string | null; requestId: string };
+export type Context<Input> = { input: Input; userId: string | null; sessionId: string | null; ip: string | null; userAgent: string | null; requestId: string };
 
 export type ActionConfig<Schema extends z.ZodType> = {
   action: string;
@@ -27,6 +28,8 @@ export type ActionConfig<Schema extends z.ZodType> = {
   input: Schema;
   idempotent?: boolean;
   maxBodyBytes?: number;
+  /** Works for everyone while the site is closed for maintenance. Calls from other services always do. */
+  duringMaintenance?: boolean;
   /** Writes its own success audit row inside its transaction. */
   service(context: Context<z.output<Schema>>): Promise<unknown>;
 };
@@ -44,6 +47,7 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
     const requestId = crypto.randomUUID();
     let headers = corsHeaders(null);
     let userId: string | null = null;
+    let sessionId: string | null = null;
     let ip: string | null = null;
 
     try {
@@ -73,6 +77,11 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
           && (session.level === "aal2" || !(await ports.needsTwoStep(session.userId)))) {
           userId = session.userId;
         }
+        if (access.limits) {
+          await (userId
+            ? limit(ports, `user:${action}:${userId}`, access.limits.user)
+            : limit(ports, `ip:${action}:visitor:${await sha256(ip ?? "unknown")}`, access.limits.visitor));
+        }
       } else if (access.kind === "user") {
         const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
         const session = token ? await ports.authenticate(token) : null;
@@ -80,6 +89,7 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
           throw new AppError("UNAUTHENTICATED", "Please sign in.");
         }
         userId = session.userId;
+        sessionId = session.sessionId;
 
         // 5. Limit by user, then permission
         await limit(ports, `user:${action}:${userId}`, access.userLimit);
@@ -91,10 +101,14 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
         }
       }
 
+      if (access.kind !== "webhook" && !config.duringMaintenance && (await ports.isPaused(userId))) {
+        throw new AppError("FEATURE_DISABLED", "The site is closed for a short while. Please try again soon.");
+      }
+
       // 6. Validation
       const body = parseJson(rawBody ?? (await readBody(request, maxBytes)));
       const input = validate(config.input, access.kind === "webhook" ? body : withoutVersion(body));
-      const run = () => config.service({ input, userId, ip, userAgent: request.headers.get("user-agent"), requestId });
+      const run = () => config.service({ input, userId, sessionId, ip, userAgent: request.headers.get("user-agent"), requestId });
 
       // 7 and 8. Idempotency, then the service
       const data = config.idempotent && userId

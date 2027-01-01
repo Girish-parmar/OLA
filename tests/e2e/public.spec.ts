@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/courses", "/courses?q=nothing-matches", "/courses/sample-poster-design", "/creators/sample-creator1", "/about", "/contact", "/maintenance", "/no-such-page", "/design-system"];
+const PAGES = ["/", "/courses", "/courses?q=nothing-matches", "/courses/sample-poster-design", "/creators/sample-creator1", "/about", "/contact", "/grievance", "/maintenance", "/no-such-page", "/design-system"];
 
 for (const path of PAGES) {
   test(`${path} fits the screen and passes the accessibility scan`, async ({ page }) => {
@@ -40,6 +40,7 @@ test("search and filters work and stay in the address", async ({ page }) => {
   await expect(page.getByLabel("Price")).toHaveValue("");
   await page.getByRole("link", { name: "Sample: Poster design" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample: Poster design");
+  await expect(page.getByText("made with AI")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Buy course" })).toBeInViewport();
 });
 

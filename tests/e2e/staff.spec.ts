@@ -44,13 +44,15 @@ async function check(page: Page) {
   await expect(page.locator("h1")).toHaveCount(1);
   const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(content).toBeLessThanOrEqual(screen!);
+  // A message that is still fading in has too little contrast for a moment.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
 
-test("signed out and without the right, the page says so and holds no names", async ({ page, context }) => {
+test("signed out, sign-in comes first; without the right, the page says so and holds no names", async ({ page, context }) => {
   await page.goto("/super/roles");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fsuper%2Froles$/);
   await check(page);
   await signIn(context, "admin");
   for (const path of ["/super/roles", "/super/roles/rights"]) {
@@ -123,7 +125,7 @@ test("the server's refusal is shown in plain words", async ({ page, context }) =
 test("the rights grid shows and filters every right", async ({ page, context }) => {
   await signIn(context, "super_admin");
   await page.goto("/super/roles/rights");
-  await expect(page.getByRole("row")).toHaveCount(43);
+  await expect(page.getByRole("row")).toHaveCount(46);
   await check(page);
   await page.getByLabel("Search rights").fill("admin.");
   // Roles made by other tests add columns, so look only for the one "Yes".

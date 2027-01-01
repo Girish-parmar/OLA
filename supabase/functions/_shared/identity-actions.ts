@@ -21,6 +21,7 @@ async function database<Row>(admin: SupabaseClient, name: string, args: Record<s
 export function signIn(admin: SupabaseClient, visitor: () => SupabaseClient): ActionConfig<typeof signInInput> {
   return {
     action: "sign-in",
+    duringMaintenance: true,
     access: { kind: "public" },
     ipLimit: { max: 30, windowSeconds: 300 },
     input: signInInput,
@@ -55,6 +56,7 @@ const revokeInput = z.union([z.strictObject({ deviceId: z.uuid() }), z.strictObj
 export function revokeSession(admin: SupabaseClient): ActionConfig<typeof revokeInput> {
   return {
     action: "revoke-session",
+    duringMaintenance: true,
     access: { kind: "user", permission: null, userLimit: { max: 30, windowSeconds: 3600 } },
     ipLimit: { max: 60, windowSeconds: 3600 },
     input: revokeInput,

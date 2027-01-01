@@ -28,10 +28,10 @@ insert into role_permissions (role_id, permission_id) select pg_temp.role('test_
 -- Every role against every right, written out by hand rather than read from the migration
 create temp table expected (person uuid, rights text[]);
 insert into expected values
-  (:'super', '{user.view,role.view,audit.view,setting.view,course.view,creator.view,order.view,certificate.view,ticket.view,moderation.view,policy.view,consent.view,notification.view,report.view,traffic.view,flag.view,user.export,order.export,ticket.export,consent.export,report.export,audit.export,role.assign,admin.assign,flag.edit}'),
-  (:'admin', '{user.view,role.view,setting.view,course.view,creator.view,order.view,certificate.view,ticket.view,moderation.view,policy.view,consent.view,notification.view,report.view,traffic.view,flag.view,user.edit,user.suspend,role.assign,creator.approve,course.edit,course.approve,course.publish,order.refund,certificate.edit,ticket.edit,ticket.assign,moderation.edit,policy.edit,policy.publish,notification.edit,traffic.edit,setting.edit}'),
+  (:'super', '{user.view,role.view,audit.view,setting.view,course.view,creator.view,order.view,certificate.view,ticket.view,moderation.view,policy.view,consent.view,incident.view,notification.view,report.view,traffic.view,flag.view,user.export,order.export,ticket.export,consent.export,report.export,audit.export,role.assign,admin.assign,flag.edit}'),
+  (:'admin', '{user.view,role.view,setting.view,course.view,creator.view,order.view,certificate.view,ticket.view,moderation.view,policy.view,consent.view,notification.view,report.view,traffic.view,flag.view,consent.edit,incident.view,incident.edit,user.edit,user.suspend,role.assign,creator.approve,course.edit,course.approve,course.publish,order.refund,certificate.edit,ticket.edit,ticket.assign,moderation.edit,policy.edit,policy.publish,notification.edit,traffic.edit,setting.edit}'),
   (:'creator1', '{course.create}'), (:'user1', '{}');
-select is((select count(*) from permissions), 42::bigint, 'the matrix covers every right');
+select is((select count(*) from permissions), 45::bigint, 'the matrix covers every right');
 select is_empty($$ select e.person, p.key from expected e cross join permissions p where check_permission(e.person, p.key) <> (p.key = any (e.rights)) $$,
   'each role has exactly its rights, across every role and right');
 

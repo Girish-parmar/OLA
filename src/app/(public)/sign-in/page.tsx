@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { SignInForm } from "@/features/identity/components/forms";
-import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
+import { safeNext } from "@/lib/routes";
 
-export const metadata: Metadata = { title: t("identity.signIn.title"), robots: { index: false } };
+export const metadata = pageMetadata("/sign-in");
 
-export default function Page() {
-  return <SignInForm />;
+export default async function Page({ searchParams }: PageProps<"/sign-in">) {
+  return <SignInForm next={safeNext((await searchParams).next)} />;
 }

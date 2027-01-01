@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { callDatabase } from "./database.ts";
 import { AppError } from "./errors.ts";
-import { finishFileUpload, type Scanner, startFileUpload } from "./file-uploads.ts";
+import { finishFileUpload, type Scanner, startFileUpload, startTicketFile } from "./file-uploads.ts";
 import type { ActionConfig } from "./pipeline.ts";
 import type { VideoHost } from "./video.ts";
 
@@ -30,12 +30,15 @@ const createInput = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("slides"), lessonId: z.uuid(), name: fileName(/\.(pdf|pptx)$/i, "Use a PDF or PowerPoint (PPTX) file."), size }),
   // A thumbnail belongs to the course version, not to a lesson.
   z.strictObject({ kind: z.literal("thumbnail"), versionId: z.uuid(), name: fileName(/\.(jpe?g|png)$/i, "Use a JPEG or PNG image."), size }),
+  // Belongs to the person until their support message is sent.
+  z.strictObject({ kind: z.literal("ticket"), name: fileName(/\.(pdf|jpe?g|png)$/i, "Use a PDF, JPEG or PNG file."), size }),
 ]);
 
 export function createUpload(admin: SupabaseClient, video: VideoHost | null): ActionConfig<typeof createInput> {
   return {
     ...uploader, action: "create-upload", input: createInput,
     async service({ input, userId, ip, requestId }) {
+      if (input.kind === "ticket") return startTicketFile(admin, userId, input.name, input.size);
       if (input.kind !== "video") {
         return startFileUpload(admin, userId, input.kind, input.kind === "thumbnail" ? input.versionId : input.lessonId, input.size);
       }

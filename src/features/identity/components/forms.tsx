@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/state-message";
 import { t, type TextKey } from "@/lib/i18n";
+import { withNext } from "@/lib/routes";
 import { useConfirmLink, useResetRequest, useSetPassword, useSignIn, useSignUp, useTwoStep } from "../hooks/use-identity";
 import { CodeCheck } from "./two-step";
 import {
@@ -21,10 +22,10 @@ import { Page } from "./page-frame";
 const message = (error?: { message?: string }) => (error?.message ? t(error.message as TextKey) : undefined);
 const linkStyle = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 
-/** Goes home and renders it again, so the header sees the new session. */
-function useGoHome() {
+/** Goes home, or to the page asked for, and renders it again, so the header sees the new session. */
+function useGoHome(next = "/") {
   const router = useRouter();
-  return () => { router.replace("/"); router.refresh(); };
+  return () => { router.replace(next); router.refresh(); };
 }
 
 /** A failed try uses up the CAPTCHA token, so each submit asks for a new one. */
@@ -34,14 +35,14 @@ function useCaptcha() {
   return { token, element: <Captcha round={round} onToken={setToken} />, renew: () => setRound((value) => value + 1) };
 }
 
-export function SignInForm() {
+export function SignInForm({ next }: { next: string }) {
   const signIn = useSignIn();
-  const goHome = useGoHome();
+  const goHome = useGoHome(next);
   const router = useRouter();
   const captcha = useCaptcha();
   const { register, handleSubmit, formState: { errors } } = useForm<SignInValues>({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
   const submit = handleSubmit((form) =>
-    signIn.mutate({ ...form, captchaToken: captcha.token }, { onSuccess: (step) => (step === "done" ? goHome() : router.push("/two-step")), onError: captcha.renew }));
+    signIn.mutate({ ...form, captchaToken: captcha.token }, { onSuccess: (step) => (step === "done" ? goHome() : router.push(withNext("/two-step", next))), onError: captcha.renew }));
   return (
     <Page title={t("identity.signIn.title")}>
       <form noValidate method="post" onSubmit={submit} className="grid gap-4">
@@ -68,6 +69,7 @@ export function SignUpForm() {
         <Input type="email" autoComplete="email" required label={t("identity.email")} error={message(errors.email)} {...register("email")} />
         <Input type="password" autoComplete="new-password" required label={t("identity.password")} hint={t("identity.passwordHint")} error={message(errors.password)} {...register("password")} />
         <Input type="date" autoComplete="bday" required min="1900-01-01" max={latestAdultBirthDate()} label={t("identity.dob")} hint={t("identity.dobHint")} error={message(errors.dob)} {...register("dob")} />
+        <p className="text-sm text-muted">{t("legal.signUp")} <Link href="/legal/privacy" className="font-semibold text-primary underline">{t("legal.privacy")}</Link>, <Link href="/legal/terms" className="font-semibold text-primary underline">{t("legal.terms")}</Link></p>
         {captcha.element}
         {signUp.error && <p role="alert" className="text-danger">{signUp.error.message}</p>}
         <Button type="submit" disabled={signUp.isPending}>{signUp.isPending ? t("ui.saving") : t("identity.signUp.submit")}</Button>

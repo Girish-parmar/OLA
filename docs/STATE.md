@@ -2,7 +2,7 @@
 
 Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 
-**Stage:** 3, build (Release 1) · **Design:** APPROVED and FROZEN · **Updated:** 26 Dec 2026
+**Stage:** 3, build (Release 1) · **Design:** APPROVED and FROZEN · **Updated:** 1 Jan 2027
 
 ## Done
 | Task | Evidence |
@@ -14,16 +14,16 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P5 Search-friendly public pages | Owner approved on 26 Dec 2026, with CR-3 |
 | P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
-
-## Waiting for approval
-| Task | Evidence (run on 26 Dec 2026) |
-| --- | --- |
-| P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
+| P8 Security hardening (scanning moved to P9, CR-5) | Owner approved on 1 Jan 2027. Hosting: NOT RUN |
+| P17a Notifications | Owner approved on 1 Jan 2027. Real email: NOT RUN |
+| P21a Support tickets, Help form, complaints page | Owner approved on 1 Jan 2027, with the extra table `ticket_files`. Gaps listed below |
+| P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
+| P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
 - **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark, creator upload screen with resume, usage and cost page with a warning (CR-6). Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 125 of 125, database 175 of 175, API 53 of 53, unit 104 of 104. Not built: captions (owner's yes), document uploads with scanning (needs a scanner), email alerts (P17a).
 - P9 NOT RUN: anything against a real Bunny account. No account exists yet. See `docs/design/P9.md` for the set-up and tests.
-- The repository is public. The owner should confirm that is intended and turn on Dependabot alerts.
+- The repository is public; the owner confirmed it on 1 Jan 2027. Dependabot alerts: the owner still has to turn them on.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
 - "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
 - Nothing calls `can_access` yet. P9 (video) and file links must.
@@ -31,11 +31,10 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - On hosted Supabase, check after the first migration that an ended session is refused: it relies on the `db_pre_request` setting.
 - P7 NOT RUN: a real authenticator app scanning the picture, recovery codes on hosted Supabase, the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
 - Custom roles cannot be renamed or deleted. Say if you need that (a new change request).
-- Role change notices are queued as `notify_role_changed` jobs. P17a sends them.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
 - No screen sets a creator's page address yet (P9a or P10a).
-- Contact form: P21a (CR-2). Testimonials and reviews: P11. Certificate check: P12a. Buy button and refund summary: P13a. Legal links: P20a.
+- Testimonials and reviews: P11. Certificate check: P12a. Buy button and refund summary: P13a. Legal links: P20a.
 
 ## Not run
 - Real phones, Safari and Firefox. Browser tests used Chromium only.
@@ -58,8 +57,51 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Do not open sign-up to real people before the privacy notice and consent (P20a).
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
-## P10a (course builder), doing
-Part 1 built: tables, rules and the actions save-course-draft, submit-course, decide-course and publish-course. Local: browser 125 of 125, database 175 of 175, API 55 of 55, unit 104 of 104. Part 2 built: thumbnail and document uploads through create-upload and complete-upload, checked by content, private storage, scan hook (no scanner chosen, so documents stay pending). Now: API 56 of 56, unit 106 of 106. Part 3 built: creator builder screens with autosave. Now: browser 128 of 128, unit 110 of 110. Not built: review screen. Design: `docs/design/P10a.md`. The hosted site needs `SITE_URL` set for Edge Functions.
+## P10a (course builder), done with these gaps
+All four parts are built: rules and actions, uploads, creator builder, and the admin review screens (`/admin/courses`).
+- No malware scanner is chosen, so a course with a PDF or slides cannot be submitted.
+- The outdated-copy check is made by the screen, not by the database. A direct API call could still approve a copy sent seconds earlier.
+- Run `pnpm db:reset` before `pnpm test:db` if browser or API tests ran first: two database tests count the sample courses, and made-up courses stay hidden in the table.
+- The hosted site needs `SITE_URL` set for Edge Functions. Hosted run: NOT RUN.
+
+## P20a (legal), done with these gaps
+Built: versioned policies with acceptance, consents, data requests, consent export and the public report form with clocks; the staff page `/admin/legal` for reports, data requests, documents and incidents; taking a course down; and `get-file`, so reviewers see thumbnails and open files (CR-7, CR-8). Run on 1 Jan 2027, local: browser 159 of 159, database 217 of 217, API 65 of 65, unit 139 of 139. Safari, Firefox, real phones and the hosted site: NOT RUN. Design: `docs/design/P20a.md`.
+- **Do not open the report form to the public before email sending is switched on (steps in `docs/design/P17a.md`).** Until then staff see alerts only inside the site, and the legal clocks start when a report is sent in.
+- No real policy texts exist. A lawyer must write or approve them (Q9).
+- The owner must give retention periods (sign-in log, reports, consents). Until then an "erase" request is recorded and done by hand.
+- The safety check still has no scanner, so on a hosted site no PDF or slides file is marked clean, and none opens.
+- After a course is taken down, saved public pages may show its details for about 5 more minutes if the site cannot be told. Its videos and files stop at once.
+
+## P17a (notifications), done with these gaps
+Built: templates, messages made from every queued event each minute, no duplicates, retries, quiet hours, consent and preference checks, message choices in Settings, sending on a schedule, the message page with an unread count, one-click unsubscribe, and the staff page `/admin/messages` with template editing, tests and the email log (CR-9). Run on 1 Jan 2027, local: browser 171 of 171, database 277 of 277, API 70 of 70, unit 162 of 162. Design: `docs/design/P17a.md`.
+- **Real sending is NOT RUN.** No Resend account, key or verified domain exists. The set-up steps are in the design file. The call from the database was checked by hand against a small local server, which accepted its signature; the sender itself runs against a stand-in.
+- The owner must say how long messages are kept. Nothing is deleted now.
+- Nothing sends marketing yet (P17c), so the unsubscribe link is tested but not in use.
+- Templates are in English only, and new ones come with their own task.
+
+## P22a (course claims and regulated topics), done with these gaps
+Built: the questions a creator answers when submitting, the content checks a reviewer signs by name, a database rule that no course becomes public without them, and a list of words to look at twice. Run on 1 Jan 2027, local: browser 174 of 174, database 288 of 288, API 71 of 71, unit 171 of 171. Design: `docs/design/P22a.md`.
+- Student testimonials are not allowed inside courses, because there is nowhere to store the student's written consent. P11 must add that consent with real reviews.
+- Videos, PDFs and slides are checked by the reviewer only. Nothing searches them.
+- Any reviewer may sign finance, health and law courses. The owner should confirm that no special qualification is needed.
+- A course approved before this change has no checks and cannot be published. None exists outside test data.
+
+## P21a (support tickets), done with these gaps
+Built: the form on the Help page for visitors and signed-in people (CR-2), `/learn/support` with replies and reopening, `/admin/tickets` with staff notes and steps, the complaints page `/grievance`, files on messages, clocks that alert staff once when missed, and messages to both sides. Run on 1 Jan 2027, local: browser 189 of 189, database 340 of 340, API 74 of 74, unit 191 of 191. Design: `docs/design/P21a.md`.
+- **No grievance officer is named (Q9).** The page says so. The owner must give a name and contact before launch. The screen to enter it comes with P25a; until then it is a setting in the database.
+- **Visitors get our answers only by email, so the public form needs email sending switched on first** (steps in `docs/design/P17a.md`).
+- There is no malware scanner, so on a hosted site no file on a ticket can be opened yet.
+- One table was added to the frozen list, `ticket_files`, because the frozen action takes files but no table kept them. The owner confirmed it on 1 Jan 2027.
+- The owner must say how long tickets and their files are kept. Nothing is deleted now.
+- Every admin gets a message for each new ticket.
+- Safari, Firefox, real phones, real email and the hosted site: NOT RUN.
+
+## P23a (page access, redirects, limits, switches), in review
+Built: one list of every page with its title, right, menu and search rule; sign-in and two-step lead back to the page asked for; redirects with loop protection; `/super/switches` with maintenance mode and new accounts, each change needing a reason and a fresh code. Run on 1 Jan 2027, local: browser 212 of 212, database 384 of 384, API 80 of 80, unit 224 of 224. Design: `docs/design/P23a.md`.
+- **Two-step codes have no limit for each account.** They go straight to Supabase, and its hook for this needs the Team plan. Locally, 60 wrong codes in a row were not limited. Check the hosted limit for each address on staging. The owner accepts this or chooses the Team plan.
+- Redirects can only be added in the database until CR-11 is decided. There is no broken-link report.
+- The `payments` switch comes with P13a, and the certificate check limit with P12a.
+- Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
 
 ## Next task
-P10a part 4: the admin review screen.
+P13a (cart, checkout and payment). It waits for the rest of the owner's answer to Q7. Given on 1 Jan 2027: a refund is possible up to 30% watched. Missing: within how many days. Progress is only measured from P11, so until then staff check it by hand.

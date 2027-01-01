@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(18);
+select plan(19);
 
 -- Three more published courses, made up for this test only
 create function pg_temp.add_course(p_slug text, p_title text, p_price bigint, p_level course_level, p_language text, p_rating numeric)
@@ -14,6 +14,7 @@ begin
   values (v_course, 1, p_title, p_price, p_level, p_language) returning id into v_version;
   update course_versions set status = 'submitted' where id = v_version;
   update course_versions set status = 'approved' where id = v_version;
+  insert into content_checks (version_id, rule, result, reviewer_id) values (v_version, 'topic', 'passed', '00000000-0000-4000-8000-000000000002');
   update course_versions set status = 'published' where id = v_version;
   update courses set status = 'published', published_version_id = v_version where id = v_course;
 end $$;
@@ -37,6 +38,7 @@ select results_eq($$ select slug, total from catalogue_search(p_sort => 'price_l
 select is((select count(*) from catalogue_search(p_page => -5, p_page_size => 0)), 1::bigint, 'silly page values are made safe');
 select is(course_detail('sample-colour-basics'), null, 'a draft has no public page');
 select is(course_detail('sample-poster-design') ->> 'creator_name', 'Sample Creator1', 'shows the creator name');
+select is(course_detail('sample-poster-design') ->> 'uses_ai', 'false', 'says whether AI was used');
 select is(jsonb_array_length(course_detail('sample-poster-design') -> 'sections' -> 0 -> 'lessons'), 2, 'shows the syllabus');
 reset role;
 

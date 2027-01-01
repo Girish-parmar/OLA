@@ -11,7 +11,10 @@ import { Stepper } from "@/components/ui/stepper";
 import { t } from "@/lib/i18n";
 import { useAutosave, useCategories, useCourse, useFiles } from "../hooks/use-courses";
 import { type Course, type Draft, LANGUAGES, LEVELS } from "../schemas/builder";
+import { NO_ANSWERS, toDeclarations } from "../schemas/content";
+import { Thumbnail } from "./course-files";
 import { Curriculum } from "./curriculum";
+import { DeclarationFields } from "./declarations";
 import { LessonContent } from "./lesson-content";
 
 const STEPS = ["basics", "curriculum", "lessons", "price", "submit"] as const;
@@ -23,7 +26,8 @@ function Editor({ course }: { course: Course }) {
   const { files, upload } = useFiles(version.versionId);
   const categories = useCategories();
   const [step, setStep] = useState(0);
-  const [declared, setDeclared] = useState(false);
+  const [answers, setAnswers] = useState(NO_ANSWERS);
+  const declarations = toDeclarations(answers);
   const [refused, setRefused] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -33,10 +37,11 @@ function Editor({ course }: { course: Course }) {
   const status = typeof state === "string" ? t(`builder.save.${state}`) : "problem" in state ? t(`builder.problem.${state.problem}`) : t("builder.save.failed", { reason: state.error });
 
   async function send() {
+    if (!declarations) return;
     setBusy(true);
     setRefused("");
     try {
-      await submit();
+      await submit(declarations);
     } catch (error) {
       setRefused((error as Error).message);
     }
@@ -93,7 +98,7 @@ function Editor({ course }: { course: Course }) {
                 </div>
                 <Textarea label={t("builder.outcomes")} hint={t("builder.lines")} value={draft.outcomes} onChange={(event) => set({ outcomes: event.target.value })} />
                 <Textarea label={t("builder.prerequisites")} hint={t("builder.lines")} value={draft.prerequisites} onChange={(event) => set({ prerequisites: event.target.value })} />
-                {files?.thumbnail && <p><Badge tone="success">{t("builder.thumbnail.added")}</Badge></p>}
+                {files?.thumbnail && <div className="grid justify-items-start gap-2"><Badge tone="success">{t("builder.thumbnail.added")}</Badge><Thumbnail versionId={version.versionId} title={draft.title} /></div>}
                 <FileUploader label={t("builder.thumbnail")} types={IMAGES} maxMegabytes={THUMBNAIL_MB} upload={async (file, progress) => { await upload("thumbnail", version.versionId, file, progress); }} />
                 <p className="text-sm text-muted">{t("builder.thumbnail.hint")}</p>
               </>
@@ -121,9 +126,9 @@ function Editor({ course }: { course: Course }) {
                   <dt className="text-muted">{t("builder.summary.price")}</dt><dd>{Number(draft.price) > 0 ? `₹${draft.price}` : t("builder.summary.free")}</dd>
                   <dt className="text-muted">{t("builder.summary.access")}</dt><dd>{draft.validity ? t("builder.summary.days", { days: draft.validity }) : t("builder.summary.lifetime")}</dd>
                 </dl>
-                <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={declared} onChange={(event) => setDeclared(event.target.checked)} />{t("builder.declare")}</label>
+                <DeclarationFields answers={answers} onChange={(patch) => { setRefused(""); setAnswers((current) => ({ ...current, ...patch })); }} />
                 <div role="alert" className="text-danger">{refused}</div>
-                <Button className="justify-self-start" disabled={!declared || busy} onClick={() => void send()}>{t("builder.submit")}</Button>
+                <Button className="justify-self-start" disabled={!declarations || busy} onClick={() => void send()}>{t("builder.submit")}</Button>
               </>
             )}
           </section>

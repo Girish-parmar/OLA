@@ -47,13 +47,21 @@ export function saveCourseDraft(admin: SupabaseClient): ActionConfig<typeof save
 const submitInput = z.strictObject({
   versionId: z.uuid(),
   copyrightDeclared: z.literal(true, "Confirm that you have the right to use everything in this course."),
+  claimsDeclared: z.literal(true, "Confirm that the course makes no false or unproved claims."),
+  topic: z.enum(["none", "finance", "health", "law"], "Say whether the course is about finance, health or law."),
+  usesAi: z.boolean("Say whether any material was made with AI."),
+  /** The newest share price shown, or null when the course shows none. */
+  priceDataUntil: z.iso.date("Give the date of the newest share price.").nullable(),
 });
 
 export function submitCourse(admin: SupabaseClient): ActionConfig<typeof submitInput> {
   return {
     action: "submit-course", input: submitInput, ipLimit, access: { kind: "user", permission: null, ...limited(30) },
     service: ({ input, userId, ip, requestId }) =>
-      callDatabase(admin, "submit_course", { p_user: userId, p_version: input.versionId, p_ip: ip, p_request_id: requestId }),
+      callDatabase(admin, "submit_course", {
+        p_user: userId, p_version: input.versionId, p_topic: input.topic === "none" ? null : input.topic, p_uses_ai: input.usesAi,
+        p_price_data_until: input.priceDataUntil, p_ip: ip, p_request_id: requestId,
+      }),
   };
 }
 
@@ -61,6 +69,11 @@ const decideInput = z.strictObject({
   versionId: z.uuid(),
   decision: z.enum(["approved", "changes_requested"]),
   checklist: z.strictObject({ quality: z.boolean(), copyright: z.boolean(), pricing: z.boolean() }),
+  /** One answer for each content check of this version. Approving needs all of them ticked. */
+  checks: z.strictObject({
+    topic: z.boolean(), ai_label: z.boolean(), claims: z.boolean(), recognition: z.boolean(), testimonials: z.boolean(),
+    regulated_topic: z.boolean().optional(), market_data: z.boolean().optional(),
+  }),
   comments: z.array(z.strictObject({ lessonId: z.uuid().optional(), text: z.string().trim().min(5).max(1000) })).max(100).default([]),
 });
 
@@ -69,7 +82,7 @@ export function decideCourse(admin: SupabaseClient): ActionConfig<typeof decideI
     action: "decide-course", input: decideInput, ipLimit, access: { kind: "user", permission: "course.approve", ...limited(120) },
     service: ({ input, userId, ip, requestId }) =>
       callDatabase(admin, "decide_course", {
-        p_user: userId, p_version: input.versionId, p_decision: input.decision, p_checklist: input.checklist,
+        p_user: userId, p_version: input.versionId, p_decision: input.decision, p_checklist: input.checklist, p_checks: input.checks,
         p_comments: input.comments, p_ip: ip, p_request_id: requestId,
       }),
   };
@@ -83,6 +96,23 @@ export function publishCourse(admin: SupabaseClient, refresh: () => Promise<bool
     async service({ input, userId, ip, requestId }) {
       const result = await callDatabase(admin, "publish_course", { p_user: userId, p_version: input.versionId, p_ip: ip, p_request_id: requestId });
       await refresh(); // If the site cannot be told, the change still shows within about 5 minutes.
+      return result;
+    },
+  };
+}
+
+const unpublishInput = z.strictObject({
+  versionId: z.uuid(),
+  reason: z.string().trim().min(10, "Give a reason of 10 to 500 characters.").max(500, "Give a reason of 10 to 500 characters."),
+});
+
+/** Takes a published course down. publish-course puts the same version back. */
+export function unpublishCourse(admin: SupabaseClient, refresh: () => Promise<boolean>): ActionConfig<typeof unpublishInput> {
+  return {
+    action: "unpublish-course", input: unpublishInput, ipLimit, access: { kind: "user", permission: "course.publish", ...limited(60) },
+    async service({ input, userId, ip, requestId }) {
+      const result = await callDatabase(admin, "unpublish_course", { p_user: userId, p_version: input.versionId, p_reason: input.reason, p_ip: ip, p_request_id: requestId });
+      await refresh(); // If the site cannot be told, its saved pages may show the course for about 5 more minutes.
       return result;
     },
   };

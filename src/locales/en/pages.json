@@ -1,4 +1,5 @@
 {
+  "design.title": "Design system",
   "home.title": "Learn a skill you can prove",
   "home.lead": "Buy a course once, study it on your phone, and finish with a certificate anyone can check.",
   "home.featured": "Featured courses",
@@ -22,5 +23,5 @@
   "about.body2": "Every course is reviewed before it is published. Prices are in rupees, and a certificate can be checked by anyone who needs to trust it.",
   "contact.title": "Help",
   "contact.description": "How to get help from Online Learning Academy.",
-  "contact.body": "Our support form and contact details will appear here before enrolment opens."
+  "contact.body": "Tell us what is wrong or what you need. Each message gets a number, so you can follow it up."
 }

@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { Upload } from "tus-js-client";
 import { afterAll, describe, expect, it } from "vitest";
+import { getFile } from "../../supabase/functions/_shared/file-actions.ts";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
 import { completeUpload, createUpload } from "../../supabase/functions/_shared/video-actions.ts";
 import type { Scanner } from "../../supabase/functions/_shared/file-uploads.ts";
 import { jpeg, pdf, png, pptx } from "../file-samples";
-import { admin, person, testPorts, visitor, visitorKeys } from "./local";
+import { admin, person, signedInUser, testPorts, visitor, visitorKeys } from "./local";
 
 let answer: Awaited<ReturnType<Scanner>> | "down" = true;
 const scanner: Scanner = async () => { if (answer === "down") throw new Error("down"); return answer; };
 const handlers = {
   create: createHandler(createUpload(admin, null), testPorts()),
   complete: createHandler(completeUpload(admin, null, scanner), testPorts()),
+  file: createHandler(getFile(admin), testPorts()),
   unscanned: createHandler(completeUpload(admin, null), testPorts()),
 };
 async function call(action: keyof typeof handlers, token: string, input: object) {
@@ -82,6 +84,22 @@ describe("thumbnail and document uploads", () => {
     answer = true;
     expect((await upload(pdf(), { kind: "document", lessonId: notes, name: "notes.pdf" })).done.data).toEqual({ status: "clean" });
     expect(await assets(notes)).toEqual([{ kind: "document", scan_status: "clean" }]); // replaced, not added
+
+    // Who may open the checked file: its creator and reviewers, and nobody else before the course is public.
+    const notesId = (await admin.from("lesson_assets").select("id").eq("lesson_id", notes).single()).data!.id as string;
+    const [reviewer, learner] = await Promise.all([person("admin"), signedInUser()]);
+    clean.push(reviewer.removeRole);
+    for (const { token } of [creator, reviewer]) {
+      const opened = await call("file", token, { assetId: notesId });
+      expect(new Uint8Array(await (await fetch(opened.data.url!)).arrayBuffer())).toEqual(pdf());
+    }
+    for (const token of [other.token, learner.token]) {
+      expect((await call("file", token, { assetId: notesId })).code).toBe("FORBIDDEN");
+      expect((await call("file", token, { versionId: version })).code).toBe("FORBIDDEN");
+    }
+    expect((await call("file", learner.token, { assetId: randomUUID() })).code).toBe("FORBIDDEN"); // the same as a file that exists
+    expect((await call("file", creator.token, { versionId: version })).code).toBe("NOT_FOUND"); // no thumbnail yet
+    expect((await call("file", creator.token, { versionId: version, assetId: notesId })).code).toBe("VALIDATION_FAILED");
     answer = false;
     const bad = await upload(pptx(), { kind: "slides", lessonId: slides, name: "talk.pptx" });
     expect(bad.done.data).toEqual({ status: "infected" });

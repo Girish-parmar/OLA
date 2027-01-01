@@ -17,6 +17,8 @@ export type Ports = {
   authenticate(token: string): Promise<{ userId: string; level: string; sessionId: string } | null>;
   /** False when the session was ended or timed out. Also records that it was used. */
   useSession(userId: string, sessionId: string): Promise<boolean>;
+  /** True when the site is closed for maintenance and this person is not staff who work on it. */
+  isPaused(userId: string | null): Promise<boolean>;
   needsTwoStep(userId: string): Promise<boolean>;
   hasPermission(userId: string, permission: string): Promise<boolean>;
   hitRateLimit(bucket: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number }>;

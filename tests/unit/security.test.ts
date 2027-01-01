@@ -36,7 +36,7 @@ describe("logs", () => {
     const ports = {
       allowedOrigins: [], clientIp: () => "203.0.113.7", log: (entry: unknown) => logged.push(entry),
       authenticate: async () => ({ userId: "user-1", level: "aal1", sessionId: "s" }),
-      useSession: async () => true, needsTwoStep: async () => false,
+      useSession: async () => true, needsTwoStep: async () => false, isPaused: async () => false,
       hitRateLimit: async () => ({ allowed: true, retryAfterSeconds: 0 }), recordAudit: vi.fn(),
     } as unknown as Ports;
     const handle = createHandler({

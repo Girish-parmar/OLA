@@ -50,3 +50,55 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** low. The estimate can differ from Bunny's bill.
 - **Alternative:** use Bunny's own dashboard for usage for now.
 - **Owner's reply:** APPROVED, 26 Dec 2026
+
+## CR-7 Show thumbnails and files to reviewers · APPROVED
+- **Problem:** a reviewer must check quality and copyright but cannot see the thumbnail, PDFs or slides. The frozen `get-file` action takes an assetId, and a thumbnail has none. The content policy also blocks images from file storage.
+- **Proposed change:** build `get-file` so it takes either an assetId or the versionId of a thumbnail, and returns a link that works for 5 minutes. Only the course's creator, people with `course.approve`, and (for files) people who pass `can_access` get one. Only files that are checked clean are opened. Allow images from our own Supabase address in the content policy.
+- **Screens and tables affected:** course review and builder; no tables. **Migration:** one new database function.
+- **Risk:** low. Anyone holding a link can use it until it expires.
+- **Alternative:** approve without seeing these files.
+- **Owner's reply:** APPROVED, 1 Jan 2027
+
+## CR-8 Staff actions for legal work · APPROVED
+- **Problem:** the frozen API list lets people accept policies, report content and ask for their data, but has no action for staff to publish a policy, answer a report or request, or log an incident. P20a and its clocks cannot be finished without them.
+- **Proposed change:** five server actions, used on the Legal page already in the admin menu.
+  - `save-policy` and `publish-policy`: a draft's text, material change or not, and the date it starts (`policy.edit`, `policy.publish`).
+  - `decide-report`: start, remove, reject, or record an appeal, with a reason (`moderation.edit`).
+  - `decide-data-request`: start, complete or reject, with a reason (new right `consent.edit`).
+  - `save-incident`: title, severity, what happened and when, and the CERT-In 6-hour checklist (new rights `incident.view`, `incident.edit`).
+- **Who gets the new rights:** admin gets all three; super_admin gets `incident.view`. Every action is audit-logged.
+- **Limit:** "remove" on a report records the decision. Hiding a course still has no action in the frozen list; I suggest adding `unpublish-course` (version, reason; right `course.publish`) here, so a 2-hour removal is possible.
+- **Screens and tables affected:** `/admin/legal`; the planned `incidents` table. **Migration:** that table and three rights.
+- **Risk:** medium. A wrongly published policy cannot be edited, only replaced by a new version.
+- **Owner's reply:** APPROVED, 1 Jan 2027
+
+## CR-9 Send, read and manage messages · APPROVED
+- **Problem:** the frozen design has the three message tables, but no action that sends email on a schedule, marks a message as read, unsubscribes, or edits a template, and no page to read messages. P17a cannot be finished without them.
+- **Proposed change:**
+  - `send-emails`: called every minute by the database itself, signed with a secret. People cannot call it. Needs the Supabase extension `pg_net`, which lets the database call our own server.
+  - `mark-read` and the page `/learn/notifications`, with a "Messages" link and an unread count in the header for signed-in people.
+  - `unsubscribe` and the page `/unsubscribe`: one click from a marketing email, without signing in, through a signed link that can only withdraw that one consent.
+  - `save-template` and `send-test` (right `notification.edit`) and the page `/admin/messages` (right `notification.view`): edit a template with a preview, send a test to yourself only, and see which emails were sent, failed or skipped, with addresses masked. "Messages" joins the admin menu.
+- **Screens and tables affected:** site header, admin menu, three new pages. No new tables. **Migration:** the extension, one schedule, database functions and read access for `notification.view`.
+- **Risk:** medium. A bad template reaches many people, so a test send and the variable check come first. Every template change is audit-logged.
+- **Alternative:** in-app messages only, with no email. Legal alerts could then be missed.
+- **Owner's reply:** APPROVED, 1 Jan 2027
+
+## CR-10 Say on the course page that material was made with AI · APPROVED
+- **Problem:** P22 asks creators to label AI-generated material. The answer is now stored and checked by a reviewer, but learners cannot see it, because the public course page is frozen.
+- **Proposed change:** one line in the course facts on `/courses/[slug]`, shown only when the answer is yes: "Some material in this course was made with AI."
+- **Screens and tables affected:** the public course page. No tables. **Migration:** one field added to the answer of `course_detail`.
+- **Risk:** low.
+- **Alternative:** keep the answer for staff only. Learners are then not told.
+- **Owner's reply:** APPROVED, 1 Jan 2027
+
+## CR-11 Add and remove redirects, and see broken links · WAITING FOR THE OWNER
+- **Problem:** the frozen design has the `redirects` table, and P23 asks for an admin table of redirects and a broken-link report. But there is no action to add or remove a redirect, and no page or table for broken links. Redirects already work, but only someone with database access can add one.
+- **Proposed change:**
+  - `save-redirect` (old address, new address, 301 or 302, reason) and `delete-redirect` (reason), right `traffic.edit`, which admin already holds. Each is audit-logged. The database already refuses loops, other websites and protected pages.
+  - The page `/admin/settings` ("Settings" is already in the admin menu) with the list of redirects. P25a adds the other settings there.
+  - A table `broken_links` (path, count, last seen): addresses on our site that gave "page not found", without who asked or the query text. Deleted after 30 days. At most 1,000 addresses are kept, so nobody can fill the database.
+- **Screens and tables affected:** one page; one new table. **Migration:** the table and three database functions.
+- **Risk:** low. A wrong 301 is remembered by browsers even after it is removed, so the form starts at 302.
+- **Alternative:** leave out the broken-link report, or wait with all of it until P25a.
+- **Owner's reply:** waiting

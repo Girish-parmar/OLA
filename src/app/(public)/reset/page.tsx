@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
 import { ResetRequestForm } from "@/features/identity/components/forms";
-import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("identity.reset.title"), robots: { index: false } };
+export const metadata = pageMetadata("/reset");
 
 export default function Page() {
   return <ResetRequestForm />;

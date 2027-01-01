@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { StateMessage } from "@/components/ui/state-message";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("error.maintenance.title"), robots: { index: false } };
+export const metadata = pageMetadata("/maintenance");
 
-// P23a adds the switch that sends people here.
+// src/proxy.ts shows this in place of every page while maintenance mode is on.
 export default function MaintenancePage() {
   return <StateMessage level="h1" title={t("error.maintenance.title")} body={t("error.maintenance.body")} />;
 }

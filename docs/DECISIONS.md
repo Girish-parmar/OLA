@@ -141,7 +141,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 | templates, notifications, notification_preferences | event, channel, locale, body; dedupe_key unique, status, attempts; category, channel, enabled | P17a |
 | policies, policy_acceptances, consents | kind, version, effective_at, body; user, version, ip; purpose, granted_at, withdrawn_at | P20a |
 | data_requests, takedown_reports, incidents | kind, status, due_at; category, clock_due_at, status; severity, timeline | P20a |
-| tickets, ticket_messages | number, category, priority, status, ack_due_at, resolve_due_at; body, is_internal | P21a |
+| tickets, ticket_messages, ticket_files | number, category, priority, status, ack_due_at, resolve_due_at; body, is_internal; name, storage_key, scan_status (keeps the files that `create-ticket` takes) | P21a |
 | content_checks | version_id, rule, result, reviewer_id | P22a |
 | redirects | from_path, to_path, code | P23a |
 
@@ -192,10 +192,11 @@ Release 1 actions (every action can also return the common codes above):
 | assign-role / revoke-role | userId, roleId, expiresAt?, reason | assignment | FORBIDDEN (own role, last super_admin) |
 | create-role / update-role (CR-4) | name, cloneRoleId, reason / roleId, add, remove, reason | role / rights | FORBIDDEN (a held or owner role) |
 | set-user-state | userId, state, reason | state | INVALID_STATE |
-| save-course-draft / submit-course | version fields / versionId | version | INVALID_STATE |
-| decide-course / publish-course | versionId, decision, comments / versionId | status | INVALID_STATE |
-| create-upload / complete-upload | lessonId, kind, name, size / assetId | upload target / status | VALIDATION_FAILED |
-| get-playback / get-file | lessonId / assetId | short-lived URL or token | FORBIDDEN |
+| save-course-draft / submit-course | version fields / versionId, and the creator's answers (P22a) | version | INVALID_STATE |
+| decide-course / publish-course | versionId, decision, comments, content checks (P22a) / versionId | status | INVALID_STATE |
+| unpublish-course (CR-8) | versionId, reason | status | INVALID_STATE |
+| create-upload / complete-upload | lessonId, kind, name, size (for a support message: kind, name, size) / assetId | upload target / status | VALIDATION_FAILED |
+| get-playback / get-file | lessonId / assetId, or versionId for a thumbnail (CR-7) | short-lived URL or token | FORBIDDEN |
 | get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
 | save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |
 | submit-review / post-question | courseId, rating, body / lessonId, body | record | FORBIDDEN (under 30% progress) |
@@ -207,6 +208,12 @@ Release 1 actions (every action can also return the common codes above):
 | revoke-certificate | id, reason | status | INVALID_STATE |
 | set-consent / accept-policy | purpose, granted / policyId | record | NOT_FOUND |
 | create-data-request / export-consents | kind / userId | request / file | FORBIDDEN |
+| save-policy / publish-policy (CR-8) | kind, body, material, start date / policyId | policy | INVALID_STATE |
+| decide-report / decide-data-request (CR-8) | id, decision, reason | status | INVALID_STATE |
+| save-incident (CR-8) | title, severity, status, time, details, checklist, note | incident | NOT_FOUND |
+| send-emails (CR-9) | signed call from the database | counts | UNAUTHENTICATED, FEATURE_DISABLED |
+| mark-read / unsubscribe (CR-9) | notificationId, or null for all / signed token | count / consent | NOT_FOUND |
+| save-template / send-test (CR-9) | templateId, title, body / templateId | template / channel | INVALID_STATE |
 | report-content | category, url, details, contact | reference, due time | RATE_LIMITED |
 | create-ticket / reply-ticket / set-ticket-state | category, body, files / id, body / id, state | ticket | INVALID_STATE |
 | set-flag / set-setting | key, value, reason | value | MFA_REQUIRED |
@@ -238,7 +245,7 @@ Contrast was calculated, not judged by eye. Text pairs need 4.5:1 and input bord
 ## 8. Layouts and navigation
 | Area | Path | Layout | Release 1 menu |
 | --- | --- | --- | --- |
-| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report` | Header, footer | Courses, Verify certificate, Help, Sign in |
+| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report`, `/unsubscribe` (CR-9) | Header, footer | Courses, Verify certificate, Help, Sign in |
 | Sign-in | `/sign-in`, `/sign-up`, `/reset`, `/two-step`, `/parental-consent` | Single column | none |
 | Buying | `/cart`, `/checkout`, `/orders/[id]/result` | Minimal header | none |
 | Learner | `/learn` | Bottom tabs on phone, sidebar on desktop | Home, My courses, Certificates, Orders, Support, Settings |
@@ -329,7 +336,7 @@ Problem · Proposed change · Screens and tables affected · Migration · Risk �
 | Q4 | Expected learners, course hours and monthly budget at launch? | The R1 column in section 11 |
 | Q5 | Is mobile sign-in by SMS needed at launch? It needs DLT registration | Built in P7 behind a flag, on when registration is ready |
 | Q6 | Is DRM needed, or are signed links and a moving watermark enough? | No DRM in R1; you decide in P9 |
-| Q7 | Refund rules: how many days, and any progress limit? | None assumed. I need your answer before P13a |
+| Q7 | Refund rules: how many days, and any progress limit? | Partly answered on 1 Jan 2027: a refund is possible up to 30% watched. The number of days is not decided, so P23a was built before P13a |
 | Q8 | Does "traffic and routes" mean the website only? | Yes |
 | Q9 | Who are the grievance officer, lawyer, CA and penetration tester? | Needed before P32a |
 | Q10 | Brand name, logo, colours and domain? | Name as given, tokens in section 7, no logo |

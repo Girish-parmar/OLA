@@ -5,16 +5,24 @@ import { fileType, imageSize } from "./file-checks.ts";
 
 export const BUCKET = "course-files";
 const THUMBNAIL = { width: 1280, height: 720 };
-const ALLOWED = { document: ["pdf"], slides: ["pdf", "pptx"], thumbnail: ["jpeg", "png"] } as const;
+const ALLOWED = { document: ["pdf"], slides: ["pdf", "pptx"], thumbnail: ["jpeg", "png"], ticket: ["pdf", "jpeg", "png"] } as const;
 type Kind = keyof typeof ALLOWED;
 
 /** The malware scanner: true when the file is clean. Until one is chosen, files stay "pending" and cannot be published. */
 export type Scanner = (bytes: Uint8Array) => Promise<boolean>;
 
 /** A one-time link to put exactly one new file into private storage. It allows a resumable upload. */
-export async function startFileUpload(admin: SupabaseClient, userId: string | null, kind: Kind, target: string, size: number) {
-  const ticket = await callDatabase(admin, "prepare_upload", { p_user: userId, p_kind: kind, p_target: target, p_size: size }) as
-    { assetId: string; key: string };
+export async function startFileUpload(admin: SupabaseClient, userId: string | null, kind: Exclude<Kind, "ticket">, target: string, size: number) {
+  return uploadTo(admin, await callDatabase(admin, "prepare_upload", { p_user: userId, p_kind: kind, p_target: target, p_size: size }));
+}
+
+/** For a support message that is still being written. Only its writer can add the file to it. */
+export async function startTicketFile(admin: SupabaseClient, userId: string | null, name: string, size: number) {
+  return uploadTo(admin, await callDatabase(admin, "prepare_ticket_file", { p_user: userId, p_name: name, p_size: size }));
+}
+
+async function uploadTo(admin: SupabaseClient, prepared: unknown) {
+  const ticket = prepared as { assetId: string; key: string };
   const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(ticket.key);
   if (error) throw new Error(`Upload link not made (${error.message})`);
   return { assetId: ticket.assetId, bucket: BUCKET, objectName: ticket.key, token: data.token };

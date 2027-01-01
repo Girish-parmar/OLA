@@ -23,6 +23,7 @@ export function supabasePorts(admin: SupabaseClient, allowedOrigins: readonly st
       return error ? null : { userId: data.user.id, level: claim(token, "aal"), sessionId: claim(token, "session_id") };
     },
     useSession: (userId, sessionId) => rpc<boolean>("use_session", { p_user: userId, p_session: sessionId }),
+    isPaused: (userId) => rpc<boolean>("site_paused", { p_user: userId }),
     needsTwoStep: (userId) => rpc<boolean>("check_two_step", { p_user: userId }),
     hasPermission: (userId, permission) =>
       rpc<boolean>("check_permission", { p_user: userId, p_permission: permission }),

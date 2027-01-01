@@ -39,6 +39,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"consents": {
+                  Row: {
+                    "created_at": string,"granted_at": string,"granted_ip": unknown,"id": string,"purpose": Database["public"]['Enums']["consent_purpose"],"updated_at": string,"user_id": string,"withdrawn_at": string | null,"withdrawn_ip": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"granted_at"?: string,"granted_ip"?: unknown,"id"?: string,"purpose": Database["public"]['Enums']["consent_purpose"],"updated_at"?: string,"user_id": string,"withdrawn_at"?: string | null,"withdrawn_ip"?: unknown
+                  }
+                  Update: {
+                    "created_at"?: string,"granted_at"?: string,"granted_ip"?: unknown,"id"?: string,"purpose"?: Database["public"]['Enums']["consent_purpose"],"updated_at"?: string,"user_id"?: string,"withdrawn_at"?: string | null,"withdrawn_ip"?: unknown
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"content_checks": {
+                  Row: {
+                    "created_at": string,"id": string,"result": Database["public"]['Enums']["content_result"],"reviewer_id": string | null,"rule": Database["public"]['Enums']["content_rule"],"updated_at": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"result"?: Database["public"]['Enums']["content_result"],"reviewer_id"?: string | null,"rule": Database["public"]['Enums']["content_rule"],"updated_at"?: string,"version_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"result"?: Database["public"]['Enums']["content_result"],"reviewer_id"?: string | null,"rule"?: Database["public"]['Enums']["content_rule"],"updated_at"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_checks_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "content_checks_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "course_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"course_reviews_admin": {
                   Row: {
                     "checklist": NonNullable<Json>,"comments": NonNullable<Json>,"created_at": string,"decision": Database["public"]['Enums']["course_version_status"],"id": string,"reviewer_id": string,"updated_at": string,"version_id": string
@@ -67,14 +113,14 @@ isOneToOne: false
                   ]
                 },"course_versions": {
                   Row: {
-                    "copyright_declared_at": string | null,"course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"prerequisites": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"thumbnail_key": string | null,"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
+                    "copyright_declared_at": string | null,"course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"prerequisites": (string)[],"price_data_until": string | null,"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"thumbnail_key": string | null,"title": string,"updated_at": string,"uses_ai": boolean | null,"validity_days": number | null,"version_no": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "copyright_declared_at"?: string | null,"course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
+                    "copyright_declared_at"?: string | null,"course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_data_until"?: string | null,"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title": string,"updated_at"?: string,"uses_ai"?: boolean | null,"validity_days"?: number | null,"version_no": number
                   }
                   Update: {
-                    "copyright_declared_at"?: string | null,"course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
+                    "copyright_declared_at"?: string | null,"course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_data_until"?: string | null,"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title"?: string,"updated_at"?: string,"uses_ai"?: boolean | null,"validity_days"?: number | null,"version_no"?: number
                   }
                   Relationships: [
                     {
@@ -115,6 +161,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "course_versions"
       referencedColumns: ["id","course_id"]
+    }
+                  ]
+                },"data_requests": {
+                  Row: {
+                    "created_at": string,"details": string | null,"due_at": string,"id": string,"kind": Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at": string | null,"status": Database["public"]['Enums']["data_request_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string | null,"due_at": string,"id"?: string,"kind": Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at"?: string | null,"status"?: Database["public"]['Enums']["data_request_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string | null,"due_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at"?: string | null,"status"?: Database["public"]['Enums']["data_request_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"devices": {
@@ -160,6 +226,26 @@ isOneToOne: false
                     {
       foreignKeyName: "idempotency_keys_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"incidents": {
+                  Row: {
+                    "checklist": NonNullable<Json>,"created_at": string,"created_by": string,"details": string,"detected_at": string,"id": string,"overdue_alerted_at": string | null,"report_due_at": string,"severity": Database["public"]['Enums']["incident_severity"],"status": Database["public"]['Enums']["incident_status"],"timeline": NonNullable<Json>,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checklist": NonNullable<Json>,"created_at"?: string,"created_by": string,"details": string,"detected_at": string,"id"?: string,"overdue_alerted_at"?: string | null,"report_due_at": string,"severity": Database["public"]['Enums']["incident_severity"],"status"?: Database["public"]['Enums']["incident_status"],"timeline"?: NonNullable<Json>,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"details"?: string,"detected_at"?: string,"id"?: string,"overdue_alerted_at"?: string | null,"report_due_at"?: string,"severity"?: Database["public"]['Enums']["incident_severity"],"status"?: Database["public"]['Enums']["incident_status"],"timeline"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "incidents_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["user_id"]
@@ -239,6 +325,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notification_preferences": {
+                  Row: {
+                    "category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"enabled": boolean,"id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"enabled": boolean,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["notification_category"],"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"enabled"?: boolean,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "address": string | null,"attempts": number,"body": string,"category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"dedupe_key": string,"event": string,"first_tried_at": string | null,"id": string,"is_urgent": boolean,"last_error": string | null,"path": string | null,"provider_id": string | null,"read_at": string | null,"send_at": string,"sent_at": string | null,"status": Database["public"]['Enums']["notification_status"],"title": string,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"attempts"?: number,"body": string,"category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"dedupe_key": string,"event": string,"first_tried_at"?: string | null,"id"?: string,"is_urgent": boolean,"last_error"?: string | null,"path"?: string | null,"provider_id"?: string | null,"read_at"?: string | null,"send_at"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"],"title": string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"attempts"?: number,"body"?: string,"category"?: Database["public"]['Enums']["notification_category"],"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"dedupe_key"?: string,"event"?: string,"first_tried_at"?: string | null,"id"?: string,"is_urgent"?: boolean,"last_error"?: string | null,"path"?: string | null,"provider_id"?: string | null,"read_at"?: string | null,"send_at"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"],"title"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "created_at": string,"id": string,"key": string,"updated_at": string
@@ -252,6 +378,52 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"policies": {
+                  Row: {
+                    "body": string,"created_at": string,"effective_at": string | null,"id": string,"is_material": boolean,"kind": Database["public"]['Enums']["policy_kind"],"published_at": string | null,"published_by": string | null,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"effective_at"?: string | null,"id"?: string,"is_material"?: boolean,"kind": Database["public"]['Enums']["policy_kind"],"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"version": number
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"effective_at"?: string | null,"id"?: string,"is_material"?: boolean,"kind"?: Database["public"]['Enums']["policy_kind"],"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "policies_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"policy_acceptances": {
+                  Row: {
+                    "created_at": string,"id": string,"ip": unknown,"policy_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"ip"?: unknown,"policy_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"ip"?: unknown,"policy_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "policy_acceptances_policy_id_fkey"
+      columns: ["policy_id"]
+isOneToOne: false
+      referencedRelation: "policies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "policy_acceptances_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -277,6 +449,20 @@ isOneToOne: false
                   }
                   Update: {
                     "bucket"?: string,"count"?: number,"created_at"?: string,"id"?: string,"updated_at"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"redirects": {
+                  Row: {
+                    "code": number,"created_at": string,"from_path": string,"id": string,"to_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": number,"created_at"?: string,"from_path": string,"id"?: string,"to_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: number,"created_at"?: string,"from_path"?: string,"id"?: string,"to_path"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -369,16 +555,122 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"upload_tickets": {
+                },"takedown_reports": {
                   Row: {
-                    "created_at": string,"id": string,"kind": string,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at": string,"user_id": string
+                    "category": Database["public"]['Enums']["report_category"],"clock_due_at": string,"contact_email": string,"contact_name": string,"created_at": string,"details": string,"id": string,"ip": unknown,"overdue_alerted_at": string | null,"reference": string,"status": Database["public"]['Enums']["report_status"],"updated_at": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at"?: string,"user_id": string
+                    "category": Database["public"]['Enums']["report_category"],"clock_due_at": string,"contact_email": string,"contact_name": string,"created_at"?: string,"details": string,"id"?: string,"ip"?: unknown,"overdue_alerted_at"?: string | null,"reference"?: string,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string,"url": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"size_bytes"?: number,"storage_key"?: string,"target_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "category"?: Database["public"]['Enums']["report_category"],"clock_due_at"?: string,"contact_email"?: string,"contact_name"?: string,"created_at"?: string,"details"?: string,"id"?: string,"ip"?: unknown,"overdue_alerted_at"?: string | null,"reference"?: string,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"templates": {
+                  Row: {
+                    "body": string,"category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"event": string,"id": string,"is_urgent": boolean,"locale": string,"path": string | null,"title": string,"updated_at": string,"variables": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category": Database["public"]['Enums']["notification_category"],"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"event": string,"id"?: string,"is_urgent"?: boolean,"locale"?: string,"path"?: string | null,"title": string,"updated_at"?: string,"variables"?: (string)[]
+                  }
+                  Update: {
+                    "body"?: string,"category"?: Database["public"]['Enums']["notification_category"],"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"event"?: string,"id"?: string,"is_urgent"?: boolean,"locale"?: string,"path"?: string | null,"title"?: string,"updated_at"?: string,"variables"?: (string)[]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ticket_files": {
+                  Row: {
+                    "created_at": string,"id": string,"message_id": string | null,"name": string,"scan_status": Database["public"]['Enums']["scan_status"],"size_bytes": number,"storage_key": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"message_id"?: string | null,"name": string,"scan_status": Database["public"]['Enums']["scan_status"],"size_bytes": number,"storage_key": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"message_id"?: string | null,"name"?: string,"scan_status"?: Database["public"]['Enums']["scan_status"],"size_bytes"?: number,"storage_key"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_files_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "ticket_messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_files_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"ticket_messages": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"from_staff": boolean,"id": string,"is_internal": boolean,"ticket_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"from_staff"?: boolean,"id"?: string,"is_internal"?: boolean,"ticket_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"from_staff"?: boolean,"id"?: string,"is_internal"?: boolean,"ticket_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "ticket_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tickets": {
+                  Row: {
+                    "ack_alerted_at": string | null,"ack_due_at": string,"assignee_id": string | null,"category": Database["public"]['Enums']["ticket_category"],"contact_email": string | null,"contact_name": string | null,"created_at": string,"id": string,"number": string,"priority": Database["public"]['Enums']["ticket_priority"],"resolve_alerted_at": string | null,"resolve_due_at": string,"resolved_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ack_alerted_at"?: string | null,"ack_due_at": string,"assignee_id"?: string | null,"category": Database["public"]['Enums']["ticket_category"],"contact_email"?: string | null,"contact_name"?: string | null,"created_at"?: string,"id"?: string,"number"?: string,"priority"?: Database["public"]['Enums']["ticket_priority"],"resolve_alerted_at"?: string | null,"resolve_due_at": string,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "ack_alerted_at"?: string | null,"ack_due_at"?: string,"assignee_id"?: string | null,"category"?: Database["public"]['Enums']["ticket_category"],"contact_email"?: string | null,"contact_name"?: string | null,"created_at"?: string,"id"?: string,"number"?: string,"priority"?: Database["public"]['Enums']["ticket_priority"],"resolve_alerted_at"?: string | null,"resolve_due_at"?: string,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tickets_assignee_id_fkey"
+      columns: ["assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "tickets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"upload_tickets": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"name": string | null,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"name"?: string | null,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"name"?: string | null,"size_bytes"?: number,"storage_key"?: string,"target_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -453,7 +745,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_video":
+            "accept_policy":
+{ Args: { "p_ip": unknown,"p_policy": string,"p_user": string }; Returns: Json
+                           },
+"add_video":
 { Args: { "p_ip": unknown,"p_lesson": string,"p_provider_id": string,"p_request_id": string,"p_size": number,"p_user": string }; Returns: string
                            },
 "assign_role":
@@ -476,22 +771,58 @@ isOneToOne: false
 "check_two_step":
 { Args: { "p_user": string }; Returns: boolean
                            },
+"claim_emails":
+{ Args: { "p_limit": number }; Returns: {
+              "address": string,"body": string,"category": Database["public"]['Enums']["notification_category"],"id": string,"path": string,"title": string,"user_id": string
+            }[]
+                           },
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"create_data_request":
+{ Args: { "p_details": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["data_request_kind"],"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "create_role":
 { Args: { "p_actor": string,"p_clone": string,"p_ip": unknown,"p_name": string,"p_reason": string,"p_request_id": string }; Returns: Json
+                           },
+"create_ticket":
+{ Args: { "p_body": string,"p_category": Database["public"]['Enums']["ticket_category"],"p_email": string,"p_files": (string)[],"p_name": string,"p_user": string }; Returns: Json
                            },
 "creator_list":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_slug"?: string }; Returns: {
               "course_count": number,"name": string,"slug": string
             }[]
                            },
+"current_policies":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "body": string,"effective_at": string,"id": string,"kind": Database["public"]['Enums']["policy_kind"],"must_accept": boolean,"version": number
+            }[]
+                           },
 "decide_course":
-{ Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+{ Args: { "p_checklist": Json,"p_checks": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+                           },
+"decide_data_request":
+{ Args: { "p_decision": Database["public"]['Enums']["data_request_status"],"p_ip": unknown,"p_reason": string,"p_request": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"decide_report":
+{ Args: { "p_decision": Database["public"]['Enums']["report_status"],"p_ip": unknown,"p_reason": string,"p_report": string,"p_request_id": string,"p_user": string }; Returns: Json
                            },
 "drop_upload":
 { Args: { "p_id": string,"p_user": string }; Returns: undefined
+                           },
+"email_log":
+{ Args: { "p_limit"?: number,"p_status"?: Database["public"]['Enums']["notification_status"] }; Returns: {
+              "attempts": number,"created_at": string,"id": string,"last_error": string,"receiver": string,"send_at": string,"sent_at": string,"status": Database["public"]['Enums']["notification_status"],"title": string,"total": number
+            }[]
+                           },
+"export_consents":
+{ Args: { "p_actor": string,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"file_to_open":
+{ Args: { "p_asset": string,"p_user": string,"p_version": string }; Returns: string
+                           },
+"finish_email":
+{ Args: { "p_error": string,"p_id": string,"p_outcome": string,"p_provider_id": string }; Returns: undefined
                            },
 "finish_upload":
 { Args: { "p_id": string,"p_ip": unknown,"p_request_id": string,"p_scan": Database["public"]['Enums']["scan_status"],"p_user": string }; Returns: undefined
@@ -508,6 +839,14 @@ isOneToOne: false
                            },
 "idempotency_finish":
 { Args: { "p_action": string,"p_key": string,"p_response": Json,"p_user": string }; Returns: undefined
+                           },
+"legal_history":
+{ Args: { "p_entity": string,"p_id": string }; Returns: {
+              "at": string,"by_name": string,"reason": string,"status": string
+            }[]
+                           },
+"mark_read":
+{ Args: { "p_notification": string,"p_user": string }; Returns: number
                            },
 "my_devices":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -533,6 +872,9 @@ isOneToOne: false
               "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
             }[]
                            },
+"prepare_ticket_file":
+{ Args: { "p_name": string,"p_size": number,"p_user": string }; Returns: Json
+                           },
 "prepare_upload":
 { Args: { "p_kind": string,"p_size": number,"p_target": string,"p_user": string }; Returns: Json
                            },
@@ -542,8 +884,17 @@ isOneToOne: false
 "publish_course":
 { Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
+"publish_policy":
+{ Args: { "p_ip": unknown,"p_policy": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
+                           },
+"reply_ticket":
+{ Args: { "p_body": string,"p_files": (string)[],"p_internal": boolean,"p_ip": unknown,"p_request_id": string,"p_ticket": string,"p_user": string }; Returns: Json
+                           },
+"report_content":
+{ Args: { "p_category": Database["public"]['Enums']["report_category"],"p_details": string,"p_email": string,"p_ip": unknown,"p_name": string,"p_url": string }; Returns: Json
                            },
 "resume_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: Json
@@ -557,6 +908,27 @@ isOneToOne: false
 "save_course_draft":
 { Args: { "p_course": string,"p_data": Json,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
                            },
+"save_incident":
+{ Args: { "p_checklist": Json,"p_details": string,"p_detected_at": string,"p_incident": string,"p_ip": unknown,"p_note": string,"p_request_id": string,"p_severity": Database["public"]['Enums']["incident_severity"],"p_status": Database["public"]['Enums']["incident_status"],"p_title": string,"p_user": string }; Returns: Json
+                           },
+"save_policy":
+{ Args: { "p_body": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["policy_kind"],"p_material": boolean,"p_policy": string,"p_request_id": string,"p_start": string,"p_user": string }; Returns: Json
+                           },
+"save_template":
+{ Args: { "p_body": string,"p_ip": unknown,"p_request_id": string,"p_seen": string,"p_template": string,"p_title": string,"p_user": string }; Returns: Json
+                           },
+"send_test":
+{ Args: { "p_ip": unknown,"p_request_id": string,"p_template": string,"p_user": string }; Returns: Json
+                           },
+"set_consent":
+{ Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
+                           },
+"set_flag":
+{ Args: { "p_enabled": boolean,"p_ip": unknown,"p_key": string,"p_reason": string,"p_request_id": string,"p_session": string,"p_user": string }; Returns: Json
+                           },
+"set_ticket_state":
+{ Args: { "p_ip": unknown,"p_request_id": string,"p_state": Database["public"]['Enums']["ticket_status"],"p_ticket": string,"p_user": string }; Returns: Json
+                           },
 "sign_in_attempt":
 { Args: { "p_key": string }; Returns: {
               "allowed": boolean,"retry_after_seconds": number
@@ -565,11 +937,23 @@ isOneToOne: false
 "sign_in_succeeded":
 { Args: { "p_key": string }; Returns: undefined
                            },
+"site_paused":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"site_rules":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "submit_course":
-{ Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+{ Args: { "p_ip": unknown,"p_price_data_until": string,"p_request_id": string,"p_topic": Database["public"]['Enums']["regulated_topic"],"p_user": string,"p_uses_ai": boolean,"p_version": string }; Returns: Json
+                           },
+"support_details":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "touch_session":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"unpublish_course":
+{ Args: { "p_ip": unknown,"p_reason": string,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
 "update_role":
 { Args: { "p_actor": string,"p_add": (string)[],"p_ip": unknown,"p_reason": string,"p_remove": (string)[],"p_request_id": string,"p_role": string }; Returns: Json
@@ -591,7 +975,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","ticket_category": "payment"|"access"|"content"|"exam"|"certificate"|"privacy"|"abuse"|"other","ticket_priority": "normal"|"high","ticket_status": "new"|"acknowledged"|"assigned"|"in_progress"|"waiting_user"|"resolved"|"closed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -707,7 +1091,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"ticket_category": ["payment", "access", "content", "exam", "certificate", "privacy", "abuse", "other"],"ticket_priority": ["normal", "high"],"ticket_status": ["new", "acknowledged", "assigned", "in_progress", "waiting_user", "resolved", "closed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const
