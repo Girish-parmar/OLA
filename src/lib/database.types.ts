@@ -39,6 +39,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"consents": {
+                  Row: {
+                    "created_at": string,"granted_at": string,"granted_ip": unknown,"id": string,"purpose": Database["public"]['Enums']["consent_purpose"],"updated_at": string,"user_id": string,"withdrawn_at": string | null,"withdrawn_ip": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"granted_at"?: string,"granted_ip"?: unknown,"id"?: string,"purpose": Database["public"]['Enums']["consent_purpose"],"updated_at"?: string,"user_id": string,"withdrawn_at"?: string | null,"withdrawn_ip"?: unknown
+                  }
+                  Update: {
+                    "created_at"?: string,"granted_at"?: string,"granted_ip"?: unknown,"id"?: string,"purpose"?: Database["public"]['Enums']["consent_purpose"],"updated_at"?: string,"user_id"?: string,"withdrawn_at"?: string | null,"withdrawn_ip"?: unknown
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"course_reviews_admin": {
                   Row: {
                     "checklist": NonNullable<Json>,"comments": NonNullable<Json>,"created_at": string,"decision": Database["public"]['Enums']["course_version_status"],"id": string,"reviewer_id": string,"updated_at": string,"version_id": string
@@ -115,6 +135,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "course_versions"
       referencedColumns: ["id","course_id"]
+    }
+                  ]
+                },"data_requests": {
+                  Row: {
+                    "created_at": string,"details": string | null,"due_at": string,"id": string,"kind": Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at": string | null,"status": Database["public"]['Enums']["data_request_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string | null,"due_at": string,"id"?: string,"kind": Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at"?: string | null,"status"?: Database["public"]['Enums']["data_request_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string | null,"due_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at"?: string | null,"status"?: Database["public"]['Enums']["data_request_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"devices": {
@@ -253,6 +293,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"policies": {
+                  Row: {
+                    "body": string,"created_at": string,"effective_at": string | null,"id": string,"is_material": boolean,"kind": Database["public"]['Enums']["policy_kind"],"published_at": string | null,"published_by": string | null,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"effective_at"?: string | null,"id"?: string,"is_material"?: boolean,"kind": Database["public"]['Enums']["policy_kind"],"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"version": number
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"effective_at"?: string | null,"id"?: string,"is_material"?: boolean,"kind"?: Database["public"]['Enums']["policy_kind"],"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "policies_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"policy_acceptances": {
+                  Row: {
+                    "created_at": string,"id": string,"ip": unknown,"policy_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"ip"?: unknown,"policy_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"ip"?: unknown,"policy_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "policy_acceptances_policy_id_fkey"
+      columns: ["policy_id"]
+isOneToOne: false
+      referencedRelation: "policies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "policy_acceptances_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"creator_slug": string | null,"deleted_at": string | null,"dob": string | null,"full_name": string | null,"id": string,"is_minor": boolean | null,"locale": string,"state": Database["public"]['Enums']["user_state"],"updated_at": string,"user_id": string
@@ -369,6 +455,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"takedown_reports": {
+                  Row: {
+                    "category": Database["public"]['Enums']["report_category"],"clock_due_at": string,"contact_email": string,"contact_name": string,"created_at": string,"details": string,"id": string,"ip": unknown,"overdue_alerted_at": string | null,"reference": string,"status": Database["public"]['Enums']["report_status"],"updated_at": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["report_category"],"clock_due_at": string,"contact_email": string,"contact_name": string,"created_at"?: string,"details": string,"id"?: string,"ip"?: unknown,"overdue_alerted_at"?: string | null,"reference"?: string,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string,"url": string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["report_category"],"clock_due_at"?: string,"contact_email"?: string,"contact_name"?: string,"created_at"?: string,"details"?: string,"id"?: string,"ip"?: unknown,"overdue_alerted_at"?: string | null,"reference"?: string,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"upload_tickets": {
                   Row: {
                     "created_at": string,"id": string,"kind": string,"size_bytes": number,"storage_key": string,"target_id": string,"updated_at": string,"user_id": string
@@ -453,7 +553,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_video":
+            "accept_policy":
+{ Args: { "p_ip": unknown,"p_policy": string,"p_user": string }; Returns: Json
+                           },
+"add_video":
 { Args: { "p_ip": unknown,"p_lesson": string,"p_provider_id": string,"p_request_id": string,"p_size": number,"p_user": string }; Returns: string
                            },
 "assign_role":
@@ -479,6 +582,9 @@ isOneToOne: false
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"create_data_request":
+{ Args: { "p_details": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["data_request_kind"],"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "create_role":
 { Args: { "p_actor": string,"p_clone": string,"p_ip": unknown,"p_name": string,"p_reason": string,"p_request_id": string }; Returns: Json
                            },
@@ -487,11 +593,19 @@ isOneToOne: false
               "course_count": number,"name": string,"slug": string
             }[]
                            },
+"current_policies":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "body": string,"effective_at": string,"id": string,"kind": Database["public"]['Enums']["policy_kind"],"must_accept": boolean,"version": number
+            }[]
+                           },
 "decide_course":
 { Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
 "drop_upload":
 { Args: { "p_id": string,"p_user": string }; Returns: undefined
+                           },
+"export_consents":
+{ Args: { "p_actor": string,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
                            },
 "finish_upload":
 { Args: { "p_id": string,"p_ip": unknown,"p_request_id": string,"p_scan": Database["public"]['Enums']["scan_status"],"p_user": string }; Returns: undefined
@@ -545,6 +659,9 @@ isOneToOne: false
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
                            },
+"report_content":
+{ Args: { "p_category": Database["public"]['Enums']["report_category"],"p_details": string,"p_email": string,"p_ip": unknown,"p_name": string,"p_url": string }; Returns: Json
+                           },
 "resume_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: Json
                            },
@@ -556,6 +673,9 @@ isOneToOne: false
                            },
 "save_course_draft":
 { Args: { "p_course": string,"p_data": Json,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"set_consent":
+{ Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
                            },
 "sign_in_attempt":
 { Args: { "p_key": string }; Returns: {
@@ -591,7 +711,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","regulated_topic": "finance"|"health"|"law","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -707,7 +827,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"regulated_topic": ["finance", "health", "law"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const

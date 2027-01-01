@@ -68,6 +68,7 @@ export function SignUpForm() {
         <Input type="email" autoComplete="email" required label={t("identity.email")} error={message(errors.email)} {...register("email")} />
         <Input type="password" autoComplete="new-password" required label={t("identity.password")} hint={t("identity.passwordHint")} error={message(errors.password)} {...register("password")} />
         <Input type="date" autoComplete="bday" required min="1900-01-01" max={latestAdultBirthDate()} label={t("identity.dob")} hint={t("identity.dobHint")} error={message(errors.dob)} {...register("dob")} />
+        <p className="text-sm text-muted">{t("legal.signUp")} <Link href="/legal/privacy" className="font-semibold text-primary underline">{t("legal.privacy")}</Link>, <Link href="/legal/terms" className="font-semibold text-primary underline">{t("legal.terms")}</Link></p>
         {captcha.element}
         {signUp.error && <p role="alert" className="text-danger">{signUp.error.message}</p>}
         <Button type="submit" disabled={signUp.isPending}>{signUp.isPending ? t("ui.saving") : t("identity.signUp.submit")}</Button>

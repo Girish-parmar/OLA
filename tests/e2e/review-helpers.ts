@@ -10,8 +10,9 @@ import { fakeHost } from "../integration/video-fixtures";
 
 const ORIGIN = "http://localhost:3111";
 type Person = Awaited<ReturnType<typeof person>>;
+type SignedIn = Pick<Person, "session">;
 
-export async function signInAs(context: BrowserContext, one: Person) {
+export async function signInAs(context: BrowserContext, one: SignedIn) {
   const jar = new Map<string, string>();
   const client = createServerClient(visitorKeys.url, visitorKeys.key, {
     cookies: { getAll: () => [...jar].map(([name, value]) => ({ name, value })), setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)) },

@@ -50,3 +50,24 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** low. The estimate can differ from Bunny's bill.
 - **Alternative:** use Bunny's own dashboard for usage for now.
 - **Owner's reply:** APPROVED, 26 Dec 2026
+
+## CR-7 Show thumbnails and files to reviewers · PROPOSED
+- **Problem:** a reviewer must check quality and copyright but cannot see the thumbnail, PDFs or slides. The frozen `get-file` action takes an assetId, and a thumbnail has none. The content policy also blocks images from file storage.
+- **Proposed change:** build `get-file` so it takes either an assetId or the versionId of a thumbnail, and returns a link that works for 5 minutes. Only the course's creator, people with `course.approve`, and (for files) people who pass `can_access` get one. Only files that are checked clean are opened. Allow images from our own Supabase address in the content policy.
+- **Screens and tables affected:** course review and builder; no tables. **Migration:** one new database function.
+- **Risk:** low. Anyone holding a link can use it until it expires.
+- **Alternative:** approve without seeing these files.
+- **Owner's reply:** waiting
+
+## CR-8 Staff actions for legal work · PROPOSED
+- **Problem:** the frozen API list lets people accept policies, report content and ask for their data, but has no action for staff to publish a policy, answer a report or request, or log an incident. P20a and its clocks cannot be finished without them.
+- **Proposed change:** five server actions, used on the Legal page already in the admin menu.
+  - `save-policy` and `publish-policy`: a draft's text, material change or not, and the date it starts (`policy.edit`, `policy.publish`).
+  - `decide-report`: start, remove, reject, or record an appeal, with a reason (`moderation.edit`).
+  - `decide-data-request`: start, complete or reject, with a reason (new right `consent.edit`).
+  - `save-incident`: title, severity, what happened and when, and the CERT-In 6-hour checklist (new rights `incident.view`, `incident.edit`).
+- **Who gets the new rights:** admin gets all three; super_admin gets `incident.view`. Every action is audit-logged.
+- **Limit:** "remove" on a report records the decision. Hiding a course still has no action in the frozen list; I suggest adding `unpublish-course` (version, reason; right `course.publish`) here, so a 2-hour removal is possible.
+- **Screens and tables affected:** `/admin/legal`; the planned `incidents` table. **Migration:** that table and three rights.
+- **Risk:** medium. A wrongly published policy cannot be edited, only replaced by a new version.
+- **Owner's reply:** waiting

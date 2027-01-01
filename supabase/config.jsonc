@@ -475,7 +475,12 @@
     "save-course-draft": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "submit-course": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "decide-course": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "publish-course": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "publish-course": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "accept-policy": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "set-consent": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "create-data-request": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "export-consents": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "report-content": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

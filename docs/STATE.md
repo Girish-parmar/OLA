@@ -14,17 +14,13 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P5 Search-friendly public pages | Owner approved on 26 Dec 2026, with CR-3 |
 | P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
-
-## Waiting for approval
-| Task | Evidence (run on 26 Dec 2026) |
-| --- | --- |
-| P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
-| P10a Course builder, review and publishing | Run on 1 Jan 2027, local: browser 138 of 138, database 175 of 175, API 56 of 56, unit 114 of 114. Design and gaps: `docs/design/P10a.md` |
+| P8 Security hardening (scanning moved to P9, CR-5) | Owner approved on 1 Jan 2027. Hosting: NOT RUN |
+| P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
 - **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark, creator upload screen with resume, usage and cost page with a warning (CR-6). Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 125 of 125, database 175 of 175, API 53 of 53, unit 104 of 104. Not built: captions (owner's yes), document uploads with scanning (needs a scanner), email alerts (P17a).
 - P9 NOT RUN: anything against a real Bunny account. No account exists yet. See `docs/design/P9.md` for the set-up and tests.
-- The repository is public. The owner should confirm that is intended and turn on Dependabot alerts.
+- The repository is public; the owner confirmed it on 1 Jan 2027. Dependabot alerts: the owner still has to turn them on.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
 - "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
 - Nothing calls `can_access` yet. P9 (video) and file links must.
@@ -59,14 +55,21 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Do not open sign-up to real people before the privacy notice and consent (P20a).
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
-## P10a (course builder), review
+## P10a (course builder), done with these gaps
 All four parts are built: rules and actions, uploads, creator builder, and the admin review screens (`/admin/courses`).
-- **A reviewer cannot see the thumbnail, PDFs or slides.** `get-file` is not built, and a thumbnail has no assetId, so showing it needs a change request.
+- **A reviewer cannot see the thumbnail, PDFs or slides.** `get-file` is not built, and a thumbnail has no assetId, so showing it waits for CR-7.
 - No malware scanner is chosen, so a course with a PDF or slides cannot be submitted.
 - The outdated-copy check is made by the screen, not by the database. A direct API call could still approve a copy sent seconds earlier.
 - Run `pnpm db:reset` before `pnpm test:db` if browser or API tests ran first: two database tests count the sample courses, and made-up courses stay hidden in the table.
 - Decision notices are queued as `notify_course_decided` jobs. P17a sends them.
 - The hosted site needs `SITE_URL` set for Edge Functions. Hosted run: NOT RUN.
 
+## P20a (legal), doing
+Part 1 built: policies with versions and acceptance, consents, data requests, consent export, public report form with clocks, overdue alerts. Run on 1 Jan 2027, local: browser 147 of 147, database 200 of 200, API 61 of 61, unit 129 of 129. Design: `docs/design/P20a.md`.
+- **Nobody can handle a report, a data request or a policy on screen yet.** The frozen API list has no staff actions for it: CR-8 waits for the owner. Do not open the report form to the public before then, because the legal clocks start on sending.
+- Alerts are queued (`notify_content_report`, `notify_data_request`, `notify_legal_overdue`). Nobody receives them until P17a sends them.
+- No real policy texts exist. A lawyer must write or approve them (Q9).
+- The owner must give retention periods (sign-in log, reports, consents) and confirm 30 days for data requests.
+
 ## Next task
-P20a (policies, consent, data requests, takedown). It depends on P7 and P8, so **the owner must approve P8 first**.
+P20a part 2 (staff side) after the owner answers CR-8, and the `get-file` work after CR-7. Without CR-8, P20a cannot finish and P17a, which depends on it, cannot start.

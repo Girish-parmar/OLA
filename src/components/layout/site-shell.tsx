@@ -23,10 +23,13 @@ export function SiteShell({ children, account }: { children: ReactNode; account?
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6">
           <p className="text-sm text-muted">{t("footer.note")}</p>
-          <nav aria-label={t("nav.footer")} className="flex gap-6">
+          <nav aria-label={t("nav.footer")} className="flex flex-wrap gap-x-6">
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>
             <Link href="/about" className={link}>{t("nav.about")}</Link>
             <Link href="/contact" className={link}>{t("nav.contact")}</Link>
+            <Link href="/legal/terms" className={link}>{t("legal.terms")}</Link>
+            <Link href="/legal/privacy" className={link}>{t("legal.privacy")}</Link>
+            <Link href="/report" className={link}>{t("report.title")}</Link>
           </nav>
         </div>
       </footer>
