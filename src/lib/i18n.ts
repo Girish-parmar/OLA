@@ -8,12 +8,13 @@ import legal from "@/locales/en/legal.json";
 import notifications from "@/locales/en/notifications.json";
 import support from "@/locales/en/support.json";
 import commerce from "@/locales/en/commerce.json";
+import learn from "@/locales/en/learn.json";
 import traffic from "@/locales/en/traffic.json";
 import learning from "@/locales/en/learning.json";
 import pages from "@/locales/en/pages.json";
 import hi from "@/locales/hi/common.json";
 
-const en = { ...common, ...catalogue, ...pages, ...access, ...identity, ...learning, ...authoring, ...usage, ...legal, ...notifications, ...support, ...traffic, ...commerce };
+const en = { ...common, ...catalogue, ...pages, ...access, ...identity, ...learning, ...authoring, ...usage, ...legal, ...notifications, ...support, ...traffic, ...commerce, ...learn };
 
 export type Locale = "en" | "hi";
 export type TextKey = keyof typeof en;

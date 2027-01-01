@@ -12,9 +12,9 @@ import { REPORT_CATEGORIES, type ReportForm as Values, reportSchema } from "../s
 const message = (error?: { message?: string }) => (error?.message ? t(error.message as TextKey) : undefined);
 const time = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
-export function ReportForm() {
+export function ReportForm({ url }: { url: string }) {
   const report = useReport();
-  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(reportSchema), defaultValues: { url: "", details: "", name: "", email: "" } });
+  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(reportSchema), defaultValues: { url, details: "", name: "", email: "" } });
   if (report.data) {
     return <div role="status"><StateMessage title={t("report.sent.title")} body={t("report.sent.body", { reference: report.data.reference, date: time.format(new Date(report.data.dueAt)) })} /></div>;
   }

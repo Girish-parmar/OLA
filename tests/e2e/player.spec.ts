@@ -48,7 +48,7 @@ test("a visitor watches a free preview from the course page", async ({ page }) =
   await page.goto("/courses/sample-poster-design");
   await page.getByRole("link", { name: /Watch free preview/ }).click();
   const frame = page.locator("iframe");
-  await expect(frame).toHaveAttribute("src", /^https:\/\/player\.mediadelivery\.net\/embed\/1\/.+\?token=.+&expires=\d+$/);
+  await expect(frame).toHaveAttribute("src", /^https:\/\/player\.mediadelivery\.net\/embed\/1\/.+\?token=.+&expires=\d+&autoplay=false&showSpeed=false&rememberPosition=false$/);
   await expect(page.frameLocator("iframe").getByText("Stand-in player")).toBeVisible();
   // Neither of these would keep the watermark on the video.
   expect(await frame.getAttribute("allow")).not.toMatch(/fullscreen|picture-in-picture/);

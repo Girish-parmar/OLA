@@ -504,7 +504,10 @@
     "webhook-razorpay": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "reconcile-payments": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "request-refund": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "decide-refund": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "decide-refund": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "save-progress": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "post-question": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "submit-review": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

@@ -25,6 +25,32 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"bookmarks": {
+                  Row: {
+                    "at_s": number,"created_at": string,"id": string,"lesson_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_s": number,"created_at"?: string,"id"?: string,"lesson_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "at_s"?: number,"created_at"?: string,"id"?: string,"lesson_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookmarks_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookmarks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"broken_links": {
                   Row: {
                     "count": number,"created_at": string,"id": string,"last_seen_at": string,"path": string,"updated_at": string
@@ -457,24 +483,82 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"lessons": {
+                },"lesson_progress": {
                   Row: {
-                    "created_at": string,"id": string,"is_preview": boolean,"position": number,"required": boolean,"section_id": string,"title": string,"type": Database["public"]['Enums']["lesson_type"],"updated_at": string
+                    "completed_at": string | null,"created_at": string,"credit_from": string,"id": string,"lesson_id": string,"position_s": number,"updated_at": string,"user_id": string,"watched": unknown,"watched_pct": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_preview"?: boolean,"position": number,"required"?: boolean,"section_id": string,"title": string,"type": Database["public"]['Enums']["lesson_type"],"updated_at"?: string
+                    "completed_at"?: string | null,"created_at"?: string,"credit_from": string,"id"?: string,"lesson_id": string,"position_s"?: number,"updated_at"?: string,"user_id": string,"watched"?: unknown,"watched_pct"?: number
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_preview"?: boolean,"position"?: number,"required"?: boolean,"section_id"?: string,"title"?: string,"type"?: Database["public"]['Enums']["lesson_type"],"updated_at"?: string
+                    "completed_at"?: string | null,"created_at"?: string,"credit_from"?: string,"id"?: string,"lesson_id"?: string,"position_s"?: number,"updated_at"?: string,"user_id"?: string,"watched"?: unknown,"watched_pct"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "lesson_progress_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lesson_progress_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"lessons": {
+                  Row: {
+                    "created_at": string,"id": string,"is_preview": boolean,"origin_id": string | null,"position": number,"required": boolean,"section_id": string,"title": string,"type": Database["public"]['Enums']["lesson_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_preview"?: boolean,"origin_id"?: string | null,"position": number,"required"?: boolean,"section_id": string,"title": string,"type": Database["public"]['Enums']["lesson_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_preview"?: boolean,"origin_id"?: string | null,"position"?: number,"required"?: boolean,"section_id"?: string,"title"?: string,"type"?: Database["public"]['Enums']["lesson_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lessons_origin_id_fkey"
+      columns: ["origin_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "lessons_section_id_fkey"
       columns: ["section_id"]
 isOneToOne: false
       referencedRelation: "sections"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"notes": {
+                  Row: {
+                    "at_s": number | null,"body": string,"created_at": string,"id": string,"lesson_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_s"?: number | null,"body": string,"created_at"?: string,"id"?: string,"lesson_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "at_s"?: number | null,"body"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notes_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"notification_preferences": {
@@ -703,6 +787,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"qa_posts": {
+                  Row: {
+                    "body": string,"created_at": string,"from_teacher": boolean,"id": string,"status": Database["public"]['Enums']["post_status"],"thread_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"from_teacher": boolean,"id"?: string,"status"?: Database["public"]['Enums']["post_status"],"thread_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"from_teacher"?: boolean,"id"?: string,"status"?: Database["public"]['Enums']["post_status"],"thread_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "qa_posts_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "qa_threads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qa_posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"qa_threads": {
+                  Row: {
+                    "body": string,"course_id": string,"created_at": string,"id": string,"lesson_id": string,"status": Database["public"]['Enums']["post_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"course_id": string,"created_at"?: string,"id"?: string,"lesson_id": string,"status"?: Database["public"]['Enums']["post_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"course_id"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string,"status"?: Database["public"]['Enums']["post_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "qa_threads_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qa_threads_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qa_threads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"rate_limits": {
                   Row: {
                     "bucket": string,"count": number,"created_at": string,"id": string,"updated_at": string,"window_start": string
@@ -764,6 +906,32 @@ isOneToOne: false
     },{
       foreignKeyName: "refunds_requested_by_fkey"
       columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"reviews": {
+                  Row: {
+                    "body": string | null,"course_id": string,"created_at": string,"id": string,"rating": number,"status": Database["public"]['Enums']["post_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"course_id": string,"created_at"?: string,"id"?: string,"rating": number,"status"?: Database["public"]['Enums']["post_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"course_id"?: string,"created_at"?: string,"id"?: string,"rating"?: number,"status"?: Database["public"]['Enums']["post_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["user_id"]
@@ -1087,6 +1255,9 @@ isOneToOne: false
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"course_reviews":
+{ Args: { "p_limit"?: number,"p_slug": string }; Returns: Json
+                           },
 "create_data_request":
 { Args: { "p_details": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["data_request_kind"],"p_request_id": string,"p_user": string }; Returns: Json
                            },
@@ -1157,10 +1328,19 @@ isOneToOne: false
 "idempotency_finish":
 { Args: { "p_action": string,"p_key": string,"p_response": Json,"p_user": string }; Returns: undefined
                            },
+"learning_state":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "legal_history":
 { Args: { "p_entity": string,"p_id": string }; Returns: {
               "at": string,"by_name": string,"reason": string,"status": string
             }[]
+                           },
+"lesson_article":
+{ Args: { "p_lesson": string }; Returns: string
+                           },
+"lesson_questions":
+{ Args: { "p_lesson": string,"p_limit"?: number }; Returns: Json
                            },
 "mark_read":
 { Args: { "p_notification": string,"p_user": string }; Returns: number
@@ -1201,6 +1381,9 @@ isOneToOne: false
               "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
             }[]
                            },
+"post_question":
+{ Args: { "p_body": string,"p_lesson": string,"p_thread": string,"p_user": string }; Returns: Json
+                           },
 "prepare_ticket_file":
 { Args: { "p_name": string,"p_size": number,"p_user": string }; Returns: Json
                            },
@@ -1228,6 +1411,11 @@ isOneToOne: false
 "record_refund":
 { Args: { "p_amount": number,"p_event": Json,"p_provider_id": string,"p_refund": string,"p_state": string }; Returns: string
                            },
+"refund_watched":
+{ Args: { "p_refunds": (string)[] }; Returns: {
+              "percent": number,"refund_id": string
+            }[]
+                           },
 "reply_ticket":
 { Args: { "p_body": string,"p_files": (string)[],"p_internal": boolean,"p_ip": unknown,"p_request_id": string,"p_ticket": string,"p_user": string }; Returns: Json
                            },
@@ -1252,8 +1440,14 @@ isOneToOne: false
 "save_incident":
 { Args: { "p_checklist": Json,"p_details": string,"p_detected_at": string,"p_incident": string,"p_ip": unknown,"p_note": string,"p_request_id": string,"p_severity": Database["public"]['Enums']["incident_severity"],"p_status": Database["public"]['Enums']["incident_status"],"p_title": string,"p_user": string }; Returns: Json
                            },
+"save_note":
+{ Args: { "p_at": number,"p_body": string,"p_lesson": string,"p_note": string }; Returns: string
+                           },
 "save_policy":
 { Args: { "p_body": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["policy_kind"],"p_material": boolean,"p_policy": string,"p_request_id": string,"p_start": string,"p_user": string }; Returns: Json
+                           },
+"save_progress":
+{ Args: { "p_complete": boolean,"p_lesson": string,"p_position": number,"p_ranges": Json,"p_user": string }; Returns: Json
                            },
 "save_redirect":
 { Args: { "p_code": number,"p_from": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_to": string,"p_user": string }; Returns: Json
@@ -1263,6 +1457,9 @@ isOneToOne: false
                            },
 "send_test":
 { Args: { "p_ip": unknown,"p_request_id": string,"p_template": string,"p_user": string }; Returns: Json
+                           },
+"set_bookmark":
+{ Args: { "p_at": number,"p_lesson": string,"p_on": boolean }; Returns: undefined
                            },
 "set_consent":
 { Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
@@ -1289,6 +1486,9 @@ isOneToOne: false
                            },
 "submit_course":
 { Args: { "p_ip": unknown,"p_price_data_until": string,"p_request_id": string,"p_topic": Database["public"]['Enums']["regulated_topic"],"p_user": string,"p_uses_ai": boolean,"p_version": string }; Returns: Json
+                           },
+"submit_review":
+{ Args: { "p_body": string,"p_course": string,"p_rating": number,"p_user": string }; Returns: Json
                            },
 "support_details":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1319,7 +1519,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","enrollment_status": "active"|"ended"|"refunded","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","ledger_kind": "asset"|"liability"|"income"|"expense","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","order_status": "created"|"pending"|"paid"|"failed"|"expired"|"part_refunded"|"refunded"|"disputed","payment_status": "captured"|"failed","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","refund_status": "requested"|"approved"|"rejected"|"processing"|"completed"|"failed","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","ticket_category": "payment"|"access"|"content"|"exam"|"certificate"|"privacy"|"abuse"|"other","ticket_priority": "normal"|"high","ticket_status": "new"|"acknowledged"|"assigned"|"in_progress"|"waiting_user"|"resolved"|"closed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","enrollment_status": "active"|"ended"|"refunded","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","ledger_kind": "asset"|"liability"|"income"|"expense","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","order_status": "created"|"pending"|"paid"|"failed"|"expired"|"part_refunded"|"refunded"|"disputed","payment_status": "captured"|"failed","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","post_status": "published"|"hidden","refund_status": "requested"|"approved"|"rejected"|"processing"|"completed"|"failed","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","ticket_category": "payment"|"access"|"content"|"exam"|"certificate"|"privacy"|"abuse"|"other","ticket_priority": "normal"|"high","ticket_status": "new"|"acknowledged"|"assigned"|"in_progress"|"waiting_user"|"resolved"|"closed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1435,7 +1635,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"enrollment_status": ["active", "ended", "refunded"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"ledger_kind": ["asset", "liability", "income", "expense"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"order_status": ["created", "pending", "paid", "failed", "expired", "part_refunded", "refunded", "disputed"],"payment_status": ["captured", "failed"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"refund_status": ["requested", "approved", "rejected", "processing", "completed", "failed"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"ticket_category": ["payment", "access", "content", "exam", "certificate", "privacy", "abuse", "other"],"ticket_priority": ["normal", "high"],"ticket_status": ["new", "acknowledged", "assigned", "in_progress", "waiting_user", "resolved", "closed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"enrollment_status": ["active", "ended", "refunded"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"ledger_kind": ["asset", "liability", "income", "expense"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"order_status": ["created", "pending", "paid", "failed", "expired", "part_refunded", "refunded", "disputed"],"payment_status": ["captured", "failed"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"post_status": ["published", "hidden"],"refund_status": ["requested", "approved", "rejected", "processing", "completed", "failed"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"ticket_category": ["payment", "access", "content", "exam", "certificate", "privacy", "abuse", "other"],"ticket_priority": ["normal", "high"],"ticket_status": ["new", "acknowledged", "assigned", "in_progress", "waiting_user", "resolved", "closed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const

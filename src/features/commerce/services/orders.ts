@@ -2,7 +2,7 @@ import { callAction } from "@/lib/call-action";
 import { t } from "@/lib/i18n";
 import { browserDatabase } from "@/lib/supabase-browser";
 import {
-  type Billing, type CartCourse, cartCourseSchema, type Decision, type Invoice, invoiceSchema, type Order, orderSchema, type RefundRow, refundRowSchema, type StartedOrder, startedOrderSchema,
+  type Billing, type CartCourse, cartCourseSchema, type Decision, type Invoice, invoiceSchema, type Order, orderSchema, type RefundRow, refundRowSchema, type StartedOrder, startedOrderSchema, watchedSchema,
 } from "../schemas/commerce";
 
 /** In the order of the cart. A course that is no longer on sale is left out. */
@@ -24,7 +24,7 @@ export async function startOrder(input: { courses: CartCourse[]; totalPaise: num
 export const verifyPayment = (orderId: string, paid: { paymentId: string; signature: string }) => callAction("verify-payment", { orderId, ...paid });
 
 const ORDER = `id, number, status, total_paise, created_at, paid_at, invoices(number), order_items(id, title, price_paise,
-  courses(slug, version:course_versions!courses_published_version_fk(sections(position, lessons(id, type, position)))), refunds(status, decision_reason))` as const;
+  courses(slug, version:course_versions!courses_published_version_fk(sections(position, lessons(id, position)))), refunds(status, decision_reason))` as const;
 
 async function myId() {
   const { data } = await browserDatabase().auth.getSession();
@@ -56,5 +56,9 @@ export async function listRefunds(open: boolean): Promise<{ rows: RefundRow[]; t
     .select("id, amount_paise, status, reason, requested_by, decision_reason, created_at, orders(number, buyer_name, paid_at), order_items(title)", { count: "exact" })
     .in("status", open ? ["requested", "approved", "processing", "failed"] : ["completed", "rejected"]).order("created_at", { ascending: open }).limit(50);
   if (error) throw new Error(t("staff.failed"));
-  return { rows: refundRowSchema.array().parse(data), total: count ?? 0 };
+  const rows = refundRowSchema.array().parse(data);
+  const watched = await browserDatabase().rpc("refund_watched", { p_refunds: rows.map(({ id }) => id) });
+  if (watched.error) throw new Error(t("staff.failed"));
+  const percent = new Map(watchedSchema.parse(watched.data).map((row) => [row.refund_id, row.percent]));
+  return { rows: rows.map((row) => ({ ...row, watched: percent.get(row.id) ?? null })), total: count ?? 0 };
 }
