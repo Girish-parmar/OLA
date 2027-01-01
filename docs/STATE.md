@@ -140,7 +140,7 @@ Built: `/learn` with the lesson to go on with, progress and newest certificates;
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
 ## P26a (creator dashboard), waiting for the owner's review
-Built: `/creator` with learners, completion, rating, courses a reviewer sent back, and questions waiting for an answer, which can be answered there; `/creator/students`; `/creator/profile` with the name and the address of the public page. Run on 1 Jan 2027, local: the full run is not finished yet. Design: `docs/design/P26a.md`.
+Built: `/creator` with learners, completion, rating, courses a reviewer sent back, and questions waiting for an answer, which can be answered there; `/creator/students`; `/creator/profile` with the name and the address of the public page. Run on 1 Jan 2027, local: browser 257 of 257, database 739 of 739, API 111 of 111, unit 282 of 282. A fault in older pages was found and fixed on the way (MISTAKES #34). Design: `docs/design/P26a.md`.
 - Creators see first names only. Two learners with the same first name look the same in the list.
 - The address of the public page can be chosen once. Staff have no screen to change it yet.
 - No earnings and no KYC page: they wait for the CA and the creator's share (Q11).
