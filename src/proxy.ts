@@ -47,6 +47,8 @@ export async function proxy(request: NextRequest) {
   // Next.js reads the nonce from the request header and adds it to its own scripts.
   const headers = new Headers(request.headers);
   headers.set("x-page", pathname + search);
+  // The page keeps its own copy of the switches, which can be seconds older. This tells it what was decided here.
+  headers.set("x-site-closed", closed ? "yes" : "no");
   headers.set("Content-Security-Policy", policy);
   const response = closed
     ? NextResponse.rewrite(new URL("/maintenance", request.url), { request: { headers }, status: 503, headers: { "Retry-After": "600" } })
