@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(18);
+select plan(19);
 
 -- Three more published courses, made up for this test only
 create function pg_temp.add_course(p_slug text, p_title text, p_price bigint, p_level course_level, p_language text, p_rating numeric)
@@ -38,6 +38,7 @@ select results_eq($$ select slug, total from catalogue_search(p_sort => 'price_l
 select is((select count(*) from catalogue_search(p_page => -5, p_page_size => 0)), 1::bigint, 'silly page values are made safe');
 select is(course_detail('sample-colour-basics'), null, 'a draft has no public page');
 select is(course_detail('sample-poster-design') ->> 'creator_name', 'Sample Creator1', 'shows the creator name');
+select is(course_detail('sample-poster-design') ->> 'uses_ai', 'false', 'says whether AI was used');
 select is(jsonb_array_length(course_detail('sample-poster-design') -> 'sections' -> 0 -> 'lessons'), 2, 'shows the syllabus');
 reset role;
 

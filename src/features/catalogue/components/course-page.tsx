@@ -79,6 +79,7 @@ export function CoursePage({ course }: { course: CourseDetail }) {
             <p className="text-sm text-muted">
               {course.price_paise > 0 && <>{t("course.gst")} · </>}{t("course.access")}: {accessLabel(course.validity_days)}
             </p>
+            {course.uses_ai && <p className="text-sm text-muted">{t("course.usesAi")}</p>}
           </div>
           {/* P13a connects this to checkout. */}
           <Button disabled aria-describedby="enrolment-note">{course.price_paise === 0 ? t("course.enrolFree") : t("course.buy")}</Button>

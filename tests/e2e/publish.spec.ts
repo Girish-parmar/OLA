@@ -8,7 +8,7 @@ test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await 
 test("a course is public only after it is approved and published", async ({ page, context }) => {
   const [creator, boss] = await Promise.all([person("creator"), person("admin")]);
   clean.push(creator.removeRole, boss.removeRole);
-  const course = await sentCourse(creator);
+  const course = await sentCourse(creator, { p_uses_ai: true });
   clean.push(course.remove);
   const { slug } = (await admin.from("courses").select("slug").eq("id", course.courseId).single()).data as { slug: string };
   // Asked of the database: the site may keep an earlier "not found" for a few minutes.
@@ -30,6 +30,9 @@ test("a course is public only after it is approved and published", async ({ page
   expect(await isPublic()).toBe(true);
   await page.goto(`/courses/${slug}`);
   await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
+  await expect(page.getByText("Some material in this course was made with AI.")).toBeVisible();
+  await check(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/CR10-course.png` });
 
   // Taken down, then put back.
   await page.goto(`/admin/courses/${course.versionId}`);

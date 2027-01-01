@@ -36,6 +36,7 @@
   "course.syllabus": "Syllabus",
   "course.about": "About this course",
   "course.access": "Access",
+  "course.usesAi": "Some material in this course was made with AI.",
   "course.access.lifetime": "Lifetime",
   "course.access.days": "{days} days",
   "course.preview": "Free preview",

@@ -44,6 +44,7 @@ export const courseDetailSchema = z.object({
   creator_slug: z.string().nullable(),
   description: z.string().nullable(),
   outcomes: z.array(z.string()),
+  uses_ai: z.boolean(),
   sections: z.array(z.object({
     title: z.string(),
     lessons: z.array(z.object({ id: z.uuid(), title: z.string(), type: z.enum(["video", "pdf", "article", "slides"]), is_preview: z.boolean() })),

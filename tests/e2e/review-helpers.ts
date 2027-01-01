@@ -59,7 +59,7 @@ const call = async (name: string, input: object) => {
 };
 
 /** A course that its creator has sent for review. */
-export async function sentCourse(creator: Person, answers: { p_topic?: string; p_price_data_until?: string } = {}) {
+export async function sentCourse(creator: Person, answers: { p_topic?: string; p_uses_ai?: boolean; p_price_data_until?: string } = {}) {
   const title = `Colour mixing ${randomUUID().slice(0, 8)}`;
   const category = (await admin.from("categories").select("id").limit(1).single()).data!.id as string;
   const made = await call("save_course_draft", { p_user: creator.id, p_course: null, p_data: draft(title, category) }) as { courseId: string; versionId: string; sections: { lessons: { id: string }[] }[] };
