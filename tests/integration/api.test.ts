@@ -37,8 +37,12 @@ describe("records are private through the real API", () => {
   });
 
   it("shows visitors published courses only", async () => {
-    const slugs = await visitor().from("courses").select("slug");
-    expect(slugs.data).toEqual([{ slug: "sample-poster-design" }]);
+    // Other test files publish courses of their own at the same time, so the rule is checked and not the number.
+    const seen = (await visitor().from("courses").select("slug, status")).data!;
+    expect(seen.filter(({ status }) => status !== "published")).toEqual([]);
+    const slugs = seen.map(({ slug }) => slug);
+    expect(slugs).toContain("sample-poster-design");
+    for (const hidden of ["sample-colour-basics", "sample-first-program"]) expect(slugs).not.toContain(hidden);
     const draft = await visitor().from("course_versions").select("*").eq("id", "00000000-0000-4000-8000-0000000000e2");
     expect(draft.data).toEqual([]);
     expect((await visitor().from("profiles").select("*")).error?.code).toBe("42501");
