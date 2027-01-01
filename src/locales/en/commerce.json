@@ -92,7 +92,7 @@
   "invoice.creditNote": "Credit note",
   "invoice.refunded": "Refunded",
   "refunds.title": "Refunds",
-  "refunds.byHand": "Watch time is not measured yet, so the watch limit cannot be checked here. If you have doubts, ask the learner before you decide.",
+  "refunds.watched": "Watched until now: {percent}%",
   "refunds.status.requested": "To decide",
   "refunds.status.approved": "Approved",
   "refunds.status.processing": "Being paid",

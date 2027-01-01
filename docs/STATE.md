@@ -19,6 +19,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P21a Support tickets, Help form, complaints page | Owner approved on 1 Jan 2027, with the extra table `ticket_files`. Gaps listed below |
 | P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
 | P23a Page access, redirects, limits, switches, with the Settings page for redirects (CR-11) | Owner approved P23a and CR-11 on 1 Jan 2027. Gaps listed below |
+| P13a Cart, checkout, payment, invoice, refunds, ledger, with the invoice as a page to print (CR-12) | Owner approved on 1 Jan 2027. Real Razorpay: NOT RUN. Gaps listed below |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
@@ -33,7 +34,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
 - No screen sets a creator's page address yet (P9a or P10a).
-- Testimonials and reviews: P11. Certificate check: P12a.
+- Certificate check: P12a. Testimonials on other pages need a written consent that does not exist yet.
 
 ## Not run
 - Real phones, Safari and Firefox. Browser tests used Chromium only.
@@ -80,7 +81,7 @@ Built: templates, messages made from every queued event each minute, no duplicat
 
 ## P22a (course claims and regulated topics), done with these gaps
 Built: the questions a creator answers when submitting, the content checks a reviewer signs by name, a database rule that no course becomes public without them, and a list of words to look at twice. Run on 1 Jan 2027, local: browser 174 of 174, database 288 of 288, API 71 of 71, unit 171 of 171. Design: `docs/design/P22a.md`.
-- Student testimonials are not allowed inside courses, because there is nowhere to store the student's written consent. P11 must add that consent with real reviews.
+- Student testimonials are not allowed inside courses, because there is nowhere to store the student's written consent. Real reviews (P11) are shown on the course page only.
 - Videos, PDFs and slides are checked by the reviewer only. Nothing searches them.
 - Any reviewer may sign finance, health and law courses. The owner should confirm that no special qualification is needed.
 - A course approved before this change has no checks and cannot be published. None exists outside test data.
@@ -102,16 +103,26 @@ Built: one list of every page with its title, right, menu and search rule; sign-
 - The certificate check limit comes with P12a.
 - Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
 
-## P13a (cart, checkout, payment, invoice, refunds, ledger), waiting for the owner's review
+## P13a (cart, checkout, payment, invoice, refunds, ledger), done with these gaps
 Built: cart, checkout with Razorpay, free courses, the result page, orders with invoice and credit notes, refund requests, `/admin/refunds`, the ledger, the 15-minute payment check and the `payments` switch. Run on 1 Jan 2027, local, against a stand-in for Razorpay: browser 227 of 227, database 526 of 526, API 100 of 100, unit 250 of 250. Design: `docs/design/P13a.md`.
 - **Real Razorpay is NOT RUN, not even in test mode.** No account or keys exist. The set-up steps are in the design file.
 - Paid courses stay closed until the seller's details and the tax rate are saved and a CA has confirmed them.
-- Invoices are pages to print, not stored files. This waits for the owner's answer to CR-12.
-- Watch time is measured from P11, so the 30% refund limit cannot be checked until then.
+- Invoices are pages to print, not stored files (CR-12).
 - If one order is paid twice, staff are alerted and refund the second payment in the Razorpay dashboard.
 - There is no screen to see all orders yet (P25a), and no creator share (Q11).
 - An unpublished course is closed for its buyers too. The rule for this is decided in P28a.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
+## P11 (course player, progress, notes, questions, reviews), waiting for the owner's review
+Built: the lesson page for videos, articles, PDFs and slides, with the lesson list, our own video buttons and keys, resume on any device, progress that the server checks, private notes and bookmarks, questions with answers from the course team, reviews on the course page with a Report link, and the 30% watch limit for refunds. Run on 1 Jan 2027, local: browser 233 of 233, database 619 of 619, API 106 of 106, unit 258 of 258. Design: `docs/design/P11.md`.
+- **Real Bunny video is NOT RUN.** The player's messages follow a standard that Bunny names but does not print in full. Check play, resume, speed and progress with a real video before launch.
+- **Staff cannot hide a review or question yet.** This waits for CR-13. Do not open the site to the public before it is settled.
+- "Mark as complete" works without watching, as P11 asks. It counts for the course percentage, and so for certificates (P12a), but not as watching for refunds.
+- Videos without a known length cannot reach 90% by themselves.
+- Creators cannot add extra download files yet: only PDF and slides lessons have files.
+- Answers are found through the message or the lesson page. A list of open questions for creators belongs to their dashboard (P26a).
+- Captions: P9, part 3c. Wishlist: P27a.
+- Safari, Firefox, real phones and the hosted site: NOT RUN.
+
 ## Next task
-P11: the course player, progress, notes, questions and reviews. It starts when the owner has accepted P13a.
+P12a: completion certificates, the public check page, and revoking. It starts when the owner has accepted P11.

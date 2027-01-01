@@ -33,7 +33,7 @@ export type StartedOrder = z.output<typeof startedOrderSchema>;
 export const ORDER_STATUSES = ["created", "pending", "paid", "failed", "expired", "part_refunded", "refunded", "disputed"] as const;
 export const REFUND_STATUSES = ["requested", "approved", "rejected", "processing", "completed", "failed"] as const;
 
-const lessons = z.array(z.object({ id: z.string(), type: z.string(), position: z.number() }));
+const lessons = z.array(z.object({ id: z.string(), position: z.number() }));
 export const orderSchema = z.object({
   id: z.uuid(), number: z.string(), status: z.enum(ORDER_STATUSES), total_paise: z.number(), created_at: z.string(), paid_at: z.string().nullable(),
   invoices: z.object({ number: z.string() }).nullable(),
@@ -47,10 +47,9 @@ export const orderSchema = z.object({
   ...order, invoice: invoices?.number ?? null,
   items: order_items.map(({ courses, refunds, ...item }) => {
     const first = courses?.version?.sections.toSorted((a, b) => a.position - b.position)
-      .flatMap((section) => section.lessons.toSorted((a, b) => a.position - b.position)).find(({ type }) => type === "video");
+      .flatMap((section) => section.lessons.toSorted((a, b) => a.position - b.position))[0];
     return {
       ...item,
-      // The course page, until the player can open every kind of lesson (P11).
       href: courses ? (first ? `/learn/${courses.slug}/${first.id}` : `/courses/${courses.slug}`) : null,
       refund: refunds.find(({ status }) => status !== "rejected") ?? refunds[0] ?? null,
     };
@@ -86,4 +85,6 @@ export const refundRowSchema = z.object({
   id: z.uuid(), amount_paise: z.number(), status: z.enum(REFUND_STATUSES), reason: z.string(), requested_by: z.string().nullable(), decision_reason: z.string().nullable(), created_at: z.string(),
   orders: z.object({ number: z.string(), buyer_name: z.string().nullable(), paid_at: z.string().nullable() }), order_items: z.object({ title: z.string() }),
 });
-export type RefundRow = z.output<typeof refundRowSchema>;
+export const watchedSchema = z.array(z.object({ refund_id: z.uuid(), percent: z.number() }));
+/** `watched` is the part of the course watched until now. */
+export type RefundRow = z.output<typeof refundRowSchema> & { watched: number | null };

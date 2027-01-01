@@ -131,12 +131,12 @@ Direction is UI, hook, service, data access. Modules never import another module
 | creator_applications, kyc_documents | status, reason; kind, storage_key, status | P7 |
 | video_assets | lesson_id, provider, provider_id, status, duration_s | P9 |
 | course_reviews_admin | version_id, reviewer_id, decision, checklist, comments | P10a |
-| enrollments, lesson_progress | user_id, course_id, version_id, source_order_item_id, expires_at, status; position_s, watched_pct, completed_at | P11 |
-| notes, bookmarks, wishlists, qa_threads, qa_posts, reviews | own-user records; lesson threads and replies; rating, body, status | P11 |
+| enrollments, lesson_progress | user_id, course_id, version_id, source_order_item_id, expires_at, status; position_s, watched, watched_pct, completed_at; `lessons.origin_id` keeps progress when a new version is published | P11 |
+| notes, bookmarks, wishlists, qa_threads, qa_posts, reviews | own-user records; lesson threads and replies; rating, body, status | P11; `wishlists` comes with the learner dashboard (P27a), which has its page |
 | certificates | public_id, enrollment_id, name_snapshot, course_snapshot, issued_at, revoked_at, revoke_reason | P12a |
 | orders, order_items | number, status, subtotal, discount, tax, total (paise), buyer_gstin; course, version, amounts | P13a |
 | payments, payment_events | order_id, provider_id, status, amount; provider_event_id unique, payload_hash | P13a |
-| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. `storage_key` is not made: see CR-12 | P13a |
+| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. No `storage_key`: the invoice is a page to print (CR-12) | P13a |
 | ledger_accounts, ledger_transactions, ledger_entries, creator_earnings | code, kind; ref_type, ref_id; debit, credit (paise); shares, hold_until, status | P13a; `creator_earnings` waits for Q11 |
 | templates, notifications, notification_preferences | event, channel, locale, body; dedupe_key unique, status, attempts; category, channel, enabled | P17a |
 | policies, policy_acceptances, consents | kind, version, effective_at, body; user, version, ip; purpose, granted_at, withdrawn_at | P20a |
@@ -199,8 +199,8 @@ Release 1 actions (every action can also return the common codes above):
 | create-upload / complete-upload | lessonId, kind, name, size (for a support message: kind, name, size) / assetId | upload target / status | VALIDATION_FAILED |
 | get-playback / get-file | lessonId / assetId, or versionId for a thumbnail (CR-7) | short-lived URL or token | FORBIDDEN |
 | get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
-| save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |
-| submit-review / post-question | courseId, rating, body / lessonId, body | record | FORBIDDEN (under 30% progress) |
+| save-progress | lessonId, positionS, watched ranges, complete | progress | FORBIDDEN, INVALID_STATE (faster than time allows) |
+| submit-review / post-question | courseId, rating, body / lessonId, body, threadId for an answer | record | FORBIDDEN (under 30% progress) |
 | create-order | courseIds, billing, total shown (checked, never used as the price) | orderId, price lines, provider order | ALREADY_OWNED |
 | verify-payment | orderId, provider ids, signature | order status | PROVIDER_ERROR |
 | reconcile-payments | signed call from the database | counts | UNAUTHENTICATED |

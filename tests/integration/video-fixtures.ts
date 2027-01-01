@@ -28,8 +28,8 @@ export const approve = (version: string) => write(admin.rpc("decide_course", {
   p_checks: { topic: true, ai_label: true, claims: true, recognition: true, testimonials: true }, p_comments: [], p_ip: null, p_request_id: null,
 }));
 
-/** A made-up course with one video lesson. `remove` deletes it again. */
-export async function videoLesson(creator: string, options: { published?: boolean; preview?: boolean } = {}) {
+/** A made-up course with one video lesson, and a reading lesson if asked for. `remove` deletes it again. */
+export async function videoLesson(creator: string, options: { published?: boolean; preview?: boolean; article?: boolean } = {}) {
   const slug = `video-test-${randomUUID().slice(0, 8)}`;
   async function add(table: string, row: Record<string, unknown>): Promise<string> {
     const { data, error } = await admin.from(table).insert(row).select("id").single();
@@ -49,7 +49,7 @@ export async function videoLesson(creator: string, options: { published?: boolea
     const category = (await admin.from("categories").select("id").limit(1).single()).data!.id as string;
     const made = await run("save_course_draft", { p_user: creator, p_course: null, p_data: {
       title: "Video test course", categoryId: category, level: "all_levels", language: "en", outcomes: [], prerequisites: [], pricePaise: 0, validityDays: null,
-      sections: [{ title: "Start", lessons: [{ title: "Welcome", type: "article", isPreview: options.preview ?? false, required: true, body: "Text" }] }],
+      sections: [{ title: "Start", lessons: [{ title: "Welcome", type: "article", isPreview: options.preview ?? false, required: true, body: "Text" }, ...(options.article ? [{ title: "Reading", type: "article", isPreview: false, required: true, body: "Two fonts are enough." }] : [])] }],
     } }) as { courseId: string; versionId: string; sections: { lessons: { id: string }[] }[] };
     course = made.courseId;
     lesson = made.sections[0]!.lessons[0]!.id;
@@ -66,5 +66,5 @@ export async function videoLesson(creator: string, options: { published?: boolea
     lesson = await add("lessons", { section_id: section, position: 1, title: "Welcome", type: "video", is_preview: options.preview ?? false });
   }
   // Courses cannot be deleted by the server role, so an old one is only hidden.
-  return { slug, lessonId: lesson, remove: () => admin.from("courses").update({ deleted_at: new Date().toISOString() }).eq("id", course) };
+  return { slug, courseId: course, lessonId: lesson, remove: () => admin.from("courses").update({ deleted_at: new Date().toISOString() }).eq("id", course) };
 }

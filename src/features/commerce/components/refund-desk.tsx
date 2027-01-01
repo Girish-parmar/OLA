@@ -23,7 +23,6 @@ export function RefundDesk({ canDecide, details }: { canDecide: boolean; details
   return (
     <div className="grid grid-cols-1 gap-4">
       {details && <p>{t("refund.rule", { days: details.refundDays, percent: details.refundMaxWatched })}</p>}
-      <p className="rounded-card border border-line bg-surface p-4">{t("refunds.byHand")}</p>
       <OpenOrClosed open={open} onChange={setOpen} />
       <StaffList query={refunds}>
         {(row) => (
@@ -31,6 +30,7 @@ export function RefundDesk({ canDecide, details }: { canDecide: boolean; details
             <h2 className="flex flex-wrap items-center gap-2 font-semibold">{row.orders.number}<Badge tone={row.status === "failed" ? "danger" : row.status === "requested" ? "warning" : "neutral"}>{t(`refunds.status.${row.status}`)}</Badge></h2>
             <p className="wrap-anywhere">{row.order_items.title}, <strong>{formatPaise(row.amount_paise)}</strong></p>
             <p className="text-sm text-muted">{row.orders.paid_at && t("refunds.paid", { when: when(row.orders.paid_at) })} {t("refunds.asked", { when: when(row.created_at), name: row.requested_by ? row.orders.buyer_name ?? "" : t("refunds.system") })}</p>
+            {row.watched !== null && <p className={details && row.watched > details.refundMaxWatched ? "font-semibold text-danger" : ""}>{t("refunds.watched", { percent: row.watched })}</p>}
             <p className="wrap-anywhere whitespace-pre-line">{row.reason}</p>
             {row.decision_reason && <p className="text-sm wrap-anywhere">{t("refunds.decided")} {row.decision_reason}</p>}
             {canDecide && (row.status === "requested" || row.status === "failed") && <DecideDialog refund={row} />}

@@ -23,8 +23,8 @@ describe("orders", () => {
     order_items: [{ id: "00000000-0000-4000-8000-000000000002", title: "Posters", price_paise: 99900, refunds: [], courses: { slug: "posters", version: { sections: [
       { position: 2, lessons: [{ id: "c", type: "video", position: 1 }] }, { position: 1, lessons: [{ id: "b", type: "video", position: 2 }, { id: "a", type: "pdf", position: 1 }] }] } }, ...item }], ...change,
   });
-  it("open at the first video lesson", () => {
-    expect(order().items[0]?.href).toBe("/learn/posters/b");
+  it("open at the first lesson", () => {
+    expect(order().items[0]?.href).toBe("/learn/posters/a");
     expect(order({ courses: { slug: "posters", version: null } }).items[0]?.href).toBe("/courses/posters");
     expect(order({ courses: null }).items[0]?.href).toBeNull();
   });

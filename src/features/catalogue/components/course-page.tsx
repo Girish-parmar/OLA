@@ -1,14 +1,13 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import type { CourseDetail } from "../schemas/catalogue";
 import { CourseCover } from "./course-cover";
 import { accessLabel, priceLabel } from "./labels";
 
-/** `buy` is the button and `note` the line below it. Both come from the page, because buying is another module. */
-export function CoursePage({ course, buy, note }: { course: CourseDetail; buy: ReactNode; note: string | null }) {
+/** `buy` is the button and `note` the line below it. They and the reviews come from the page, because other modules own them. */
+export function CoursePage({ course, buy, note, reviews }: { course: CourseDetail; buy: ReactNode; note: string | null; reviews: ReactNode }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <article className="grid min-w-0 content-start gap-8">
@@ -53,9 +52,7 @@ export function CoursePage({ course, buy, note }: { course: CourseDetail; buy: R
                   {section.lessons.map((lesson) => (
                     <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 last:border-0">
                       <span className="min-w-0 wrap-anywhere">{lesson.title} <span className="text-sm text-muted">{t(`course.lesson.${lesson.type}`)}</span></span>
-                      {lesson.is_preview && (lesson.type === "video"
-                        ? <Link href={`/learn/${course.slug}/${lesson.id}`} aria-label={`${t("course.watchPreview")}: ${lesson.title}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("course.watchPreview")}</Link>
-                        : <Badge tone="primary">{t("course.preview")}</Badge>)}
+                      {lesson.is_preview && <PreviewLink href={`/learn/${course.slug}/${lesson.id}`} title={lesson.title} label={t(lesson.type === "video" ? "course.watchPreview" : "course.preview")} />}
                     </li>
                   ))}
                 </ol>
@@ -70,6 +67,7 @@ export function CoursePage({ course, buy, note }: { course: CourseDetail; buy: R
             <p className="max-w-prose whitespace-pre-line">{course.description}</p>
           </section>
         )}
+        {reviews}
       </article>
 
       {/* Stays at the bottom of the screen on a phone and beside the text on a wide screen. */}
@@ -88,4 +86,8 @@ export function CoursePage({ course, buy, note }: { course: CourseDetail; buy: R
       </aside>
     </div>
   );
+}
+
+function PreviewLink({ href, title, label }: { href: string; title: string; label: string }) {
+  return <Link href={href} aria-label={`${label}: ${title}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{label}</Link>;
 }
