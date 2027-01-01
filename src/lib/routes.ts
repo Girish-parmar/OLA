@@ -58,8 +58,11 @@ export const ROUTES = {
   "/learn/settings": { title: "identity.settings", signedIn: true },
   "/learn/support": { title: "support.title", signedIn: true },
 
+  "/creator": { title: "creatorHome.title", rights: ["course.create"], menu: true },
   "/creator/courses": { title: "authoring.title", rights: ["course.create"], menu: true },
   "/creator/courses/[courseId]": { title: "authoring.title", rights: ["course.create"] },
+  "/creator/students": { title: "students.title", rights: ["course.create"], menu: true },
+  "/creator/profile": { title: "creatorProfile.title", rights: ["course.create"], menu: true },
 
   "/admin/courses": { title: "review.title", rights: ["course.approve"], menu: true },
   "/admin/courses/[versionId]": { title: "review.title", rights: ["course.approve"] },
@@ -93,7 +96,7 @@ export function findRoute(address: string): { path: RoutePath; route: Route; fix
 export const LEARNER_MENU = ["/learn", "/learn/courses", "/learn/certificates", "/learn/orders", "/learn/wishlist", "/learn/support", "/learn/settings"] as const satisfies readonly RoutePath[];
 
 export const menuFor = (area: "/admin" | "/creator" | "/super", rights: ReadonlySet<string> | undefined) =>
-  LIST.filter(([path, route]) => route.menu && path.startsWith(`${area}/`) && route.rights?.some((right) => rights?.has(right)))
+  LIST.filter(([path, route]) => route.menu && (path === area || path.startsWith(`${area}/`)) && route.rights?.some((right) => rights?.has(right)))
     .map(([href, { title }]) => ({ href, title }));
 
 /** Fixed public pages, for the sitemap. */

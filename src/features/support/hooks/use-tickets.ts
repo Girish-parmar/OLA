@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refresh } from "@/lib/refresh-queries";
 import { addFile, createTicket, listMessages, listMyTickets, listTickets, openFile, replyTicket, setTicketState } from "../services/tickets";
 
 const KEY = ["support"];
@@ -12,7 +13,7 @@ export const useAddFile = () => addFile;
 /** Only after a success. Reading again over a broken connection would hold back the error message. */
 function useChange<Input>(change: (input: Input) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: change, onSuccess: () => client.invalidateQueries({ queryKey: KEY }) });
+  return useMutation({ mutationFn: change, onSuccess: () => refresh(client, KEY) });
 }
 export const useReply = () => useChange(replyTicket);
 export const useSetState = () => useChange(setTicketState);

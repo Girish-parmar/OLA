@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refresh } from "@/lib/refresh-queries";
 import type { Status } from "../schemas/messages";
 import { countUnread, listEmails, listMessages, listTemplates, markRead, saveTemplate, sendTest, unsubscribe } from "../services/messages";
 
@@ -12,7 +13,7 @@ export const useEmails = (status: Status | null) => useQuery({ queryKey: [...OUT
 /** Only after a success. Reading again over a broken connection would hold back the error message. */
 function useChange<Input>(key: string[], change: (input: Input) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: change, onSuccess: () => client.invalidateQueries({ queryKey: key }) });
+  return useMutation({ mutationFn: change, onSuccess: () => refresh(client, key) });
 }
 export const useMarkRead = () => useChange(INBOX, markRead);
 export const useSaveTemplate = () => useChange(OUTBOX, saveTemplate);

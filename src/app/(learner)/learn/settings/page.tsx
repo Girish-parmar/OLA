@@ -23,7 +23,7 @@ async function Settings() {
     <div className="mx-auto grid w-full max-w-md gap-6">
       <h1 className="text-3xl font-extrabold">{t("identity.settings")}</h1>
       <p><Link href="/two-step" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("identity.devices.twoStep")}</Link></p>
-      {viewer?.rights.has("course.create") && <p><Link href="/creator/courses" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("identity.settings.creator")}</Link></p>}
+      {viewer?.rights.has("course.create") && <p><Link href="/creator" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("creatorHome.title")}</Link></p>}
       {viewer?.rights.has("course.approve") && <p><Link href="/admin/courses" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("review.title")}</Link></p>}
       <NameForm />
       <section className="grid gap-3">

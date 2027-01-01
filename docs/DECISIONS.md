@@ -254,7 +254,7 @@ Contrast was calculated, not judged by eye. Text pairs need 4.5:1 and input bord
 | Buying | `/cart`, `/checkout`, `/orders/[id]/result` | Minimal header | none |
 | Learner | `/learn` | Bottom tabs on phone, sidebar on desktop | Home, My courses, Certificates, Orders, Support, Settings |
 | Player | `/learn/[course]/[lesson]` | Video first; curriculum as a sheet on phone | Lessons, Notes, Q&A, Files |
-| Creator | `/creator` | Sidebar | Home, My courses, Students, Earnings, Profile and KYC |
+| Creator | `/creator` | Sidebar | Home, My courses, Students, Earnings, Profile and KYC (R1: without Earnings and KYC, see RELEASES.md) |
 | Admin | `/admin` | Sidebar | Work queue, Users, Creators, Courses, Orders, Refunds, Tickets, Legal, Settings |
 | SupAdmin | `/super` | Sidebar | Overview, Admins and roles, Audit log, Security, Switches |
 

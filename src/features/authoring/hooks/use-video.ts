@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { refresh } from "@/lib/refresh-queries";
 import { listVideoLessons, uploadVideo } from "../services/video";
 
 const key = ["authoring", "video-lessons"];
@@ -13,5 +14,5 @@ export const useVideoLessons = () =>
 export function useUploadVideo() {
   const client = useQueryClient();
   return (lessonId: string, file: File, onProgress: (percent: number) => void) =>
-    uploadVideo(lessonId, file, onProgress).finally(() => client.invalidateQueries({ queryKey: key }));
+    uploadVideo(lessonId, file, onProgress).finally(() => refresh(client, key));
 }

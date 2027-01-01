@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { ActionError } from "@/lib/call-action";
+import { refresh } from "@/lib/refresh-queries";
 import type { Billing, CartCourse, Decision } from "../schemas/commerce";
 import { decideRefund, getInvoice, getOrder, listMyOrders, listRefunds, requestRefund, startOrder, verifyPayment } from "../services/orders";
 import { openPaymentWindow } from "../services/payment-window";
@@ -48,7 +49,7 @@ export const useOrder = (id: string) => useQuery({
 
 function useChange<Input>(work: (input: Input, key: string) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: useOnce(work), onSuccess: () => client.invalidateQueries({ queryKey: ["commerce"] }) });
+  return useMutation({ mutationFn: useOnce(work), onSuccess: () => refresh(client, ["commerce"]) });
 }
 export const useRequestRefund = () => useChange(requestRefund);
 export const useRefunds = (open: boolean) => useQuery({ queryKey: ["commerce", "refunds", open], queryFn: () => listRefunds(open) });

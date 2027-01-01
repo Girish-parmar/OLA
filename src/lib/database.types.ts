@@ -1328,10 +1328,19 @@ isOneToOne: false
 "create_ticket":
 { Args: { "p_body": string,"p_category": Database["public"]['Enums']["ticket_category"],"p_email": string,"p_files": (string)[],"p_name": string,"p_user": string }; Returns: Json
                            },
+"creator_home":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "creator_list":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_slug"?: string }; Returns: {
               "course_count": number,"name": string,"slug": string
             }[]
+                           },
+"creator_questions":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"creator_students":
+{ Args: { "p_course"?: string,"p_page"?: number }; Returns: Json
                            },
 "current_policies":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1530,6 +1539,9 @@ isOneToOne: false
                            },
 "set_consent":
 { Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
+                           },
+"set_creator_address":
+{ Args: { "p_slug": string }; Returns: undefined
                            },
 "set_flag":
 { Args: { "p_enabled": boolean,"p_ip": unknown,"p_key": string,"p_reason": string,"p_request_id": string,"p_session": string,"p_user": string }; Returns: Json

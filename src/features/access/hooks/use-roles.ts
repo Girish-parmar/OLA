@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refresh } from "@/lib/refresh-queries";
 import type { AssignForm, NewRoleForm, RevokeForm } from "../schemas/access";
 import { assignRole, createRole, listPeople, listRights, listRoles, revokeRole, updateRole } from "../services/roles";
 
@@ -9,7 +10,7 @@ export const usePeople = (query: string) =>
 
 function useRoleChange<Input>(change: (input: Input) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: change, onSuccess: () => client.invalidateQueries({ queryKey: ["access"] }) });
+  return useMutation({ mutationFn: change, onSuccess: () => refresh(client, ["access"]) });
 }
 export const useAssignRole = (userId: string) => useRoleChange((form: AssignForm) => assignRole(userId, form));
 export const useRevokeRole = (userId: string, roleId: string) => useRoleChange((form: RevokeForm) => revokeRole(userId, roleId, form));

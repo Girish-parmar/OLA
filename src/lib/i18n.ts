@@ -10,13 +10,14 @@ import support from "@/locales/en/support.json";
 import certificates from "@/locales/en/certificates.json";
 import commerce from "@/locales/en/commerce.json";
 import learn from "@/locales/en/learn.json";
+import creator from "@/locales/en/creator.json";
 import learner from "@/locales/en/learner.json";
 import traffic from "@/locales/en/traffic.json";
 import learning from "@/locales/en/learning.json";
 import pages from "@/locales/en/pages.json";
 import hi from "@/locales/hi/common.json";
 
-const en = { ...common, ...catalogue, ...pages, ...access, ...identity, ...learning, ...authoring, ...usage, ...legal, ...notifications, ...support, ...traffic, ...certificates, ...commerce, ...learn, ...learner };
+const en = { ...common, ...catalogue, ...pages, ...access, ...identity, ...learning, ...authoring, ...usage, ...legal, ...notifications, ...support, ...traffic, ...certificates, ...commerce, ...learn, ...learner, ...creator };
 
 export type Locale = "en" | "hi";
 export type TextKey = keyof typeof en;

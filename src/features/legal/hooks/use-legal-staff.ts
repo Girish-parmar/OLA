@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { listStaffReviews, moderatePost } from "@/features/learning/services/moderation";
+import { refresh } from "@/lib/refresh-queries";
 import { decideReport, decideRequest, exportFor, listIncidents, listReports, listRequests, listSteps, listVersions, publishPolicy, saveIncident, savePolicy } from "../services/legal-staff";
 import type { PolicyKind } from "../schemas/legal";
 
@@ -14,7 +15,7 @@ export const useSteps = (entity: "takedown_reports" | "data_requests", id: strin
 /** Reads again after a refusal too: someone else may have been quicker. */
 function useChange<Input>(change: (input: Input) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: change, onSettled: () => client.invalidateQueries({ queryKey: KEY }) });
+  return useMutation({ mutationFn: change, onSettled: () => refresh(client, KEY) });
 }
 export const useStaffReviews = (hidden: boolean) => useQuery({ queryKey: [...KEY, "reviews", hidden], queryFn: () => listStaffReviews(hidden) });
 export const useModerate = () => useChange(moderatePost);

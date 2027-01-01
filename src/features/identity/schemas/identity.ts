@@ -41,3 +41,6 @@ export type Device = z.output<typeof deviceSchema>;
 
 export const nameSchema = z.object({ name: z.string().trim().min(2, "profile.error").max(120, "profile.error").regex(/^\P{Cc}*$/u, "profile.error") });
 export type NameForm = z.output<typeof nameSchema>;
+
+export const addressSchema = z.object({ address: z.string().trim().min(2, "creatorProfile.error").max(120, "creatorProfile.error").regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "creatorProfile.error") });
+export type AddressForm = z.output<typeof addressSchema>;

@@ -33,7 +33,6 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Custom roles cannot be renamed or deleted. Say if you need that (a new change request).
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
-- No screen sets a creator's page address yet (P9a or P10a).
 - Certificate check: P12a. Testimonials on other pages need a written consent that does not exist yet.
 
 ## Not run
@@ -119,7 +118,7 @@ Built: the lesson page for videos, articles, PDFs and slides, with the lesson li
 - "Mark as complete" works without watching, as P11 asks. It counts for the course percentage, and so for certificates (P12a), but not as watching for refunds.
 - Videos without a known length cannot reach 90% by themselves.
 - Creators cannot add extra download files yet: only PDF and slides lessons have files.
-- Answers are found through the message or the lesson page. A list of open questions for creators belongs to their dashboard (P26a).
+- Answers are found through the message or the lesson page. The creator's home page lists open questions (P26a).
 - Captions: P9, part 3c. Wishlist: P27a.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
@@ -132,7 +131,7 @@ Built: a certificate when every required lesson is complete, "My certificates", 
 - Hindi names print with the site's own font. A very long name was not tried on paper.
 - Safari, Firefox, real phones, a real printer and the hosted site: NOT RUN.
 
-## P27a (learner dashboard), waiting for the owner's review
+## P27a (learner dashboard), accepted by the owner on 1 Jan 2027
 Built: `/learn` with the lesson to go on with, progress and newest certificates; `/learn/courses`; `/learn/wishlist` with a "Save for later" button on course pages; one menu for all learner pages (sidebar, or tabs on a phone); the name in Settings; asking to delete the account, which the server allows only within 15 minutes of signing in. Also the rule that a refund revokes the certificate. Run on 1 Jan 2027, local: browser 251 of 251 (one test needed a clearer selector; it and the 5 tests after it were run again separately), database 703 of 703, API 111 of 111, unit 272 of 272. Design: `docs/design/P27a.md`.
 - **Deleting an account sends a request to staff.** Nothing is erased by itself. What is erased and kept is decided in P28a, with the retention periods the owner still has to give.
 - "Choose interests and goal" on the first visit is left out: the frozen design has no table for it. It needs a change request if wanted.
@@ -140,5 +139,13 @@ Built: `/learn` with the lesson to go on with, progress and newest certificates;
 - The header now says "Learning" instead of "Settings"; Settings is in the learner's menu.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
+## P26a (creator dashboard), waiting for the owner's review
+Built: `/creator` with learners, completion, rating, courses a reviewer sent back, and questions waiting for an answer, which can be answered there; `/creator/students`; `/creator/profile` with the name and the address of the public page. Run on 1 Jan 2027, local: browser 257 of 257, database 739 of 739, API 111 of 111, unit 282 of 282. A fault in older pages was found and fixed on the way (MISTAKES #34). Design: `docs/design/P26a.md`.
+- Creators see first names only. Two learners with the same first name look the same in the list.
+- The address of the public page can be chosen once. Staff have no screen to change it yet.
+- No earnings and no KYC page: they wait for the CA and the creator's share (Q11).
+- A new name or address can take 5 minutes to show on public pages.
+- Safari, Firefox, real phones and the hosted site: NOT RUN.
+
 ## Next task
-P26a: the creator dashboard. It starts when the owner has accepted P27a.
+P25a: the admin dashboard and work queue. It starts when the owner has accepted P26a.

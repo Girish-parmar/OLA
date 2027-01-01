@@ -53,3 +53,12 @@ export function clock(seconds: number): string {
   const two = (value: number) => String(value).padStart(2, "0");
   return hours ? `${hours}:${two(minutes)}:${two(rest)}` : `${minutes}:${two(rest)}`;
 }
+
+export const waitingQuestionsSchema = z.object({
+  total: z.number(),
+  rows: z.object({
+    id: z.uuid(), lessonId: z.uuid(), lesson: z.string(), course: z.string(), name: z.string(), body: z.string(), at: z.string(),
+    posts: z.object({ id: z.uuid(), name: z.string(), fromTeacher: z.boolean(), body: z.string(), at: z.string() }).array(),
+  }).array(),
+});
+export type WaitingQuestions = z.output<typeof waitingQuestionsSchema>;
