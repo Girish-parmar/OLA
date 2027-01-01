@@ -496,6 +496,8 @@
     "create-ticket": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "reply-ticket": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "set-ticket-state": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "save-redirect": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "delete-redirect": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "set-flag": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 

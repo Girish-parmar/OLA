@@ -54,6 +54,7 @@ export const ROUTES = {
   // One right for each tab.
   "/admin/legal": { title: "staff.title", rights: ["moderation.view", "consent.view", "policy.view", "incident.view"], menu: true },
   "/admin/messages": { title: "outbox.title", rights: ["notification.view"], menu: true },
+  "/admin/settings": { title: "settings.title", rights: ["traffic.view"], menu: true },
 
   "/super/roles": { title: "access.people", rights: ["admin.assign"], menu: true },
   "/super/roles/rights": { title: "access.rights", rights: ["admin.assign"], menu: true },

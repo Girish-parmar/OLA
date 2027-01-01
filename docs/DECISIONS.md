@@ -144,6 +144,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 | tickets, ticket_messages, ticket_files | number, category, priority, status, ack_due_at, resolve_due_at; body, is_internal; name, storage_key, scan_status (keeps the files that `create-ticket` takes) | P21a |
 | content_checks | version_id, rule, result, reviewer_id | P22a |
 | redirects | from_path, to_path, code | P23a |
+| broken_links (CR-11) | path, count, last_seen_at | P23a |
 
 ### 4.3 Later tables
 - **R2:** question_banks, questions, exams, exam_questions, attempts, answers, assignments, submissions (P12b); coupons, coupon_redemptions, commission_rules, payouts (P14a); tax_profiles, settlements (P15); push_tokens (P17b); social_links (P18a); ticket_ratings, canned_replies (P21b).
@@ -217,6 +218,7 @@ Release 1 actions (every action can also return the common codes above):
 | report-content | category, url, details, contact | reference, due time | RATE_LIMITED |
 | create-ticket / reply-ticket / set-ticket-state | category, body, files / id, body / id, state | ticket | INVALID_STATE |
 | set-flag / set-setting | key, value, reason | value | MFA_REQUIRED |
+| save-redirect / delete-redirect (CR-11) | old and new address, 301 or 302, reason / id, reason | id | INVALID_STATE, NOT_FOUND |
 
 Main purchase flow: `create-order` (server prices it) > Razorpay checkout > `verify-payment` checks the signature > the verified capture event marks the order paid > in one transaction: enrolment, ledger, invoice number, notification > course opens. If the event never arrives, reconciliation runs the same step.
 

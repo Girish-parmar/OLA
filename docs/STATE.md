@@ -18,6 +18,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P17a Notifications | Owner approved on 1 Jan 2027. Real email: NOT RUN |
 | P21a Support tickets, Help form, complaints page | Owner approved on 1 Jan 2027, with the extra table `ticket_files`. Gaps listed below |
 | P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
+| P23a Page access, redirects, limits, switches, with the Settings page for redirects (CR-11) | Owner approved P23a and CR-11 on 1 Jan 2027. Gaps listed below |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
@@ -96,10 +97,10 @@ Built: the form on the Help page for visitors and signed-in people (CR-2), `/lea
 - Every admin gets a message for each new ticket.
 - Safari, Firefox, real phones, real email and the hosted site: NOT RUN.
 
-## P23a (page access, redirects, limits, switches), in review
-Built: one list of every page with its title, right, menu and search rule; sign-in and two-step lead back to the page asked for; redirects with loop protection; `/super/switches` with maintenance mode and new accounts, each change needing a reason and a fresh code. Run on 1 Jan 2027, local: browser 212 of 212, database 384 of 384, API 80 of 80, unit 224 of 224. Design: `docs/design/P23a.md`.
-- **Two-step codes have no limit for each account.** They go straight to Supabase, and its hook for this needs the Team plan. Locally, 60 wrong codes in a row were not limited. Check the hosted limit for each address on staging. The owner accepts this or chooses the Team plan.
-- Redirects can only be added in the database until CR-11 is decided. There is no broken-link report.
+## P23a (page access, redirects, limits, switches), done with these gaps
+Built: one list of every page with its title, right, menu and search rule; sign-in and two-step lead back to the page asked for; redirects with loop protection; `/super/switches` with maintenance mode and new accounts, each change needing a reason and a fresh code. Run on 1 Jan 2027, local: with CR-11: browser 218 of 218, database 415 of 415, API 86 of 86, unit 233 of 233. Design: `docs/design/P23a.md`.
+- **Two-step codes have no limit for each account.** They go straight to Supabase, and its hook for this needs the Team plan. Locally, 60 wrong codes in a row were not limited. Check the hosted limit for each address on staging. The owner has not yet said whether to accept this or take the Team plan.
+- CR-11 is built: `/admin/settings` adds and removes redirects and lists pages people could not find. Anyone can send made-up addresses to that list, but it holds no more than 1,000.
 - The `payments` switch comes with P13a, and the certificate check limit with P12a.
 - Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
 
