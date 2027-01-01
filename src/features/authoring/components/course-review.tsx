@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/state-message";
 import { t } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
-import { useDecide, usePublish, useReview } from "../hooks/use-review";
+import { useDecide, usePublish, useReview, useUnpublish } from "../hooks/use-review";
 import { CHECKS, type Decision, EMPTY_FORM, type ReviewCourse, type ReviewForm, type ReviewLesson, reviewProblem } from "../schemas/review";
 import { Sender, when } from "./review-queue";
+import { OpenFile, Thumbnail } from "./course-files";
 
 type PlayerSlot = (lesson: ReviewLesson) => ReactNode;
 const MAX_COMMENT = 1000;
@@ -32,7 +33,7 @@ function About({ course }: { course: ReviewCourse }) {
     [t("builder.prerequisites"), <Lines key="prerequisites" items={course.prerequisites} />],
     [t("builder.summary.price"), course.pricePaise ? formatPaise(course.pricePaise) : t("builder.summary.free")],
     [t("builder.summary.access"), course.validityDays ? t("builder.summary.days", { days: course.validityDays }) : t("builder.summary.lifetime")],
-    [t("review.thumbnail"), course.thumbnail ? t("review.thumbnail.hidden") : t("review.none")],
+    [t("review.thumbnail"), course.thumbnail ? <Thumbnail key="thumbnail" versionId={course.id} title={course.title} /> : t("review.none")],
   ];
   return (
     <section aria-labelledby="about" className="grid gap-3">
@@ -62,7 +63,7 @@ function LessonCard({ lesson, player, comment }: { lesson: ReviewLesson; player:
         </details>
       )}
       {lesson.type === "video" && (watching ? player(lesson) : <Button variant="secondary" className="justify-self-start" onClick={() => setWatching(true)}>{t("review.watch", { name: lesson.title })}</Button>)}
-      {(lesson.type === "pdf" || lesson.type === "slides") && <p className="text-sm text-muted">{t("review.file.hidden")}</p>}
+      {(lesson.type === "pdf" || lesson.type === "slides") && lesson.assetId && lesson.scan === "clean" && <OpenFile assetId={lesson.assetId} title={lesson.title} />}
       {comment}
     </li>
   );
@@ -102,10 +103,26 @@ function PublishButton({ course }: { course: ReviewCourse }) {
   );
 }
 
+function UnpublishButton({ course }: { course: ReviewCourse }) {
+  const unpublish = useUnpublish();
+  const [reason, setReason] = useState("");
+  const submit = (event: FormEvent) => { event.preventDefault(); unpublish.mutate({ versionId: course.id, reason: reason.trim() }); };
+  return (
+    <Dialog trigger={<Button variant="danger">{t("review.unpublish")}</Button>} title={t("review.unpublish.title", { name: course.title })} description={t("review.unpublish.body")}>
+      <form onSubmit={submit} className="grid gap-4">
+        <Input required minLength={10} maxLength={500} autoComplete="off" label={t("review.unpublish.reason")} hint={t("review.unpublish.hint")} value={reason} onChange={(event) => setReason(event.target.value)} />
+        <div role="alert" className="text-danger empty:hidden">{unpublish.error?.message}</div>
+        <Button type="submit" variant="danger" disabled={unpublish.isPending}>{t("review.unpublish")}</Button>
+      </form>
+    </Dialog>
+  );
+}
+
 function Outcome({ course, canPublish }: { course: ReviewCourse; canPublish: boolean }) {
   const { status } = course;
-  const key = status === "approved" || status === "changes_requested" || status === "published" ? status : "other";
-  return <StateMessage title={t(`review.done.${key}.title`)} body={t(`review.done.${key}.body`)} action={status === "approved" && canPublish ? <PublishButton course={course} /> : undefined} />;
+  const key = status === "approved" || status === "changes_requested" || status === "published" || status === "unpublished" ? status : "other";
+  const action = status === "published" ? <UnpublishButton course={course} /> : key === "approved" || key === "unpublished" ? <PublishButton course={course} /> : undefined;
+  return <StateMessage title={t(`review.done.${key}.title`)} body={t(`review.done.${key}.body`)} action={canPublish ? action : undefined} />;
 }
 
 function Body({ course, player, decide }: { course: ReviewCourse; player: PlayerSlot; decide: ReturnType<typeof useDecide> }) {

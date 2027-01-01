@@ -6,13 +6,14 @@ export type Checklist = Record<(typeof CHECKS)[number], boolean>;
 export type Decision = "approved" | "changes_requested";
 
 export type QueueItem = { id: string; title: string; versionNo: number; creator: string | null; sentAt: string | null; own: boolean };
+export type QueueStatus = "submitted" | "approved" | "unpublished";
 export type Queue = { items: QueueItem[]; total: number };
 
 const commentsSchema = z.array(z.object({ lessonId: z.string().optional(), text: z.string() }));
 export type Comment = z.output<typeof commentsSchema>[number];
 export const readComments = (value: unknown) => commentsSchema.parse(value);
 
-export type ReviewLesson = { id: string; title: string; type: LessonType; isPreview: boolean; required: boolean; body: string | null; scan: Files["lessons"][string] | null };
+export type ReviewLesson = { id: string; title: string; type: LessonType; isPreview: boolean; required: boolean; body: string | null; assetId: string | null; scan: Files["lessons"][string] | null };
 export type ReviewCourse = QueueItem & {
   status: CourseState; subtitle: string | null; description: string | null; category: string | null; level: (typeof LEVELS)[number]; language: string;
   outcomes: string[]; prerequisites: string[]; pricePaise: number; validityDays: number | null; thumbnail: boolean;

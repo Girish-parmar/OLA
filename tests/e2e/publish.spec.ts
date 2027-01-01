@@ -30,4 +30,21 @@ test("a course is public only after it is approved and published", async ({ page
   expect(await isPublic()).toBe(true);
   await page.goto(`/courses/${slug}`);
   await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
+
+  // Taken down, then put back.
+  await page.goto(`/admin/courses/${course.versionId}`);
+  await page.getByRole("button", { name: "Take down" }).click();
+  const takeDown = page.getByRole("dialog", { name: `Take down ${course.title}?` });
+  await check(page);
+  await takeDown.getByLabel("Reason").fill("Reported and confirmed.");
+  await takeDown.getByRole("button", { name: "Take down" }).click();
+  await expect(page.getByRole("heading", { name: "Taken down" })).toBeVisible();
+  expect(await isPublic()).toBe(false);
+  await check(page);
+  await page.goto("/admin/courses");
+  await page.getByRole("region", { name: "Taken down" }).getByRole("link", { name: course.title }).click();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await dialog.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("heading", { name: "Published" })).toBeVisible();
+  expect(await isPublic()).toBe(true);
 });

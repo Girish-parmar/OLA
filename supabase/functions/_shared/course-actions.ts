@@ -87,3 +87,20 @@ export function publishCourse(admin: SupabaseClient, refresh: () => Promise<bool
     },
   };
 }
+
+const unpublishInput = z.strictObject({
+  versionId: z.uuid(),
+  reason: z.string().trim().min(10, "Give a reason of 10 to 500 characters.").max(500, "Give a reason of 10 to 500 characters."),
+});
+
+/** Takes a published course down. publish-course puts the same version back. */
+export function unpublishCourse(admin: SupabaseClient, refresh: () => Promise<boolean>): ActionConfig<typeof unpublishInput> {
+  return {
+    action: "unpublish-course", input: unpublishInput, ipLimit, access: { kind: "user", permission: "course.publish", ...limited(60) },
+    async service({ input, userId, ip, requestId }) {
+      const result = await callDatabase(admin, "unpublish_course", { p_user: userId, p_version: input.versionId, p_reason: input.reason, p_ip: ip, p_request_id: requestId });
+      await refresh(); // If the site cannot be told, its saved pages may show the course for about 5 more minutes.
+      return result;
+    },
+  };
+}

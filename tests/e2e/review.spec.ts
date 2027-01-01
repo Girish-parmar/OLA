@@ -47,6 +47,10 @@ test("a reviewer asks for changes, is stopped on an outdated copy, then approves
   await row.getByRole("link", { name: course.title }).click();
   await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
   await expect(page.getByText("₹499")).toBeVisible();
+  await expect(page.getByRole("img", { name: `Thumbnail of ${course.title}` })).toHaveJSProperty("naturalWidth", 1280);
+  const [answer] = await Promise.all([page.waitForResponse("**/get-file"), context.waitForEvent("page"), page.getByRole("button", { name: "Open the file of Keep the notes" }).click()]);
+  const { data: link } = await answer.json() as { data: { url: string } };
+  expect(Buffer.from(await (await fetch(link.url)).arrayBuffer()).toString()).toContain("%PDF-");
   await page.getByText("Read Read first").click();
   await expect(page.getByText("Red and blue make purple.")).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);

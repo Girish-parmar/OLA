@@ -57,19 +57,19 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 
 ## P10a (course builder), done with these gaps
 All four parts are built: rules and actions, uploads, creator builder, and the admin review screens (`/admin/courses`).
-- **A reviewer cannot see the thumbnail, PDFs or slides.** `get-file` is not built, and a thumbnail has no assetId, so showing it waits for CR-7.
 - No malware scanner is chosen, so a course with a PDF or slides cannot be submitted.
 - The outdated-copy check is made by the screen, not by the database. A direct API call could still approve a copy sent seconds earlier.
 - Run `pnpm db:reset` before `pnpm test:db` if browser or API tests ran first: two database tests count the sample courses, and made-up courses stay hidden in the table.
 - Decision notices are queued as `notify_course_decided` jobs. P17a sends them.
 - The hosted site needs `SITE_URL` set for Edge Functions. Hosted run: NOT RUN.
 
-## P20a (legal), doing
-Part 1 built: policies with versions and acceptance, consents, data requests, consent export, public report form with clocks, overdue alerts. Run on 1 Jan 2027, local: browser 147 of 147, database 200 of 200, API 61 of 61, unit 129 of 129. Design: `docs/design/P20a.md`.
-- **Nobody can handle a report, a data request or a policy on screen yet.** The frozen API list has no staff actions for it: CR-8 waits for the owner. Do not open the report form to the public before then, because the legal clocks start on sending.
-- Alerts are queued (`notify_content_report`, `notify_data_request`, `notify_legal_overdue`). Nobody receives them until P17a sends them.
+## P20a (legal), review
+Built: versioned policies with acceptance, consents, data requests, consent export and the public report form with clocks; the staff page `/admin/legal` for reports, data requests, documents and incidents; taking a course down; and `get-file`, so reviewers see thumbnails and open files (CR-7, CR-8). Run on 1 Jan 2027, local: browser 159 of 159, database 217 of 217, API 65 of 65, unit 139 of 139. Safari, Firefox, real phones and the hosted site: NOT RUN. Design: `docs/design/P20a.md`.
+- **Do not open the report form to the public before P17a.** Alerts are queued (`notify_content_report`, `notify_data_request`, `notify_legal_overdue`, `notify_incident`, and a notice of each decision), but nobody receives them yet, and the legal clocks start on sending.
 - No real policy texts exist. A lawyer must write or approve them (Q9).
-- The owner must give retention periods (sign-in log, reports, consents) and confirm 30 days for data requests.
+- The owner must give retention periods (sign-in log, reports, consents). Until then an "erase" request is recorded and done by hand.
+- The safety check still has no scanner, so on a hosted site no PDF or slides file is marked clean, and none opens.
+- After a course is taken down, saved public pages may show its details for about 5 more minutes if the site cannot be told. Its videos and files stop at once.
 
 ## Next task
-P20a part 2 (staff side) after the owner answers CR-8, and the `get-file` work after CR-7. Without CR-8, P20a cannot finish and P17a, which depends on it, cannot start.
+P17a (in-app and email messages) after the owner sets P20a to `done`.

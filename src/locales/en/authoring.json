@@ -126,8 +126,6 @@
   "review.about": "About the course",
   "review.none": "None given",
   "review.thumbnail": "Thumbnail",
-  "review.thumbnail.hidden": "Added. It cannot be shown here yet.",
-  "review.file.hidden": "The file cannot be opened here yet.",
   "review.contents": "Lessons",
   "review.read": "Read {name}",
   "review.watch": "Watch {name}",
@@ -157,5 +155,17 @@
   "review.done.other.body": "There is nothing to decide on this version.",
   "review.publish": "Publish",
   "review.publish.title": "Publish {name}?",
-  "review.publish.body": "Everyone can see it at once. It replaces the version that is public now, if there is one."
+  "review.publish.body": "Everyone can see it at once. It replaces the version that is public now, if there is one.",
+  "thumbnail.alt": "Thumbnail of {name}",
+  "thumbnail.failed": "The thumbnail could not be shown.",
+  "review.file.open": "Open the file of {name}",
+  "review.unpublished": "Taken down",
+  "review.unpublished.empty": "No course has been taken down.",
+  "review.done.unpublished.title": "Taken down",
+  "review.done.unpublished.body": "Learners cannot see this course. Publishing puts this version back.",
+  "review.unpublish": "Take down",
+  "review.unpublish.title": "Take down {name}?",
+  "review.unpublish.body": "Nobody can see or watch it until it is published again.",
+  "review.unpublish.reason": "Reason",
+  "review.unpublish.hint": "10 to 500 characters. It is kept in the log."
 }

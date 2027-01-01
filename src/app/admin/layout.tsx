@@ -4,13 +4,18 @@ import { StaffShell } from "@/components/layout/staff-shell";
 import { RequireRight } from "@/features/access/components/require-right";
 import { getViewer } from "@/features/access/services/viewer";
 import { t } from "@/lib/i18n";
+import { COURSE_RIGHTS, LEGAL_RIGHTS } from "./rights";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-const RIGHT = "course.approve";
+const PAGES = [
+  { href: "/admin/courses", title: t("review.title"), rights: COURSE_RIGHTS },
+  { href: "/admin/legal", title: t("staff.title"), rights: LEGAL_RIGHTS },
+];
 
+/** Opens for anyone who may use at least one page. Each page then checks its own right. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
-  const links = viewer?.rights.has(RIGHT) ? [{ href: "/admin/courses", title: t("review.title") }] : [];
-  return <StaffShell links={links}><RequireRight viewer={viewer} right={RIGHT}>{children}</RequireRight></StaffShell>;
+  const links = PAGES.filter(({ rights }) => rights.some((right) => viewer?.rights.has(right)));
+  return <StaffShell links={links}><RequireRight viewer={viewer} right={PAGES.flatMap(({ rights }) => rights)}>{children}</RequireRight></StaffShell>;
 }

@@ -480,7 +480,14 @@
     "set-consent": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "create-data-request": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "export-consents": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "report-content": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "report-content": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "get-file": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "unpublish-course": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "save-policy": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "publish-policy": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "decide-report": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "decide-data-request": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "save-incident": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

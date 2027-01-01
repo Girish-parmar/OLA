@@ -11,6 +11,7 @@ import { Stepper } from "@/components/ui/stepper";
 import { t } from "@/lib/i18n";
 import { useAutosave, useCategories, useCourse, useFiles } from "../hooks/use-courses";
 import { type Course, type Draft, LANGUAGES, LEVELS } from "../schemas/builder";
+import { Thumbnail } from "./course-files";
 import { Curriculum } from "./curriculum";
 import { LessonContent } from "./lesson-content";
 
@@ -93,7 +94,7 @@ function Editor({ course }: { course: Course }) {
                 </div>
                 <Textarea label={t("builder.outcomes")} hint={t("builder.lines")} value={draft.outcomes} onChange={(event) => set({ outcomes: event.target.value })} />
                 <Textarea label={t("builder.prerequisites")} hint={t("builder.lines")} value={draft.prerequisites} onChange={(event) => set({ prerequisites: event.target.value })} />
-                {files?.thumbnail && <p><Badge tone="success">{t("builder.thumbnail.added")}</Badge></p>}
+                {files?.thumbnail && <div className="grid justify-items-start gap-2"><Badge tone="success">{t("builder.thumbnail.added")}</Badge><Thumbnail versionId={version.versionId} title={draft.title} /></div>}
                 <FileUploader label={t("builder.thumbnail")} types={IMAGES} maxMegabytes={THUMBNAIL_MB} upload={async (file, progress) => { await upload("thumbnail", version.versionId, file, progress); }} />
                 <p className="text-sm text-muted">{t("builder.thumbnail.hint")}</p>
               </>

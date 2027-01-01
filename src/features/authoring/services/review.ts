@@ -1,7 +1,7 @@
 import { callAction } from "@/lib/call-action";
 import { t } from "@/lib/i18n";
 import { browserDatabase } from "@/lib/supabase-browser";
-import { type Decision, type Queue, readComments, type ReviewCourse, type ReviewForm, toComments } from "../schemas/review";
+import { type Decision, type Queue, type QueueStatus, readComments, type ReviewCourse, type ReviewForm, toComments } from "../schemas/review";
 
 const LIMIT = 100;
 const failed = (code: string) => new Error(`Courses could not be read (${code})`);
@@ -12,7 +12,7 @@ async function myId(): Promise<string | undefined> {
 }
 
 /** Oldest first. The database returns only what this person may see. */
-export async function listQueue(status: "submitted" | "approved"): Promise<Queue> {
+export async function listQueue(status: QueueStatus): Promise<Queue> {
   const me = await myId();
   const { data, error, count } = await browserDatabase().from("course_versions")
     .select("id, title, version_no, copyright_declared_at, courses!course_versions_course_id_fkey!inner(creator_id, profiles(full_name))", { count: "exact" })
@@ -35,14 +35,14 @@ export async function loadReview(versionId: string): Promise<ReviewCourse | null
       .select("id, status, version_no, title, subtitle, description, level, language, outcomes, prerequisites, price_paise, validity_days, thumbnail_key, copyright_declared_at, courses!course_versions_course_id_fkey!inner(creator_id, categories(name), profiles(full_name))")
       .eq("id", versionId).is("courses.deleted_at", null).maybeSingle(),
     db.from("sections").select("id, title, lessons(id, title, type, is_preview, required, position, lesson_contents(body))").eq("version_id", versionId).order("position").limit(50),
-    db.from("lesson_assets").select("lesson_id, scan_status, lessons!inner(sections!inner(version_id))").eq("lessons.sections.version_id", versionId),
+    db.from("lesson_assets").select("id, lesson_id, scan_status, lessons!inner(sections!inner(version_id))").eq("lessons.sections.version_id", versionId),
     db.from("course_reviews_admin").select("id, decision, comments, created_at").eq("version_id", versionId).order("created_at", { ascending: false }).limit(LIMIT),
   ]);
   const error = version.error ?? sections.error ?? files.error ?? reviews.error;
   if (error) throw failed(error.code);
   const v = version.data;
   if (!v) return null;
-  const scans = new Map(files.data!.map((file) => [file.lesson_id, file.scan_status]));
+  const assets = new Map(files.data!.map((file) => [file.lesson_id, file]));
   return {
     id: v.id, title: v.title, versionNo: v.version_no, status: v.status, sentAt: v.copyright_declared_at,
     creator: v.courses.profiles?.full_name ?? null, own: v.courses.creator_id === me,
@@ -52,7 +52,7 @@ export async function loadReview(versionId: string): Promise<ReviewCourse | null
       id: section.id, title: section.title,
       lessons: [...section.lessons].sort((a, b) => a.position - b.position).map((lesson) => ({
         id: lesson.id, title: lesson.title, type: lesson.type, isPreview: lesson.is_preview, required: lesson.required,
-        body: lesson.lesson_contents?.body ?? null, scan: scans.get(lesson.id) ?? null,
+        body: lesson.lesson_contents?.body ?? null, assetId: assets.get(lesson.id)?.id ?? null, scan: assets.get(lesson.id)?.scan_status ?? null,
       })),
     })),
     history: reviews.data!.map((review) => ({ id: review.id, decision: review.decision, at: review.created_at, comments: readComments(review.comments) })),
@@ -68,3 +68,12 @@ export async function decideCourse(seen: ReviewCourse, decision: Decision, form:
 }
 
 export const publishCourse = async (versionId: string) => { await callAction("publish-course", { versionId }); };
+export const unpublishCourse = async ({ versionId, reason }: { versionId: string; reason: string }) => { await callAction("unpublish-course", { versionId, reason }); };
+
+/** The public version of each course, by the name in its web address. */
+export async function publicVersions(slugs: string[]): Promise<Map<string, string>> {
+  if (!slugs.length) return new Map();
+  const { data, error } = await browserDatabase().from("courses").select("slug, published_version_id").in("slug", slugs).is("deleted_at", null);
+  if (error) throw failed(error.code);
+  return new Map(data.flatMap((course) => (course.published_version_id ? [[course.slug, course.published_version_id] as const] : [])));
+}

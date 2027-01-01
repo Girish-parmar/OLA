@@ -18,7 +18,7 @@ select lives_ok(format('select pg_temp.make(%L, ''  Support Agent  '', ''user'')
 select results_eq($$ select name, is_system from roles where key = 'support_agent' $$, $$ values ('Support Agent', false) $$, 'with a clean name and key');
 select throws_ok(format('select pg_temp.make(%L, ''support agent'', ''user'')', :'super'), 'P0001', 'VALIDATION_FAILED: A role with this name already exists.', 'names are unique');
 select lives_ok(format('select pg_temp.make(%L, ''सहायता'', ''admin'')', :'super'), 'a name without Latin letters works');
-select results_eq($$ select cardinality(app.role_rights(id)) from roles where name = 'सहायता' $$, array[32], 'a copy takes the same rights');
+select results_eq($$ select cardinality(app.role_rights(id)) from roles where name = 'सहायता' $$, array[35], 'a copy takes the same rights');
 
 select lives_ok(format('select pg_temp.change(%L, ''support_agent'', ''{ticket.view,ticket.edit}'')', :'super'), 'rights can be added');
 select is(app.role_rights(pg_temp.role('support_agent')), '{ticket.edit,ticket.view}'::text[], 'and are saved');

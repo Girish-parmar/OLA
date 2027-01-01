@@ -9,18 +9,12 @@ import { Select, Textarea } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/state-message";
 import { t, type TextKey } from "@/lib/i18n";
 import { useCreateDataRequest, useExportConsents, usePrivacy, useSetConsent } from "../hooks/use-legal";
+import { download } from "./download";
 import { CONSENT_PURPOSES, type DataRequest, REQUEST_KINDS, type RequestForm, requestSchema } from "../schemas/legal";
 
 const message = (error?: { message?: string }) => (error?.message ? t(error.message as TextKey) : undefined);
 const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 const failed = (error: Error) => { toast.error(error.message); };
-
-function download(content: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: "application/json" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: "consent-history.json" });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 export function PrivacySettings() {
   const privacy = usePrivacy();

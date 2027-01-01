@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Course, type Draft, type FileKind, problem, type Problem, type Version, withIds } from "../schemas/builder";
-import { listCategories, listMyCourses, loadCourse, loadFiles, saveDraft, submitCourse, uploadFile } from "../services/courses";
+import { fileLink, listCategories, listMyCourses, loadCourse, loadFiles, saveDraft, submitCourse, uploadFile } from "../services/courses";
 
 export const useMyCourses = () => useQuery({ queryKey: ["authoring", "courses"], queryFn: listMyCourses });
 export const useCategories = () => useQuery({ queryKey: ["authoring", "categories"], queryFn: listCategories });
@@ -11,6 +11,11 @@ export const useCourse = (courseId: string) =>
   useQuery({ queryKey: ["authoring", "course", courseId], queryFn: () => loadCourse(courseId), gcTime: 0, staleTime: Infinity });
 
 export const useCreateCourse = () => async (draft: Draft) => (await saveDraft(draft, null)).courseId;
+
+/** Shares its key with useFiles, so a new upload shows the new picture. A link lasts 5 minutes; the picture stays once loaded. */
+export const useThumbnail = (versionId: string) =>
+  useQuery({ queryKey: ["authoring", "files", versionId, "thumbnail"], queryFn: () => fileLink({ versionId }), staleTime: 240_000, refetchOnWindowFocus: false });
+export const useOpenFile = () => useMutation({ mutationFn: (assetId: string) => fileLink({ assetId }) });
 
 export function useFiles(versionId: string) {
   const client = useQueryClient();

@@ -194,8 +194,9 @@ Release 1 actions (every action can also return the common codes above):
 | set-user-state | userId, state, reason | state | INVALID_STATE |
 | save-course-draft / submit-course | version fields / versionId | version | INVALID_STATE |
 | decide-course / publish-course | versionId, decision, comments / versionId | status | INVALID_STATE |
+| unpublish-course (CR-8) | versionId, reason | status | INVALID_STATE |
 | create-upload / complete-upload | lessonId, kind, name, size / assetId | upload target / status | VALIDATION_FAILED |
-| get-playback / get-file | lessonId / assetId | short-lived URL or token | FORBIDDEN |
+| get-playback / get-file | lessonId / assetId, or versionId for a thumbnail (CR-7) | short-lived URL or token | FORBIDDEN |
 | get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
 | save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |
 | submit-review / post-question | courseId, rating, body / lessonId, body | record | FORBIDDEN (under 30% progress) |
@@ -207,6 +208,9 @@ Release 1 actions (every action can also return the common codes above):
 | revoke-certificate | id, reason | status | INVALID_STATE |
 | set-consent / accept-policy | purpose, granted / policyId | record | NOT_FOUND |
 | create-data-request / export-consents | kind / userId | request / file | FORBIDDEN |
+| save-policy / publish-policy (CR-8) | kind, body, material, start date / policyId | policy | INVALID_STATE |
+| decide-report / decide-data-request (CR-8) | id, decision, reason | status | INVALID_STATE |
+| save-incident (CR-8) | title, severity, status, time, details, checklist, note | incident | NOT_FOUND |
 | report-content | category, url, details, contact | reference, due time | RATE_LIMITED |
 | create-ticket / reply-ticket / set-ticket-state | category, body, files / id, body / id, state | ticket | INVALID_STATE |
 | set-flag / set-setting | key, value, reason | value | MFA_REQUIRED |

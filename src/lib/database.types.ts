@@ -205,6 +205,26 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"incidents": {
+                  Row: {
+                    "checklist": NonNullable<Json>,"created_at": string,"created_by": string,"details": string,"detected_at": string,"id": string,"overdue_alerted_at": string | null,"report_due_at": string,"severity": Database["public"]['Enums']["incident_severity"],"status": Database["public"]['Enums']["incident_status"],"timeline": NonNullable<Json>,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checklist": NonNullable<Json>,"created_at"?: string,"created_by": string,"details": string,"detected_at": string,"id"?: string,"overdue_alerted_at"?: string | null,"report_due_at": string,"severity": Database["public"]['Enums']["incident_severity"],"status"?: Database["public"]['Enums']["incident_status"],"timeline"?: NonNullable<Json>,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"details"?: string,"detected_at"?: string,"id"?: string,"overdue_alerted_at"?: string | null,"report_due_at"?: string,"severity"?: Database["public"]['Enums']["incident_severity"],"status"?: Database["public"]['Enums']["incident_status"],"timeline"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "incidents_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "attempts": number,"created_at": string,"id": string,"kind": string,"payload": NonNullable<Json>,"run_at": string,"status": Database["public"]['Enums']["job_status"],"updated_at": string
@@ -601,11 +621,20 @@ isOneToOne: false
 "decide_course":
 { Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
+"decide_data_request":
+{ Args: { "p_decision": Database["public"]['Enums']["data_request_status"],"p_ip": unknown,"p_reason": string,"p_request": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"decide_report":
+{ Args: { "p_decision": Database["public"]['Enums']["report_status"],"p_ip": unknown,"p_reason": string,"p_report": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "drop_upload":
 { Args: { "p_id": string,"p_user": string }; Returns: undefined
                            },
 "export_consents":
 { Args: { "p_actor": string,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"file_to_open":
+{ Args: { "p_asset": string,"p_user": string,"p_version": string }; Returns: string
                            },
 "finish_upload":
 { Args: { "p_id": string,"p_ip": unknown,"p_request_id": string,"p_scan": Database["public"]['Enums']["scan_status"],"p_user": string }; Returns: undefined
@@ -622,6 +651,11 @@ isOneToOne: false
                            },
 "idempotency_finish":
 { Args: { "p_action": string,"p_key": string,"p_response": Json,"p_user": string }; Returns: undefined
+                           },
+"legal_history":
+{ Args: { "p_entity": string,"p_id": string }; Returns: {
+              "at": string,"by_name": string,"reason": string,"status": string
+            }[]
                            },
 "my_devices":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -656,6 +690,9 @@ isOneToOne: false
 "publish_course":
 { Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
+"publish_policy":
+{ Args: { "p_ip": unknown,"p_policy": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
                            },
@@ -674,6 +711,12 @@ isOneToOne: false
 "save_course_draft":
 { Args: { "p_course": string,"p_data": Json,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
                            },
+"save_incident":
+{ Args: { "p_checklist": Json,"p_details": string,"p_detected_at": string,"p_incident": string,"p_ip": unknown,"p_note": string,"p_request_id": string,"p_severity": Database["public"]['Enums']["incident_severity"],"p_status": Database["public"]['Enums']["incident_status"],"p_title": string,"p_user": string }; Returns: Json
+                           },
+"save_policy":
+{ Args: { "p_body": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["policy_kind"],"p_material": boolean,"p_policy": string,"p_request_id": string,"p_start": string,"p_user": string }; Returns: Json
+                           },
 "set_consent":
 { Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
                            },
@@ -690,6 +733,9 @@ isOneToOne: false
                            },
 "touch_session":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"unpublish_course":
+{ Args: { "p_ip": unknown,"p_reason": string,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
 "update_role":
 { Args: { "p_actor": string,"p_add": (string)[],"p_ip": unknown,"p_reason": string,"p_remove": (string)[],"p_request_id": string,"p_role": string }; Returns: Json
@@ -711,7 +757,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -827,7 +873,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const

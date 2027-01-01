@@ -125,7 +125,7 @@ test("the server's refusal is shown in plain words", async ({ page, context }) =
 test("the rights grid shows and filters every right", async ({ page, context }) => {
   await signIn(context, "super_admin");
   await page.goto("/super/roles/rights");
-  await expect(page.getByRole("row")).toHaveCount(43);
+  await expect(page.getByRole("row")).toHaveCount(46);
   await check(page);
   await page.getByLabel("Search rights").fill("admin.");
   // Roles made by other tests add columns, so look only for the one "Yes".

@@ -11,7 +11,8 @@ export async function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Thumbnails come from our own file storage, through links that last 5 minutes.
+    `img-src 'self' data: blob: ${new URL(env.supabaseUrl).origin}`,
     "font-src 'self'",
     // Video files go straight from the browser to the video host.
     `connect-src 'self' ${new URL(env.supabaseUrl).origin} https://video.bunnycdn.com`,

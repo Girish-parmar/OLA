@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { saveCourseDraft, submitCourse } from "../../supabase/functions/_shared/course-actions.ts";
+import { getFile } from "../../supabase/functions/_shared/file-actions.ts";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
 import { completeUpload, createUpload } from "../../supabase/functions/_shared/video-actions.ts";
-import { png } from "../file-samples";
+import { picture } from "../file-samples";
 import { admin, person, testPorts } from "../integration/local";
 
 const ORIGIN = "http://localhost:3111";
@@ -21,7 +22,7 @@ async function check(page: Page) {
 async function open(page: Page) {
   const creator = await person("creator");
   clean.push(creator.removeRole, () => admin.from("courses").update({ deleted_at: new Date().toISOString() }).eq("creator_id", creator.id));
-  const actions = [["save-course-draft", saveCourseDraft(admin)], ["submit-course", submitCourse(admin)], ["create-upload", createUpload(admin, null)], ["complete-upload", completeUpload(admin, null)]] as const;
+  const actions = [["save-course-draft", saveCourseDraft(admin)], ["submit-course", submitCourse(admin)], ["create-upload", createUpload(admin, null)], ["complete-upload", completeUpload(admin, null)], ["get-file", getFile(admin)]] as const;
   for (const [name, action] of actions) {
     const handle = createHandler(action as Parameters<typeof createHandler>[0], testPorts([ORIGIN]));
     await page.route(`**/functions/v1/${name}`, async (route) => {
@@ -56,8 +57,9 @@ test("a creator builds a course, reorders it and sends it for review", async ({ 
   await page.getByLabel("Category").selectOption({ index: 1 });
   await page.getByLabel("What learners will be able to do").fill("Draw a cube\nShade it");
   await saved(page);
-  await page.locator("input[type=file]").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: Buffer.from(png(1280, 720)) });
+  await page.locator("input[type=file]").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: Buffer.from(picture(1280, 720)) });
   await expect(page.getByText("Thumbnail added")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("img", { name: "Thumbnail of Drawing for complete beginners" })).toHaveJSProperty("naturalWidth", 1280);
   await check(page);
 
   await next(page);

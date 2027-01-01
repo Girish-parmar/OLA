@@ -2,9 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { randomUUID } from "node:crypto";
-import { decideCourse, publishCourse } from "../../supabase/functions/_shared/course-actions.ts";
+import { decideCourse, publishCourse, unpublishCourse } from "../../supabase/functions/_shared/course-actions.ts";
+import { getFile } from "../../supabase/functions/_shared/file-actions.ts";
 import { createHandler } from "../../supabase/functions/_shared/pipeline.ts";
 import { getPlayback } from "../../supabase/functions/_shared/video-actions.ts";
+import { pdf, picture } from "../file-samples";
 import { admin, person, testPorts, visitorKeys } from "../integration/local";
 import { fakeHost } from "../integration/video-fixtures";
 
@@ -28,6 +30,8 @@ export async function connectReview(page: Page) {
   const handlers = {
     "decide-course": createHandler(decideCourse(admin), ports),
     "publish-course": createHandler(publishCourse(admin, async () => true), ports),
+    "unpublish-course": createHandler(unpublishCourse(admin, async () => true), ports),
+    "get-file": createHandler(getFile(admin), ports),
     "get-playback": createHandler(getPlayback(admin, fakeHost()), ports),
   };
   await page.route("**/functions/v1/*", async (route) => {
@@ -45,6 +49,7 @@ const draft = (title: string, category: string) => ({
   sections: [{ title: "Start", lessons: [
     { title: "Read first", type: "article", isPreview: true, required: true, body: "Red and blue make purple." },
     { title: "Then watch", type: "video", isPreview: false, required: true },
+    { title: "Keep the notes", type: "pdf", isPreview: false, required: true },
   ] }],
 });
 const call = async (name: string, input: object) => {
@@ -60,8 +65,15 @@ export async function sentCourse(creator: Person) {
   const made = await call("save_course_draft", { p_user: creator.id, p_course: null, p_data: draft(title, category) }) as { courseId: string; versionId: string; sections: { lessons: { id: string }[] }[] };
   const video = await admin.from("video_assets").insert({ lesson_id: made.sections[0]!.lessons[1]!.id, provider_id: randomUUID(), status: "ready", size_bytes: 10, created_by: creator.id });
   expect(video.error).toBeNull();
-  const picture = await admin.from("course_versions").update({ thumbnail_key: `test/${randomUUID()}.jpg` }).eq("id", made.versionId);
-  expect(picture.error).toBeNull();
+  const keys = { picture: `test/${randomUUID()}.png`, notes: `test/${randomUUID()}.pdf` };
+  for (const [key, bytes, contentType] of [[keys.picture, picture(1280, 720), "image/png"], [keys.notes, pdf(), "application/pdf"]] as const) {
+    expect((await admin.storage.from("course-files").upload(key, bytes, { contentType })).error).toBeNull();
+  }
+  const notes = await admin.from("lesson_assets").insert({ lesson_id: made.sections[0]!.lessons[2]!.id, kind: "document", storage_key: keys.notes });
+  expect(notes.error).toBeNull();
+  expect((await admin.from("lesson_assets").update({ scan_status: "clean" }).eq("storage_key", keys.notes)).error).toBeNull();
+  const thumbnail = await admin.from("course_versions").update({ thumbnail_key: keys.picture }).eq("id", made.versionId);
+  expect(thumbnail.error).toBeNull();
   const send = () => call("submit_course", { p_user: creator.id, p_version: made.versionId });
   await send();
   return { title, courseId: made.courseId, versionId: made.versionId, send, remove: () => admin.from("courses").update({ deleted_at: new Date().toISOString() }).eq("id", made.courseId) };

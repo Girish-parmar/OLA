@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { StateMessage } from "@/components/ui/state-message";
 import { t } from "@/lib/i18n";
 import { useReviewQueue } from "../hooks/use-review";
-import type { QueueItem } from "../schemas/review";
+import type { QueueItem, QueueStatus } from "../schemas/review";
 
 const time = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 export const when = (value: string) => time.format(new Date(value));
@@ -17,9 +17,11 @@ export function Sender({ item }: { item: QueueItem }) {
   return <p className="text-sm text-muted wrap-anywhere">{parts.filter(Boolean).join(" · ")}</p>;
 }
 
-function Group({ status }: { status: "submitted" | "approved" }) {
+const NAMES = { submitted: "review.waiting", approved: "review.approved", unpublished: "review.unpublished" } as const;
+
+function Group({ status }: { status: QueueStatus }) {
   const queue = useReviewQueue(status);
-  const name = status === "submitted" ? "review.waiting" : "review.approved";
+  const name = NAMES[status];
   return (
     <section aria-labelledby={status} className="grid gap-3">
       <h2 id={status} className="text-xl font-bold">{t(name)}</h2>
@@ -44,4 +46,4 @@ function Group({ status }: { status: "submitted" | "approved" }) {
   );
 }
 
-export const ReviewQueue = () => <div className="grid gap-8"><Group status="submitted" /><Group status="approved" /></div>;
+export const ReviewQueue = () => <div className="grid gap-8"><Group status="submitted" /><Group status="approved" /><Group status="unpublished" /></div>;

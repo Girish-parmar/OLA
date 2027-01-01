@@ -1,4 +1,5 @@
 import { Upload } from "tus-js-client";
+import { z } from "zod";
 import { callAction, ActionError } from "@/lib/call-action";
 import { env } from "@/lib/env";
 import { browserDatabase } from "@/lib/supabase-browser";
@@ -115,3 +116,7 @@ export async function uploadFile(kind: FileKind, targetId: string, file: File, o
     throw error;
   }
 }
+
+const linkSchema = z.object({ url: z.url() });
+/** A link to one private file that works for 5 minutes. */
+export const fileLink = async (file: { assetId: string } | { versionId: string }) => linkSchema.parse(await callAction("get-file", file)).url;
