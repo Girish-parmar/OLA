@@ -67,3 +67,8 @@ from unnest(array['terms', 'privacy']) k;
 
 -- A page that moved (P23a).
 insert into public.redirects (from_path, to_path, code) values ('/courses/sample-old-poster-course', '/courses/sample-poster-design', 301);
+
+-- A made-up seller, so that buying can be tried here (P13a). The GSTIN only has the right form.
+update public.settings set value = '{"name": "Sample Academy (made up)", "address": "1 Sample Street, Pune 411001", "state": "27", "gstin": "27AAAAA0000A1Z2", "sac": "999293"}' where key = 'commerce.seller';
+update public.settings set value = '1800' where key = 'commerce.tax_rate_bps';
+update public.feature_flags set enabled = true where key = 'payments';

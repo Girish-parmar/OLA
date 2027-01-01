@@ -23,7 +23,7 @@ $$;
 insert into auth.sessions (id, user_id, created_at, updated_at, aal) values (:'session', :'super', now(), now(), 'aal2'), (:'other', :'admin', now(), now(), 'aal2');
 
 -- Who may flip a switch, and with what
-select results_eq('select key, enabled from feature_flags order by key', $$ values ('maintenance', false), ('sign_ups', true) $$, 'both switches start in the open position');
+select results_eq('select key, enabled from feature_flags order by key', $$ values ('maintenance', false), ('payments', true), ('sign_ups', true) $$, 'the switches start in the open position');
 select throws_ok(format($$ select pg_temp.flip(%L, 'maintenance', true) $$, :'super'), 'P0001', 'MFA_REQUIRED: Enter a new code from your authenticator app.', 'a code is needed');
 select pg_temp.entered('password', '0 minutes');
 select throws_ok(format($$ select pg_temp.flip(%L, 'maintenance', true) $$, :'super'), 'P0001', 'MFA_REQUIRED: Enter a new code from your authenticator app.', 'a password is not a code');

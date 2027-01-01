@@ -19,7 +19,7 @@ type Access =
   | { kind: "webhook"; verify(request: Request, rawBody: string): Promise<boolean> }
   | { kind: "user"; permission: string | null; userLimit: Limit };
 
-export type Context<Input> = { input: Input; userId: string | null; sessionId: string | null; ip: string | null; userAgent: string | null; requestId: string };
+export type Context<Input> = { input: Input; userId: string | null; sessionId: string | null; ip: string | null; userAgent: string | null; requestId: string; header(name: string): string | null };
 
 export type ActionConfig<Schema extends z.ZodType> = {
   action: string;
@@ -108,7 +108,7 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
       // 6. Validation
       const body = parseJson(rawBody ?? (await readBody(request, maxBytes)));
       const input = validate(config.input, access.kind === "webhook" ? body : withoutVersion(body));
-      const run = () => config.service({ input, userId, sessionId, ip, userAgent: request.headers.get("user-agent"), requestId });
+      const run = () => config.service({ input, userId, sessionId, ip, userAgent: request.headers.get("user-agent"), requestId, header: (name) => request.headers.get(name) });
 
       // 7 and 8. Idempotency, then the service
       const data = config.idempotent && userId

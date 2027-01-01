@@ -498,7 +498,13 @@
     "set-ticket-state": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "save-redirect": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "delete-redirect": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "set-flag": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "set-flag": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "create-order": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "verify-payment": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "webhook-razorpay": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "reconcile-payments": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "request-refund": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "decide-refund": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

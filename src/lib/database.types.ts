@@ -177,6 +177,32 @@ isOneToOne: false
       referencedColumns: ["id","course_id"]
     }
                   ]
+                },"credit_notes": {
+                  Row: {
+                    "cgst_paise": number,"created_at": string,"id": string,"igst_paise": number,"invoice_id": string,"number": string,"refund_id": string,"sgst_paise": number,"taxable_paise": number,"title": string,"total_paise": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cgst_paise"?: number,"created_at"?: string,"id"?: string,"igst_paise"?: number,"invoice_id": string,"number": string,"refund_id": string,"sgst_paise"?: number,"taxable_paise": number,"title": string,"total_paise": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "cgst_paise"?: number,"created_at"?: string,"id"?: string,"igst_paise"?: number,"invoice_id"?: string,"number"?: string,"refund_id"?: string,"sgst_paise"?: number,"taxable_paise"?: number,"title"?: string,"total_paise"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_notes_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_refund_id_fkey"
+      columns: ["refund_id"]
+isOneToOne: true
+      referencedRelation: "refunds"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"data_requests": {
                   Row: {
                     "created_at": string,"details": string | null,"due_at": string,"id": string,"kind": Database["public"]['Enums']["data_request_kind"],"overdue_alerted_at": string | null,"status": Database["public"]['Enums']["data_request_status"],"updated_at": string,"user_id": string
@@ -210,6 +236,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"enrollments": {
+                  Row: {
+                    "course_id": string,"created_at": string,"expires_at": string | null,"id": string,"source_order_item_id": string,"status": Database["public"]['Enums']["enrollment_status"],"updated_at": string,"user_id": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"source_order_item_id": string,"status"?: Database["public"]['Enums']["enrollment_status"],"updated_at"?: string,"user_id": string,"version_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"source_order_item_id"?: string,"status"?: Database["public"]['Enums']["enrollment_status"],"updated_at"?: string,"user_id"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enrollments_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollments_source_order_item_id_fkey"
+      columns: ["source_order_item_id"]
+isOneToOne: true
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "enrollments_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "course_versions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"feature_flags": {
                   Row: {
@@ -265,6 +329,26 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"invoices": {
+                  Row: {
+                    "buyer": NonNullable<Json>,"cgst_paise": number,"created_at": string,"id": string,"igst_paise": number,"lines": NonNullable<Json>,"number": string,"order_id": string,"seller": NonNullable<Json>,"sgst_paise": number,"tax_rate_bps": number,"taxable_paise": number,"total_paise": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer": NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"id"?: string,"igst_paise"?: number,"lines": NonNullable<Json>,"number": string,"order_id": string,"seller": NonNullable<Json>,"sgst_paise"?: number,"tax_rate_bps": number,"taxable_paise": number,"total_paise": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "buyer"?: NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"id"?: string,"igst_paise"?: number,"lines"?: NonNullable<Json>,"number"?: string,"order_id"?: string,"seller"?: NonNullable<Json>,"sgst_paise"?: number,"tax_rate_bps"?: number,"taxable_paise"?: number,"total_paise"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "attempts": number,"created_at": string,"id": string,"kind": string,"payload": NonNullable<Json>,"run_at": string,"status": Database["public"]['Enums']["job_status"],"updated_at": string
@@ -275,6 +359,60 @@ isOneToOne: false
                   }
                   Update: {
                     "attempts"?: number,"created_at"?: string,"id"?: string,"kind"?: string,"payload"?: NonNullable<Json>,"run_at"?: string,"status"?: Database["public"]['Enums']["job_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ledger_accounts": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["ledger_kind"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["ledger_kind"],"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["ledger_kind"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ledger_entries": {
+                  Row: {
+                    "account_id": string,"created_at": string,"credit_paise": number,"debit_paise": number,"id": string,"transaction_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"created_at"?: string,"credit_paise"?: number,"debit_paise"?: number,"id"?: string,"transaction_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"created_at"?: string,"credit_paise"?: number,"debit_paise"?: number,"id"?: string,"transaction_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_entries_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ledger_transactions": {
+                  Row: {
+                    "created_at": string,"id": string,"ref_id": string,"ref_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"ref_id": string,"ref_type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"ref_id"?: string,"ref_type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -379,6 +517,118 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"number_series": {
+                  Row: {
+                    "created_at": string,"id": string,"key": string,"last_number": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"key": string,"last_number": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"key"?: string,"last_number"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"order_items": {
+                  Row: {
+                    "course_id": string,"created_at": string,"id": string,"order_id": string,"price_paise": number,"tax_paise": number,"title": string,"updated_at": string,"validity_days": number | null,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"id"?: string,"order_id": string,"price_paise": number,"tax_paise": number,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"id"?: string,"order_id"?: string,"price_paise"?: number,"tax_paise"?: number,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "course_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "buyer_address": string | null,"buyer_gstin": string | null,"buyer_name": string | null,"buyer_state": string | null,"checked_at": string | null,"created_at": string,"discount_paise": number,"expires_at": string,"id": string,"number": string,"paid_at": string | null,"payment_id": string | null,"provider_order_id": string | null,"seller": Json | null,"status": Database["public"]['Enums']["order_status"],"subtotal_paise": number,"tax_paise": number,"tax_rate_bps": number,"total_paise": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_address"?: string | null,"buyer_gstin"?: string | null,"buyer_name"?: string | null,"buyer_state"?: string | null,"checked_at"?: string | null,"created_at"?: string,"discount_paise"?: number,"expires_at": string,"id"?: string,"number"?: string,"paid_at"?: string | null,"payment_id"?: string | null,"provider_order_id"?: string | null,"seller"?: Json | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal_paise": number,"tax_paise": number,"tax_rate_bps": number,"total_paise": number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "buyer_address"?: string | null,"buyer_gstin"?: string | null,"buyer_name"?: string | null,"buyer_state"?: string | null,"checked_at"?: string | null,"created_at"?: string,"discount_paise"?: number,"expires_at"?: string,"id"?: string,"number"?: string,"paid_at"?: string | null,"payment_id"?: string | null,"provider_order_id"?: string | null,"seller"?: Json | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal_paise"?: number,"tax_paise"?: number,"tax_rate_bps"?: number,"total_paise"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"payment_events": {
+                  Row: {
+                    "created_at": string,"event": string,"id": string,"order_id": string | null,"outcome": string,"payload_hash": string,"provider_event_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event": string,"id"?: string,"order_id"?: string | null,"outcome": string,"payload_hash": string,"provider_event_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"event"?: string,"id"?: string,"order_id"?: string | null,"outcome"?: string,"payload_hash"?: string,"provider_event_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_events_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"error_code": string | null,"fee_paise": number | null,"id": string,"order_id": string,"provider_id": string,"status": Database["public"]['Enums']["payment_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"error_code"?: string | null,"fee_paise"?: number | null,"id"?: string,"order_id": string,"provider_id": string,"status": Database["public"]['Enums']["payment_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"error_code"?: string | null,"fee_paise"?: number | null,"id"?: string,"order_id"?: string,"provider_id"?: string,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "created_at": string,"id": string,"key": string,"updated_at": string
@@ -480,6 +730,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_paise": number,"approver_id": string | null,"attempts": number,"completed_at": string | null,"created_at": string,"decided_at": string | null,"decision_reason": string | null,"id": string,"order_id": string,"order_item_id": string,"provider_id": string | null,"reason": string,"requested_by": string | null,"status": Database["public"]['Enums']["refund_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"approver_id"?: string | null,"attempts"?: number,"completed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_reason"?: string | null,"id"?: string,"order_id": string,"order_item_id": string,"provider_id"?: string | null,"reason": string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["refund_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"approver_id"?: string | null,"attempts"?: number,"completed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_reason"?: string | null,"id"?: string,"order_id"?: string,"order_item_id"?: string,"provider_id"?: string | null,"reason"?: string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["refund_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_approver_id_fkey"
+      columns: ["approver_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "refunds_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
                   ]
                 },"role_permissions": {
                   Row: {
@@ -768,6 +1056,9 @@ isOneToOne: false
 "assign_role":
 { Args: { "p_actor": string,"p_expires_at": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            },
+"attach_provider_order":
+{ Args: { "p_order": string,"p_provider_id": string }; Returns: undefined
+                           },
 "can_access":
 { Args: { "p_lesson": string,"p_user": string }; Returns: boolean
                            },
@@ -790,11 +1081,17 @@ isOneToOne: false
               "address": string,"body": string,"category": Database["public"]['Enums']["notification_category"],"id": string,"path": string,"title": string,"user_id": string
             }[]
                            },
+"commerce_details":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "course_detail":
 { Args: { "p_slug": string }; Returns: Json
                            },
 "create_data_request":
 { Args: { "p_details": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["data_request_kind"],"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"create_order":
+{ Args: { "p_billing": Json,"p_courses": (string)[],"p_ip": unknown,"p_request_id": string,"p_seen_total": number,"p_user": string }; Returns: Json
                            },
 "create_role":
 { Args: { "p_actor": string,"p_clone": string,"p_ip": unknown,"p_name": string,"p_reason": string,"p_request_id": string }; Returns: Json
@@ -817,6 +1114,9 @@ isOneToOne: false
                            },
 "decide_data_request":
 { Args: { "p_decision": Database["public"]['Enums']["data_request_status"],"p_ip": unknown,"p_reason": string,"p_request": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
+"decide_refund":
+{ Args: { "p_approve": boolean,"p_ip": unknown,"p_reason": string,"p_refund": string,"p_request_id": string,"p_user": string }; Returns: Json
                            },
 "decide_report":
 { Args: { "p_decision": Database["public"]['Enums']["report_status"],"p_ip": unknown,"p_reason": string,"p_report": string,"p_request_id": string,"p_user": string }; Returns: Json
@@ -887,6 +1187,15 @@ isOneToOne: false
 "note_sign_in":
 { Args: { "p_agent": string,"p_ip": unknown,"p_session": string }; Returns: undefined
                            },
+"order_checked":
+{ Args: { "p_order": string }; Returns: undefined
+                           },
+"order_to_verify":
+{ Args: { "p_order": string,"p_user": string }; Returns: Json
+                           },
+"payments_to_check":
+{ Args: { "p_limit": number }; Returns: Json
+                           },
 "people_with_roles":
 { Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
               "full_name": string,"is_self": boolean,"masked_email": string,"roles": Json,"state": Database["public"]['Enums']["user_state"],"total": number,"user_id": string
@@ -910,11 +1219,23 @@ isOneToOne: false
 "record_audit":
 { Args: { "p_action": string,"p_actor": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_ip": unknown,"p_request_id": string }; Returns: string
                            },
+"record_dispute":
+{ Args: { "p_event": Json,"p_payment": string,"p_state": string }; Returns: string
+                           },
+"record_payment":
+{ Args: { "p_amount": number,"p_captured": boolean,"p_currency": string,"p_error": string,"p_event": Json,"p_fee": number,"p_payment": string,"p_provider_order": string }; Returns: string
+                           },
+"record_refund":
+{ Args: { "p_amount": number,"p_event": Json,"p_provider_id": string,"p_refund": string,"p_state": string }; Returns: string
+                           },
 "reply_ticket":
 { Args: { "p_body": string,"p_files": (string)[],"p_internal": boolean,"p_ip": unknown,"p_request_id": string,"p_ticket": string,"p_user": string }; Returns: Json
                            },
 "report_content":
 { Args: { "p_category": Database["public"]['Enums']["report_category"],"p_details": string,"p_email": string,"p_ip": unknown,"p_name": string,"p_url": string }; Returns: Json
+                           },
+"request_refund":
+{ Args: { "p_ip": unknown,"p_item": string,"p_order": string,"p_reason": string,"p_request_id": string,"p_user": string }; Returns: Json
                            },
 "resume_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: Json
@@ -998,7 +1319,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","ticket_category": "payment"|"access"|"content"|"exam"|"certificate"|"privacy"|"abuse"|"other","ticket_priority": "normal"|"high","ticket_status": "new"|"acknowledged"|"assigned"|"in_progress"|"waiting_user"|"resolved"|"closed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","enrollment_status": "active"|"ended"|"refunded","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","ledger_kind": "asset"|"liability"|"income"|"expense","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","order_status": "created"|"pending"|"paid"|"failed"|"expired"|"part_refunded"|"refunded"|"disputed","payment_status": "captured"|"failed","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","refund_status": "requested"|"approved"|"rejected"|"processing"|"completed"|"failed","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","ticket_category": "payment"|"access"|"content"|"exam"|"certificate"|"privacy"|"abuse"|"other","ticket_priority": "normal"|"high","ticket_status": "new"|"acknowledged"|"assigned"|"in_progress"|"waiting_user"|"resolved"|"closed","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1114,7 +1435,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"ticket_category": ["payment", "access", "content", "exam", "certificate", "privacy", "abuse", "other"],"ticket_priority": ["normal", "high"],"ticket_status": ["new", "acknowledged", "assigned", "in_progress", "waiting_user", "resolved", "closed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"enrollment_status": ["active", "ended", "refunded"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"ledger_kind": ["asset", "liability", "income", "expense"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"order_status": ["created", "pending", "paid", "failed", "expired", "part_refunded", "refunded", "disputed"],"payment_status": ["captured", "failed"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"refund_status": ["requested", "approved", "rejected", "processing", "completed", "failed"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"ticket_category": ["payment", "access", "content", "exam", "certificate", "privacy", "abuse", "other"],"ticket_priority": ["normal", "high"],"ticket_status": ["new", "acknowledged", "assigned", "in_progress", "waiting_user", "resolved", "closed"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const
