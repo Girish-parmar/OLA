@@ -1,49 +1,16 @@
 "use client";
 
-import type { UseQueryResult } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Input, Select } from "@/components/ui/field";
-import { StateMessage } from "@/components/ui/state-message";
+import { Input } from "@/components/ui/field";
+import { card, Due, OpenOrClosed, StaffList, when } from "@/components/ui/staff-list";
 import { t } from "@/lib/i18n";
 import { useSteps } from "../hooks/use-legal-staff";
-import { type Page, validReason } from "../schemas/staff";
+import { validReason } from "../schemas/staff";
 
-const time = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
-export const when = (value: string) => time.format(new Date(value));
-export const card = "grid grid-cols-1 gap-3 rounded-card border border-line bg-surface p-4";
-
-export function OpenOrClosed({ open, onChange }: { open: boolean; onChange: (open: boolean) => void }) {
-  return (
-    <div className="max-w-56">
-      <Select label={t("staff.show")} value={open ? "open" : "closed"} onChange={(event) => onChange(event.target.value === "open")}>
-        <option value="open">{t("staff.show.open")}</option>
-        <option value="closed">{t("staff.show.closed")}</option>
-      </Select>
-    </div>
-  );
-}
-
-/** Loading, error, empty and "there are more" for every list on this page. */
-export function StaffList<Row extends { id: string }>({ query, children }: { query: UseQueryResult<Page<Row>>; children: (row: Row) => ReactNode }) {
-  if (query.isError) return <StateMessage title={t("staff.failed")} body={t("error.server.body")} action={<Button onClick={() => void query.refetch()}>{t("error.server.action")}</Button>} />;
-  if (!query.data) return <p role="status">{t("ui.loading")}</p>;
-  const { rows, total } = query.data;
-  if (!rows.length) return <p className="text-muted">{t("staff.empty")}</p>;
-  return (
-    <>
-      <ul className="grid grid-cols-1 gap-3">{rows.map((row) => <li key={row.id} className={card}>{children(row)}</li>)}</ul>
-      {total > rows.length && <p className="text-muted">{t("staff.more", { shown: rows.length, total })}</p>}
-    </>
-  );
-}
-
-export const Due = ({ at, late }: { at: string; late: boolean }) => (
-  <p className="flex flex-wrap items-center gap-2 text-sm">{late && <Badge tone="danger">{t("staff.late")}</Badge>}{t("staff.due", { when: when(at) })}</p>
-);
+export { card, Due, OpenOrClosed, StaffList, when };
 
 /** A button that asks for a reason before it does anything. */
 export function DecisionButton({ label, name, body, decide }: { label: string; name: string; body: string; decide: (reason: string) => Promise<unknown> }) {

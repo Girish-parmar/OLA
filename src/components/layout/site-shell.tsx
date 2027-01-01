@@ -30,6 +30,7 @@ export function SiteShell({ children, account }: { children: ReactNode; account?
             <Link href="/legal/terms" className={link}>{t("legal.terms")}</Link>
             <Link href="/legal/privacy" className={link}>{t("legal.privacy")}</Link>
             <Link href="/report" className={link}>{t("report.title")}</Link>
+            <Link href="/grievance" className={link}>{t("grievance.link")}</Link>
           </nav>
         </div>
       </footer>

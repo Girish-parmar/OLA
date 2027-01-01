@@ -492,7 +492,10 @@
     "unsubscribe": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "mark-read": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "save-template": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "send-test": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "send-test": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "create-ticket": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "reply-ticket": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "set-ticket-state": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

@@ -141,7 +141,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 | templates, notifications, notification_preferences | event, channel, locale, body; dedupe_key unique, status, attempts; category, channel, enabled | P17a |
 | policies, policy_acceptances, consents | kind, version, effective_at, body; user, version, ip; purpose, granted_at, withdrawn_at | P20a |
 | data_requests, takedown_reports, incidents | kind, status, due_at; category, clock_due_at, status; severity, timeline | P20a |
-| tickets, ticket_messages | number, category, priority, status, ack_due_at, resolve_due_at; body, is_internal | P21a |
+| tickets, ticket_messages, ticket_files | number, category, priority, status, ack_due_at, resolve_due_at; body, is_internal; name, storage_key, scan_status (keeps the files that `create-ticket` takes) | P21a |
 | content_checks | version_id, rule, result, reviewer_id | P22a |
 | redirects | from_path, to_path, code | P23a |
 
@@ -195,7 +195,7 @@ Release 1 actions (every action can also return the common codes above):
 | save-course-draft / submit-course | version fields / versionId, and the creator's answers (P22a) | version | INVALID_STATE |
 | decide-course / publish-course | versionId, decision, comments, content checks (P22a) / versionId | status | INVALID_STATE |
 | unpublish-course (CR-8) | versionId, reason | status | INVALID_STATE |
-| create-upload / complete-upload | lessonId, kind, name, size / assetId | upload target / status | VALIDATION_FAILED |
+| create-upload / complete-upload | lessonId, kind, name, size (for a support message: kind, name, size) / assetId | upload target / status | VALIDATION_FAILED |
 | get-playback / get-file | lessonId / assetId, or versionId for a thumbnail (CR-7) | short-lived URL or token | FORBIDDEN |
 | get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
 | save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |

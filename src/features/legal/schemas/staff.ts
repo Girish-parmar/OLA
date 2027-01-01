@@ -7,7 +7,7 @@ export type Report = {
   status: ReportStatus; clock_due_at: string; late: boolean; courseVersion: string | null;
 };
 export type StaffRequest = DataRequest & { user_id: string; details: string | null; name: string | null; late: boolean };
-export type Page<Row> = { rows: Row[]; total: number };
+export type { Page } from "@/components/ui/staff-list";
 export type Step = { at: string; by_name: string | null; status: string; reason: string };
 
 export const REPORT_STEPS: Record<ReportStatus, ReportStatus[]> = {

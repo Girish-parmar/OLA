@@ -16,6 +16,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
 | P8 Security hardening (scanning moved to P9, CR-5) | Owner approved on 1 Jan 2027. Hosting: NOT RUN |
 | P17a Notifications | Owner approved on 1 Jan 2027. Real email: NOT RUN |
+| P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
@@ -32,7 +33,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
 - No screen sets a creator's page address yet (P9a or P10a).
-- Contact form: P21a (CR-2). Testimonials and reviews: P11. Certificate check: P12a. Buy button and refund summary: P13a. Legal links: P20a.
+- Testimonials and reviews: P11. Certificate check: P12a. Buy button and refund summary: P13a. Legal links: P20a.
 
 ## Not run
 - Real phones, Safari and Firefox. Browser tests used Chromium only.
@@ -77,13 +78,22 @@ Built: templates, messages made from every queued event each minute, no duplicat
 - Nothing sends marketing yet (P17c), so the unsubscribe link is tested but not in use.
 - Templates are in English only, and new ones come with their own task.
 
-## P22a (course claims and regulated topics), in review
+## P22a (course claims and regulated topics), done with these gaps
 Built: the questions a creator answers when submitting, the content checks a reviewer signs by name, a database rule that no course becomes public without them, and a list of words to look at twice. Run on 1 Jan 2027, local: browser 174 of 174, database 288 of 288, API 71 of 71, unit 171 of 171. Design: `docs/design/P22a.md`.
-- Learners cannot see the AI answer yet: CR-10 waits for the owner.
 - Student testimonials are not allowed inside courses, because there is nowhere to store the student's written consent. P11 must add that consent with real reviews.
 - Videos, PDFs and slides are checked by the reviewer only. Nothing searches them.
 - Any reviewer may sign finance, health and law courses. The owner should confirm that no special qualification is needed.
 - A course approved before this change has no checks and cannot be published. None exists outside test data.
 
+## P21a (support tickets), in review
+Built: the form on the Help page for visitors and signed-in people (CR-2), `/learn/support` with replies and reopening, `/admin/tickets` with staff notes and steps, the complaints page `/grievance`, files on messages, clocks that alert staff once when missed, and messages to both sides. Run on 1 Jan 2027, local: browser 189 of 189, database 340 of 340, API 74 of 74, unit 191 of 191. Design: `docs/design/P21a.md`.
+- **No grievance officer is named (Q9).** The page says so. The owner must give a name and contact before launch. The screen to enter it comes with P25a; until then it is a setting in the database.
+- **Visitors get our answers only by email, so the public form needs email sending switched on first** (steps in `docs/design/P17a.md`).
+- There is no malware scanner, so on a hosted site no file on a ticket can be opened yet.
+- One table was added to the frozen list, `ticket_files`, because the frozen action takes files but no table kept them. The owner should confirm it.
+- The owner must say how long tickets and their files are kept. Nothing is deleted now.
+- Every admin gets a message for each new ticket.
+- Safari, Firefox, real phones, real email and the hosted site: NOT RUN.
+
 ## Next task
-After the owner sets P22a `done`: P13a (cart, checkout and payment). It needs the owner's answer to Q7, the refund rule, first. P21a (support tickets) can go ahead of it without that answer.
+After the owner sets P21a `done`: P13a (cart, checkout and payment). It needs the owner's answer to Q7, the refund rule, first: how many days, and up to how much of the course watched.

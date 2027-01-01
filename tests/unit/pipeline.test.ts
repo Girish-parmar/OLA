@@ -202,3 +202,13 @@ describe("idempotency", () => {
     expect(ports.log).toHaveBeenCalled();
   });
 });
+
+it("an open action can limit visitors by address and named people by person", async () => {
+  const limits = { visitor: { max: 5, windowSeconds: 60 }, user: { max: 9, windowSeconds: 60 } };
+  const open = handler({ access: { kind: "optional", limits } });
+  await open(post());
+  await open(post(undefined, { authorization: "Bearer other" }));
+  const calls = vi.mocked(ports.hitRateLimit).mock.calls;
+  expect(calls[1]).toEqual(["user:test-action:user-1", 9, 60]);
+  expect(calls[3]).toEqual([expect.stringMatching(/^ip:test-action:visitor:/), 5, 60]);
+});

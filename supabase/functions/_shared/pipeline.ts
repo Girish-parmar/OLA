@@ -11,10 +11,11 @@ type Limit = { max: number; windowSeconds: number };
  * user:    signed in, and `permission` is required unless it is null.
  * optional: visitors are welcome. A signed-in person is named only with a live session and,
  *          if they need it, the second step; otherwise they are treated as a visitor.
+ *          Visitors can have a tighter limit by address, and named people their own.
  */
 type Access =
   | { kind: "public" }
-  | { kind: "optional" }
+  | { kind: "optional"; limits?: { visitor: Limit; user: Limit } }
   | { kind: "webhook"; verify(request: Request, rawBody: string): Promise<boolean> }
   | { kind: "user"; permission: string | null; userLimit: Limit };
 
@@ -72,6 +73,11 @@ export function createHandler<Schema extends z.ZodType>(config: ActionConfig<Sch
         if (session && (await ports.useSession(session.userId, session.sessionId))
           && (session.level === "aal2" || !(await ports.needsTwoStep(session.userId)))) {
           userId = session.userId;
+        }
+        if (access.limits) {
+          await (userId
+            ? limit(ports, `user:${action}:${userId}`, access.limits.user)
+            : limit(ports, `ip:${action}:visitor:${await sha256(ip ?? "unknown")}`, access.limits.visitor));
         }
       } else if (access.kind === "user") {
         const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
