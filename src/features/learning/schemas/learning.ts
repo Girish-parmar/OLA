@@ -6,10 +6,10 @@ export const progressSchema = z.object({ positionS: z.number(), watchedPct: z.nu
 export type Progress = z.output<typeof progressSchema>;
 
 export const stateSchema = z.object({
-  courseId: z.uuid(), teaches: z.boolean(), enrolled: z.boolean(), percent: z.number(), lastLessonId: z.uuid().nullable(),
+  courseId: z.uuid(), teaches: z.boolean(), enrolled: z.boolean(), percent: z.number(), lastLessonId: z.uuid().nullable(), certificate: z.string().nullable(),
   lessons: z.array(z.object({ id: z.uuid(), origin: z.uuid(), positionS: z.number(), watchedPct: z.number(), completed: z.boolean() })),
   files: z.array(z.object({ id: z.uuid(), lessonId: z.uuid(), title: z.string(), kind: z.enum(["document", "slides", "resource"]) })),
-  review: z.object({ rating: z.number(), body: z.string().nullable() }).nullable(),
+  review: z.object({ rating: z.number(), body: z.string().nullable(), hidden: z.boolean() }).nullable(),
 });
 export type LearningState = z.output<typeof stateSchema>;
 
@@ -19,14 +19,22 @@ export const marksSchema = z.object({
 });
 export type Marks = z.output<typeof marksSchema>;
 
-const post = { id: z.uuid(), name: z.string(), body: z.string(), at: z.string() };
+/** Hidden ones reach only people who may hide posts. */
+const post = { id: z.uuid(), name: z.string(), body: z.string(), at: z.string(), hidden: z.boolean() };
 export const questionsSchema = z.object({
-  total: z.number(), rows: z.array(z.object({ ...post, mayReply: z.boolean(), posts: z.array(z.object({ ...post, fromTeacher: z.boolean() })) })),
+  mayHide: z.boolean(), total: z.number(), rows: z.array(z.object({ ...post, mayReply: z.boolean(), posts: z.array(z.object({ ...post, fromTeacher: z.boolean() })) })),
 });
 export type Questions = z.output<typeof questionsSchema>;
 
 export const reviewsSchema = z.object({ total: z.number(), rows: z.array(z.object({ id: z.uuid(), name: z.string(), rating: z.number(), body: z.string().nullable(), at: z.string() })) });
 export type Reviews = z.output<typeof reviewsSchema>;
+
+export const staffReviewsSchema = z.object({
+  total: z.number(),
+  rows: z.array(z.object({ id: z.uuid(), name: z.string(), rating: z.number(), body: z.string().nullable(), at: z.string(), slug: z.string(), course: z.string(), reason: z.string().nullable() })),
+});
+export type StaffReviews = z.output<typeof staffReviewsSchema>;
+export type PostKind = "review" | "question" | "answer";
 
 export const noteForm = z.object({ body: z.string().trim().min(1, "learn.error.note").max(2000, "learn.error.note") });
 export const questionForm = z.object({ body: z.string().trim().min(5, "learn.error.question").max(2000, "learn.error.question") });

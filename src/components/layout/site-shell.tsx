@@ -15,6 +15,7 @@ export function SiteShell({ children, account, minimal }: { children: ReactNode;
           <Link href="/" aria-label={t("nav.home")} className="inline-flex min-h-11 items-center font-heading text-lg leading-tight font-extrabold text-primary">{t("app.name")}</Link>
           {!minimal && <nav aria-label={t("nav.main")} className="flex gap-3 whitespace-nowrap min-[40rem]:gap-6">
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>
+            <Link href="/verify" className={`${link} max-[55rem]:hidden`}>{t("certificate.check")}</Link>
             <Link href="/contact" className={link}>{t("nav.contact")}</Link>
             {account ?? <Link href="/sign-in" className={link}>{t("nav.signIn")}</Link>}
           </nav>}
@@ -28,6 +29,7 @@ export function SiteShell({ children, account, minimal }: { children: ReactNode;
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>
             <Link href="/about" className={link}>{t("nav.about")}</Link>
             <Link href="/contact" className={link}>{t("nav.contact")}</Link>
+            <Link href="/verify" className={link}>{t("certificate.check")}</Link>
             <Link href="/legal/terms" className={link}>{t("legal.terms")}</Link>
             <Link href="/legal/privacy" className={link}>{t("legal.privacy")}</Link>
             <Link href="/report" className={link}>{t("report.title")}</Link>

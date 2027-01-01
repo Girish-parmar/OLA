@@ -135,7 +135,7 @@ select throws_like(format('select lesson_questions(%L)', :'video'), 'FORBIDDEN%'
 reset role;
 select pg_temp.act_as(:'creator');
 select is(lesson_questions(:'video') -> 'rows' -> 0 ->> 'mayReply', 'true', 'the creator may answer');
-select is(learning_state('sample-poster-design') - array['lessons', 'files', 'courseId'], '{"teaches": true, "enrolled": false, "percent": 0, "lastLessonId": null, "review": null}', 'and is not a learner');
+select is(learning_state('sample-poster-design') - array['lessons', 'files', 'courseId'], '{"teaches": true, "enrolled": false, "percent": 0, "lastLessonId": null, "certificate": null, "review": null}', 'and is not a learner');
 reset role;
 
 -- Reviews
@@ -154,7 +154,7 @@ select set_config('request.jwt.claims', '{"role": "anon"}', true);
 set local role anon;
 select is(course_reviews('sample-poster-design') ->> 'total', '1', 'visitors read reviews');
 select is(course_reviews('sample-poster-design') -> 'rows' -> 0 ->> 'name', 'Asha', 'with a first name only');
-select is(learning_state('sample-poster-design') - array['lessons', 'files', 'courseId'], '{"teaches": false, "enrolled": false, "percent": 0, "lastLessonId": null, "review": null}', 'the player works for visitors');
+select is(learning_state('sample-poster-design') - array['lessons', 'files', 'courseId'], '{"teaches": false, "enrolled": false, "percent": 0, "lastLessonId": null, "certificate": null, "review": null}', 'the player works for visitors');
 select is(learning_state('sample-colour-basics'), null, 'not for drafts');
 select throws_ok('select * from reviews', '42501', null, 'but not the table');
 reset role;

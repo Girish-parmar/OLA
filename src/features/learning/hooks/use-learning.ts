@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { LearningState, Progress } from "../schemas/learning";
 import { getArticle, getFileLink, getState, listMarks, listQuestions, postQuestion, saveNote, saveProgress, setBookmark, submitReview } from "../services/learning";
+import { moderatePost } from "../services/moderation";
 
 const stateKey = (slug: string) => ["learning", "state", slug];
 // Read again for each lesson opened, so that another device's progress is seen.
@@ -11,9 +12,14 @@ export const useArticle = (lessonId: string) => useQuery({ queryKey: ["learning"
 /** Puts a saved step into what the page shows. */
 export function useShowProgress(slug: string, lessonId: string) {
   const client = useQueryClient();
-  return useCallback(({ percent, ...mine }: Progress) => client.setQueryData<LearningState | null>(stateKey(slug), (state) => state && {
-    ...state, percent, lastLessonId: lessonId, lessons: state.lessons.map((lesson) => (lesson.id === lessonId ? { ...lesson, ...mine } : lesson)),
-  }), [client, slug, lessonId]);
+  return useCallback(({ percent, ...mine }: Progress) => {
+    const wasDone = client.getQueryData<LearningState | null>(stateKey(slug))?.lessons.find(({ id }) => id === lessonId)?.completed;
+    client.setQueryData<LearningState | null>(stateKey(slug), (state) => state && {
+      ...state, percent, lastLessonId: lessonId, lessons: state.lessons.map((lesson) => (lesson.id === lessonId ? { ...lesson, ...mine } : lesson)),
+    });
+    // The last lesson may have brought a certificate.
+    if (mine.completed && !wasDone) void client.invalidateQueries({ queryKey: stateKey(slug) });
+  }, [client, slug, lessonId]);
 }
 export function useMarkComplete(slug: string, lessonId: string) {
   const show = useShowProgress(slug, lessonId);
@@ -31,4 +37,5 @@ export const useSaveNote = (origin: string) => useRefreshing(saveNote, ["learnin
 export const useSetBookmark = (origin: string) => useRefreshing(setBookmark, ["learning", "marks", origin]);
 export const useQuestions = (lessonId: string, limit: number) => useQuery({ queryKey: ["learning", "questions", lessonId, limit], queryFn: () => listQuestions(lessonId, limit), placeholderData: (before) => before });
 export const usePostQuestion = (lessonId: string) => useRefreshing(postQuestion, ["learning", "questions", lessonId]);
+export const useModerateOn = (lessonId: string) => useRefreshing(moderatePost, ["learning", "questions", lessonId]);
 export const useSubmitReview = (slug: string) => useRefreshing(submitReview, stateKey(slug));

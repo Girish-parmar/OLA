@@ -79,6 +79,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"certificates": {
+                  Row: {
+                    "course_id": string,"course_snapshot": string,"created_at": string,"enrollment_id": string,"id": string,"issued_at": string,"name_snapshot": string,"public_id": string,"revoke_reason": string | null,"revoked_at": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"course_snapshot": string,"created_at"?: string,"enrollment_id": string,"id"?: string,"issued_at"?: string,"name_snapshot": string,"public_id": string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"course_snapshot"?: string,"created_at"?: string,"enrollment_id"?: string,"id"?: string,"issued_at"?: string,"name_snapshot"?: string,"public_id"?: string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificates_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_enrollment_id_fkey"
+      columns: ["enrollment_id"]
+isOneToOne: true
+      referencedRelation: "enrollments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"consents": {
                   Row: {
                     "created_at": string,"granted_at": string,"granted_ip": unknown,"id": string,"purpose": Database["public"]['Enums']["consent_purpose"],"updated_at": string,"user_id": string,"withdrawn_at": string | null,"withdrawn_ip": unknown
@@ -1345,6 +1377,9 @@ isOneToOne: false
 "mark_read":
 { Args: { "p_notification": string,"p_user": string }; Returns: number
                            },
+"moderate_post":
+{ Args: { "p_hide": boolean,"p_id": string,"p_ip": unknown,"p_kind": string,"p_reason": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "my_devices":
 { Args: Record<PropertyKey, never>; Returns: {
               "current": boolean,"id": string,"label": string,"last_seen_at": string
@@ -1428,6 +1463,9 @@ isOneToOne: false
 "resume_video":
 { Args: { "p_lesson": string,"p_size": number,"p_user": string }; Returns: Json
                            },
+"revoke_certificate":
+{ Args: { "p_ip": unknown,"p_public_id": string,"p_reason": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "revoke_role":
 { Args: { "p_actor": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_role": string,"p_user": string }; Returns: Json
                            },
@@ -1484,6 +1522,9 @@ isOneToOne: false
 "site_rules":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"staff_reviews":
+{ Args: { "p_hidden": boolean,"p_limit"?: number }; Returns: Json
+                           },
 "submit_course":
 { Args: { "p_ip": unknown,"p_price_data_until": string,"p_request_id": string,"p_topic": Database["public"]['Enums']["regulated_topic"],"p_user": string,"p_uses_ai": boolean,"p_version": string }; Returns: Json
                            },
@@ -1507,6 +1548,9 @@ isOneToOne: false
                            },
 "use_session":
 { Args: { "p_session": string,"p_user": string }; Returns: boolean
+                           },
+"verify_certificate":
+{ Args: { "p_public_id": string }; Returns: Json
                            },
 "video_of_upload":
 { Args: { "p_asset": string,"p_user": string }; Returns: string

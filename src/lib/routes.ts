@@ -29,6 +29,8 @@ export const ROUTES = {
   "/report": { title: "report.title", indexable: true },
   "/grievance": { title: "grievance.title", indexable: true },
   "/legal/[kind]": { title: "legal.terms", indexable: true },
+  "/verify": { title: "certificate.check", indexable: true },
+  "/verify/[publicId]": { title: "certificate.check" },
   "/maintenance": { title: "error.maintenance.title", duringMaintenance: true },
   "/unsubscribe": { title: "unsubscribe.title", duringMaintenance: true },
   "/design-system": { title: "design.title" },
@@ -45,6 +47,8 @@ export const ROUTES = {
 
   // Visitors may watch free previews.
   "/learn/[course]/[lesson]": { title: "player.title" },
+  "/learn/certificates": { title: "certificate.mine", signedIn: true },
+  "/learn/certificates/[publicId]": { title: "certificate.title", signedIn: true },
   "/learn/notifications": { title: "messages.title", signedIn: true },
   "/learn/orders": { title: "orders.title", signedIn: true },
   "/learn/orders/[id]": { title: "invoice.title", signedIn: true },

@@ -65,6 +65,7 @@
   "staff.intro": "Reports, data requests, documents and incidents. Every step you take is logged.",
   "staff.failed": "This list could not be loaded",
   "staff.tab.reports": "Reports",
+  "staff.tab.reviews": "Reviews",
   "staff.tab.requests": "Data requests",
   "staff.tab.policies": "Documents",
   "staff.tab.incidents": "Incidents",

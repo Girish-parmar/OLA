@@ -133,7 +133,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 | course_reviews_admin | version_id, reviewer_id, decision, checklist, comments | P10a |
 | enrollments, lesson_progress | user_id, course_id, version_id, source_order_item_id, expires_at, status; position_s, watched, watched_pct, completed_at; `lessons.origin_id` keeps progress when a new version is published | P11 |
 | notes, bookmarks, wishlists, qa_threads, qa_posts, reviews | own-user records; lesson threads and replies; rating, body, status | P11; `wishlists` comes with the learner dashboard (P27a), which has its page |
-| certificates | public_id, enrollment_id, name_snapshot, course_snapshot, issued_at, revoked_at, revoke_reason | P12a |
+| certificates | public_id, enrollment_id, user_id, course_id (one for each person and course), name_snapshot, course_snapshot, issued_at, revoked_at, revoke_reason | P12a |
 | orders, order_items | number, status, subtotal, discount, tax, total (paise), buyer_gstin; course, version, amounts | P13a |
 | payments, payment_events | order_id, provider_id, status, amount; provider_event_id unique, payload_hash | P13a |
 | refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. No `storage_key`: the invoice is a page to print (CR-12) | P13a |
@@ -207,7 +207,8 @@ Release 1 actions (every action can also return the common codes above):
 | webhook-razorpay | signed provider event | acknowledged | UNAUTHENTICATED (bad signature) |
 | request-refund / decide-refund | orderId, itemId, reason / refundId, decision, reason | refund | INVALID_STATE |
 | verify-certificate | public_id | name, course, date, grade, status | NOT_FOUND |
-| revoke-certificate | id, reason | status | INVALID_STATE |
+| revoke-certificate | public_id, reason | status | INVALID_STATE |
+| moderate-post (CR-13) | kind (review, question, answer), id, hide, reason | status | INVALID_STATE |
 | set-consent / accept-policy | purpose, granted / policyId | record | NOT_FOUND |
 | create-data-request / export-consents | kind / userId | request / file | FORBIDDEN |
 | save-policy / publish-policy (CR-8) | kind, body, material, start date / policyId | policy | INVALID_STATE |
@@ -248,7 +249,7 @@ Contrast was calculated, not judged by eye. Text pairs need 4.5:1 and input bord
 ## 8. Layouts and navigation
 | Area | Path | Layout | Release 1 menu |
 | --- | --- | --- | --- |
-| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report`, `/unsubscribe` (CR-9) | Header, footer | Courses, Verify certificate, Help, Sign in |
+| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify` (form for a code), `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report`, `/unsubscribe` (CR-9) | Header, footer | Courses, Verify certificate, Help, Sign in |
 | Sign-in | `/sign-in`, `/sign-up`, `/reset`, `/two-step`, `/parental-consent` | Single column | none |
 | Buying | `/cart`, `/checkout`, `/orders/[id]/result` | Minimal header | none |
 | Learner | `/learn` | Bottom tabs on phone, sidebar on desktop | Home, My courses, Certificates, Orders, Support, Settings |

@@ -31,7 +31,7 @@ describe("the page list", () => {
       expect(isPrivate && "indexable" in route, path).toBe(false);
       expect("robots" in pageMetadata(path), path).toBe(!("indexable" in route));
     }
-    expect(INDEXED).toEqual(["/", "/courses", "/about", "/contact", "/report", "/grievance"]);
+    expect(INDEXED).toEqual(["/", "/courses", "/about", "/contact", "/report", "/grievance", "/verify"]);
   });
 
   it("finds fixed pages before pages with a part that varies", () => {

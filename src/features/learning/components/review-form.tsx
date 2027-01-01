@@ -21,8 +21,8 @@ export function ReviewForm({ slug, state }: { slug: string; state: LearningState
     <section className="grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-4">
       <h2 className="text-xl font-bold">{t(state.review ? "learn.review.change" : "learn.review.title")}</h2>
       {state.percent < 30 ? <p>{t("learn.review.early")}</p> : (
-        <form noValidate onSubmit={handleSubmit(({ rating, body }) => submit.mutate({ courseId: state.courseId, rating, body: body || null }, { onSuccess: () => toast.success(t("learn.review.saved")) }))} className="grid grid-cols-1 gap-4">
-          <p className="text-sm text-muted">{t("learn.review.public")}</p>
+        <form noValidate onSubmit={handleSubmit(({ rating, body }) => submit.mutate({ courseId: state.courseId, rating, body: body || null }, { onSuccess: () => toast.success(t(state.review?.hidden ? "staff.saved" : "learn.review.saved")) }))} className="grid grid-cols-1 gap-4">
+          <p className="text-sm text-muted">{t(state.review?.hidden ? "learn.review.hidden" : "learn.review.public")}</p>
           <Select required label={t("learn.review.rating")} error={message(errors.rating)} {...register("rating")}>
             <option value="">{t("learn.review.choose")}</option>
             {[5, 4, 3, 2, 1].map((stars) => <option key={stars} value={stars}>{t("learn.review.stars", { stars })}</option>)}

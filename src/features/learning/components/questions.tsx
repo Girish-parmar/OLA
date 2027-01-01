@@ -3,16 +3,22 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DecisionButton } from "@/components/ui/decision-button";
 import { card, when } from "@/components/ui/staff-list";
 import { t } from "@/lib/i18n";
-import { usePostQuestion, useQuestions } from "../hooks/use-learning";
-import { answerForm, questionForm } from "../schemas/learning";
+import { useModerateOn, usePostQuestion, useQuestions } from "../hooks/use-learning";
+import { answerForm, type PostKind, questionForm } from "../schemas/learning";
 import { TextForm } from "./text-form";
 
 export function QuestionList({ lessonId, mayAsk }: { lessonId: string; mayAsk: boolean }) {
   const [limit, setLimit] = useState(20);
   const questions = useQuestions(lessonId, limit);
   const ask = usePostQuestion(lessonId);
+  const moderate = useModerateOn(lessonId);
+  const hide = (kind: PostKind, { id, body, hidden }: { id: string; body: string; hidden: boolean }) => questions.data?.mayHide && (
+    <DecisionButton label={t(hidden ? "moderation.show" : "moderation.hide")} name={body.slice(0, 40)} body={t("moderation.body")} decide={(reason) => moderate.mutateAsync({ kind, id, hide: !hidden, reason })} />
+  );
+  const mark = (hidden: boolean) => hidden && <Badge tone="warning">{t("moderation.hidden")}</Badge>;
   return (
     <div className="grid grid-cols-1 gap-6">
       {mayAsk && (
@@ -27,18 +33,20 @@ export function QuestionList({ lessonId, mayAsk }: { lessonId: string; mayAsk: b
       <ul className="grid grid-cols-1 gap-3">
         {questions.data?.rows.map((question) => (
           <li key={question.id} className={card}>
-            <p className="text-sm text-muted">{question.name} · {when(question.at)}</p>
+            <p className="text-sm text-muted">{question.name} · {when(question.at)} {mark(question.hidden)}</p>
             <p className="whitespace-pre-line wrap-anywhere">{question.body}</p>
             {question.posts.length > 0 && (
               <ul className="grid grid-cols-1 gap-3 border-l-2 border-line pl-4">
                 {question.posts.map((post) => (
                   <li key={post.id} className="grid grid-cols-1 gap-1">
-                    <p className="flex flex-wrap items-center gap-2 text-sm text-muted">{post.name}{post.fromTeacher && <Badge tone="primary">{t("learn.questions.teacher")}</Badge>} {when(post.at)}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-muted">{post.name}{post.fromTeacher && <Badge tone="primary">{t("learn.questions.teacher")}</Badge>} {when(post.at)} {mark(post.hidden)}</p>
                     <p className="whitespace-pre-line wrap-anywhere">{post.body}</p>
+                    {hide("answer", post) && <p>{hide("answer", post)}</p>}
                   </li>
                 ))}
               </ul>
             )}
+            {hide("question", question) && <p>{hide("question", question)}</p>}
             {question.mayReply && <Reply lessonId={lessonId} threadId={question.id} about={question.body} />}
           </li>
         ))}

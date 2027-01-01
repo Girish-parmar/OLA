@@ -21,7 +21,8 @@
   --line: color-mix(in srgb, var(--input) 35%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Not on paper: invoices and certificates print dark on white. */
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --background: #0f1716;
     --surface: #172220;

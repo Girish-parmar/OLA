@@ -41,6 +41,7 @@ export function LessonPage({ course, lesson }: { course: Syllabus; lesson: Lesso
         <div className="grid gap-1">
           <p><Link href={`/courses/${course.slug}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("player.back")}: {course.title}</Link></p>
           <h1 className="text-2xl font-extrabold wrap-anywhere">{lesson.title}</h1>
+          {state?.certificate && <p><Link href={`/learn/certificates/${state.certificate}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("learn.certificate")}</Link></p>}
           {last && <p><Link href={`/learn/${course.slug}/${last.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{t("learn.continue", { lesson: last.title })}</Link></p>}
         </div>
         {query.isError ? <StateMessage title={t("staff.failed")} body={t("error.server.body")} action={<Button onClick={() => void query.refetch()}>{t("error.server.action")}</Button>} />

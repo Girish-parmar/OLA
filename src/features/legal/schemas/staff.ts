@@ -16,7 +16,6 @@ export const REPORT_STEPS: Record<ReportStatus, ReportStatus[]> = {
 export const REQUEST_STEPS: Record<DataRequest["status"], ("in_progress" | "completed" | "rejected")[]> = {
   received: ["in_progress", "completed", "rejected"], in_progress: ["completed", "rejected"], completed: [], rejected: [],
 };
-export const validReason = (reason: string) => reason.trim().length >= 10 && reason.trim().length <= 500;
 
 /** The course named in a web address on this site, or null. */
 export function courseSlug(url: string, site: string): string | null {
