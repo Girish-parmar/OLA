@@ -52,7 +52,7 @@ test("a visitor writes to support and gets a number", async ({ page }) => {
 
 test("pages for signed-in people and staff stay closed to others", async ({ page, context }) => {
   await page.goto("/learn/support");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Flearn%2Fsupport$/);
   await signInAs(context, await signedInUser());
   await page.goto("/admin/tickets");
   await expect(page.getByRole("heading", { name: "You can't open this page" })).toBeVisible();

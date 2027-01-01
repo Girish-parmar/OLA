@@ -64,3 +64,6 @@ update public.profiles set creator_slug = 'sample-creator2' where user_id = '000
 insert into public.policies (kind, version, body, effective_at, published_at)
 select k::public.policy_kind, 1, E'DRAFT, needs lawyer review.\n\n## Sample section\n\nThis is a made-up sample ' || k || E' text for local development.\nIt has no legal effect.', now(), now()
 from unnest(array['terms', 'privacy']) k;
+
+-- A page that moved (P23a).
+insert into public.redirects (from_path, to_path, code) values ('/courses/sample-old-poster-course', '/courses/sample-poster-design', 301);

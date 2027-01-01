@@ -453,6 +453,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"redirects": {
+                  Row: {
+                    "code": number,"created_at": string,"from_path": string,"id": string,"to_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": number,"created_at"?: string,"from_path": string,"id"?: string,"to_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: number,"created_at"?: string,"from_path"?: string,"id"?: string,"to_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"role_permissions": {
                   Row: {
                     "created_at": string,"id": string,"permission_id": string,"role_id": string,"updated_at": string
@@ -909,6 +923,9 @@ isOneToOne: false
 "set_consent":
 { Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json
                            },
+"set_flag":
+{ Args: { "p_enabled": boolean,"p_ip": unknown,"p_key": string,"p_reason": string,"p_request_id": string,"p_session": string,"p_user": string }; Returns: Json
+                           },
 "set_ticket_state":
 { Args: { "p_ip": unknown,"p_request_id": string,"p_state": Database["public"]['Enums']["ticket_status"],"p_ticket": string,"p_user": string }; Returns: Json
                            },
@@ -919,6 +936,12 @@ isOneToOne: false
                            },
 "sign_in_succeeded":
 { Args: { "p_key": string }; Returns: undefined
+                           },
+"site_paused":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"site_rules":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "submit_course":
 { Args: { "p_ip": unknown,"p_price_data_until": string,"p_request_id": string,"p_topic": Database["public"]['Enums']["regulated_topic"],"p_user": string,"p_uses_ai": boolean,"p_version": string }; Returns: Json

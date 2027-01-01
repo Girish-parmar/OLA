@@ -336,7 +336,7 @@ Problem · Proposed change · Screens and tables affected · Migration · Risk �
 | Q4 | Expected learners, course hours and monthly budget at launch? | The R1 column in section 11 |
 | Q5 | Is mobile sign-in by SMS needed at launch? It needs DLT registration | Built in P7 behind a flag, on when registration is ready |
 | Q6 | Is DRM needed, or are signed links and a moving watermark enough? | No DRM in R1; you decide in P9 |
-| Q7 | Refund rules: how many days, and any progress limit? | None assumed. I need your answer before P13a |
+| Q7 | Refund rules: how many days, and any progress limit? | Partly answered on 1 Jan 2027: a refund is possible up to 30% watched. The number of days is not decided, so P23a was built before P13a |
 | Q8 | Does "traffic and routes" mean the website only? | Yes |
 | Q9 | Who are the grievance officer, lawyer, CA and penetration tester? | Needed before P32a |
 | Q10 | Brand name, logo, colours and domain? | Name as given, tokens in section 7, no logo |

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { ReportForm } from "@/features/legal/components/report-form";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("report.title"), description: t("report.description"), alternates: { canonical: "/report" } };
+export const metadata = pageMetadata("/report", { description: t("report.description") });
 
 export default function ReportPage() {
   return (

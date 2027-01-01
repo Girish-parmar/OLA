@@ -17,6 +17,7 @@ beforeEach(() => {
     authenticate: vi.fn(async (token) => { calls.push("authenticate"); return token === "good" ? { userId: "user-1", level: "aal1", sessionId: "session-1" } : null; }),
     useSession: vi.fn(async () => true),
     needsTwoStep: vi.fn(async () => false),
+    isPaused: vi.fn(async () => false),
     hasPermission: vi.fn(async () => { calls.push("permission"); return true; }),
     hitRateLimit: vi.fn(async (bucket) => { calls.push(bucket.startsWith("ip:") ? "ip-limit" : "user-limit"); return { allowed: true, retryAfterSeconds: 9 }; }),
     beginIdempotent: vi.fn(async () => { calls.push("begin"); return { outcome: "new" as const, response: null }; }),
@@ -53,6 +54,25 @@ async function errorOf(response: Response) {
   expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/);
   return { status: response.status, ...body.error };
 }
+
+describe("maintenance", () => {
+  beforeEach(() => { ports.isPaused = vi.fn(async (userId) => userId !== "user-1"); });
+  const shut = { status: 503, code: "FEATURE_DISABLED" };
+
+  it("stops visitors and people who do not work on the site, before anything runs", async () => {
+    expect(await errorOf(await handler({ access: { kind: "public" } })(post()))).toMatchObject(shut);
+    expect(await errorOf(await handler({ access: { kind: "optional" } })(post(undefined, { authorization: "Bearer bad" })))).toMatchObject(shut);
+    ports.isPaused = async () => true;
+    expect(await errorOf(await handler()(post()))).toMatchObject(shut);
+    expect(service).not.toHaveBeenCalled();
+  });
+
+  it("lets staff, other services and the few open actions through", async () => {
+    expect((await handler()(post())).status).toBe(200);
+    expect((await handler({ access: { kind: "public" }, duringMaintenance: true })(post())).status).toBe(200);
+    expect((await handler({ access: { kind: "webhook", verify: async () => true } })(post({ name: "Asha" }))).status).toBe(200);
+  });
+});
 
 describe("order and responses", () => {
   it("runs the steps in the contract's order", async () => {

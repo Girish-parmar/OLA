@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("about.title"), description: t("about.description"), alternates: { canonical: "/about" } };
+export const metadata = pageMetadata("/about", { description: t("about.description") });
 
 export default function AboutPage() {
   return (

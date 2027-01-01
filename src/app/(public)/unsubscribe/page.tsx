@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
 import { Unsubscribe } from "@/features/notifications/components/unsubscribe";
-import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("unsubscribe.title"), robots: { index: false }, referrer: "no-referrer" };
+export const metadata = pageMetadata("/unsubscribe", { referrer: "no-referrer" });
 
 /** Opening the page changes nothing, because mail scanners open every link. The button does. */
 export default async function UnsubscribePage({ searchParams }: PageProps<"/unsubscribe">) {

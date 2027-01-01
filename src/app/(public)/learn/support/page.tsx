@@ -1,16 +1,18 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { StateMessage } from "@/components/ui/state-message";
-import { getViewer } from "@/features/access/services/viewer";
 import { MyTickets } from "@/features/support/components/my-tickets";
 import { getSupportDetails } from "@/features/support/services/details";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
+import { Guard } from "../../../guard";
 
-export const metadata: Metadata = { title: t("support.title"), robots: { index: false } };
+export const metadata = pageMetadata("/learn/support");
 
-export default async function SupportPage() {
-  if (!(await getViewer())) return <StateMessage level="h1" title={t("access.signedOut.title")} body={t("access.signedOut.body")} action={<Button asChild><Link href="/sign-in">{t("nav.signIn")}</Link></Button>} />;
+export default function SupportPage() {
+  return <Guard path="/learn/support"><Support /></Guard>;
+}
+
+async function Support() {
   const { reopenDays } = await getSupportDetails();
   return (
     <div className="mx-auto grid w-full max-w-xl grid-cols-1 gap-6">

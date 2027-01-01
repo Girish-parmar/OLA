@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
@@ -7,12 +6,9 @@ import { CourseList } from "@/features/catalogue/components/course-list";
 import { FilterForm } from "@/features/catalogue/components/filter-form";
 import { filtersSchema, filtersToHref, listCategories, PAGE_SIZE, searchCourses } from "@/features/catalogue/services/catalogue";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: t("catalogue.title"),
-  description: t("catalogue.description"),
-  alternates: { canonical: "/courses" },
-};
+export const metadata = pageMetadata("/courses", { description: t("catalogue.description") });
 
 export default async function CataloguePage({ searchParams }: PageProps<"/courses">) {
   const filters = filtersSchema.parse(await searchParams);

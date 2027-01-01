@@ -54,10 +54,11 @@ function RecoveryForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function TwoStep() {
+/** `next` is the page that asked for the code. */
+export function TwoStep({ next }: { next: string }) {
   const state = useTwoStep();
   const router = useRouter();
-  const goHome = () => { router.replace("/"); router.refresh(); };
+  const goHome = () => { router.replace(next); router.refresh(); };
   if (state.isError) return <StateMessage level="h1" title={t("identity.twoStep.title")} body={t("identity.failed")} action={<Button onClick={() => void state.refetch()}>{t("error.server.action")}</Button>} />;
   if (!state.data) return <Page title={t("identity.twoStep.title")}><p role="status">{t("ui.loading")}</p></Page>;
   return <Steps state={state.data} goHome={goHome} />;

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getViewer } from "@/features/access/services/viewer";
 import { TicketForm } from "@/features/support/components/ticket-form";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("contact.title"), description: t("contact.description"), alternates: { canonical: "/contact" } };
+export const metadata = pageMetadata("/contact", { description: t("contact.description") });
 
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 

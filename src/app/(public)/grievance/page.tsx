@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { getSupportDetails } from "@/features/support/services/details";
 import { t } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: t("grievance.title"), description: t("grievance.description"), alternates: { canonical: "/grievance" } };
+export const metadata = pageMetadata("/grievance", { description: t("grievance.description") });
 
 const FIELDS = ["name", "email", "phone", "address"] as const;
 

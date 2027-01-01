@@ -52,7 +52,7 @@ test("an admin sets up two-step, then signs in with a code and with a recovery c
   await expect(page.getByRole("heading", { name: "Set up two-step sign-in" })).toBeVisible();
   // Going around the screen changes nothing: staff pages send them back.
   await page.goto("/super/roles");
-  await expect(page).toHaveURL(/\/two-step$/);
+  await expect(page).toHaveURL(/\/two-step\?next=%2Fsuper%2Froles$/);
   await check(page);
   await page.getByRole("button", { name: "Set up" }).click();
   await expect(page.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
@@ -93,9 +93,9 @@ test("an admin sets up two-step, then signs in with a code and with a recovery c
   expect(problems).toEqual([]);
 });
 
-test("anyone may turn two-step on and off, and signed-out visitors are told so", async ({ page }) => {
+test("anyone may turn two-step on and off, and signed-out visitors sign in first", async ({ page }) => {
   await page.goto("/two-step");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in$/);
   await check(page);
 
   const user = await signedInUser();

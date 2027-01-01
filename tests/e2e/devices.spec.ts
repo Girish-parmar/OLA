@@ -43,7 +43,7 @@ test("a person signs out another device, then this one, and an ended session sho
   await page.getByRole("button", { name: "Sign out everywhere" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await page.goto("/learn/settings");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Flearn%2Fsettings$/);
 
   // Signed out from somewhere else: the next page clears this browser.
   const again = await admin.auth.admin.generateLink({ type: "magiclink", email: user.email });
@@ -55,7 +55,7 @@ test("a person signs out another device, then this one, and an ended session sho
   await elsewhere.auth.signInWithPassword({ email: user.email, password: user.password });
   await elsewhere.auth.signOut({ scope: "others" });
   await page.goto("/learn/settings");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Flearn%2Fsettings$/);
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   expect(problems).toEqual([]);

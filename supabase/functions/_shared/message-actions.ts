@@ -36,7 +36,7 @@ const unsubscribeInput = z.strictObject({ token: z.string().max(200) });
 export function unsubscribe(admin: SupabaseClient, secret: string): ActionConfig<typeof unsubscribeInput> {
   return {
     // Mail services press the button for many people from few addresses.
-    action: "unsubscribe", input: unsubscribeInput, ipLimit: { max: 6000, windowSeconds: HOUR }, access: { kind: "public" },
+    action: "unsubscribe", duringMaintenance: true, input: unsubscribeInput, ipLimit: { max: 6000, windowSeconds: HOUR }, access: { kind: "public" },
     async service({ input, ip }) {
       const userId = await unsubscriber(secret, input.token);
       if (!userId) throw new AppError("NOT_FOUND", "This link is not complete. Use the link in the email again, or change your choice in Settings.");

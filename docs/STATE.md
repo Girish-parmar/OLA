@@ -96,5 +96,12 @@ Built: the form on the Help page for visitors and signed-in people (CR-2), `/lea
 - Every admin gets a message for each new ticket.
 - Safari, Firefox, real phones, real email and the hosted site: NOT RUN.
 
+## P23a (page access, redirects, limits, switches), in review
+Built: one list of every page with its title, right, menu and search rule; sign-in and two-step lead back to the page asked for; redirects with loop protection; `/super/switches` with maintenance mode and new accounts, each change needing a reason and a fresh code. Run on 1 Jan 2027, local: browser 212 of 212, database 384 of 384, API 80 of 80, unit 224 of 224. Design: `docs/design/P23a.md`.
+- **Two-step codes have no limit for each account.** They go straight to Supabase, and its hook for this needs the Team plan. Locally, 60 wrong codes in a row were not limited. Check the hosted limit for each address on staging. The owner accepts this or chooses the Team plan.
+- Redirects can only be added in the database until CR-11 is decided. There is no broken-link report.
+- The `payments` switch comes with P13a, and the certificate check limit with P12a.
+- Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
+
 ## Next task
-P13a (cart, checkout and payment). It waits for the owner's answer to Q7, the refund rule: how many days, and up to how much of the course watched.
+P13a (cart, checkout and payment). It waits for the rest of the owner's answer to Q7. Given on 1 Jan 2027: a refund is possible up to 30% watched. Missing: within how many days. Progress is only measured from P11, so until then staff check it by hand.

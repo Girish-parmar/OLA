@@ -88,7 +88,7 @@ test("an admin edits a template, sends a test, and reads it in their messages", 
 
 test("messages are private, and an empty list says so", async ({ page, context }) => {
   await page.goto("/learn/notifications");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Flearn%2Fnotifications$/);
   await signInAs(context, await signedInUser());
   await page.goto("/learn/notifications");
   await expect(page.getByText("No messages yet.")).toBeVisible();

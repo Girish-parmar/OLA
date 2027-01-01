@@ -50,9 +50,9 @@ async function check(page: Page) {
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
 
-test("signed out and without the right, the page says so and holds no names", async ({ page, context }) => {
+test("signed out, sign-in comes first; without the right, the page says so and holds no names", async ({ page, context }) => {
   await page.goto("/super/roles");
-  await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fsuper%2Froles$/);
   await check(page);
   await signIn(context, "admin");
   for (const path of ["/super/roles", "/super/roles/rights"]) {

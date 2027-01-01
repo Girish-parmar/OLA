@@ -15,7 +15,7 @@ test("only a reviewer can open the review screens", async ({ page, context }) =>
   const paths = ["/admin/courses", `/admin/courses/${course.versionId}`];
   for (const path of paths) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: "You're signed out" })).toBeVisible();
+    await expect(page).toHaveURL(`/sign-in?${new URLSearchParams({ next: path })}`);
   }
   await signInAs(context, other);
   for (const path of paths) {
