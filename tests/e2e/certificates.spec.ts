@@ -109,7 +109,7 @@ test("a learner finishes, anyone checks the certificate, and staff revoke it", a
   await page.reload();
   await expect(page.getByText("Reason: Someone else took the course")).toBeVisible();
   await settled(page);
-  await page.getByRole("link", { name: "My certificates" }).click();
+  await page.getByRole("main").getByRole("link", { name: "My certificates" }).click();
   await expect(page.getByText("Revoked")).toBeVisible();
   await settled(page);
 });
