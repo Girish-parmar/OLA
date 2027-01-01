@@ -51,6 +51,7 @@ describe("menus", () => {
     expect(links("/super", "admin.assign")).toEqual(["/super/roles", "/super/roles/rights", "/super/video"]);
     expect(links("/super", "flag.edit")).toEqual(["/super/switches"]);
     expect(links("/super", "ticket.view")).toEqual([]);
+    expect(links("/creator", "course.create")).toEqual(["/creator", "/creator/courses", "/creator/students", "/creator/profile"]);
     expect(menuFor("/creator", undefined)).toEqual([]);
   });
 });

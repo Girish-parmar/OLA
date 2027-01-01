@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { LearningState, Progress } from "../schemas/learning";
-import { getArticle, getFileLink, getState, listMarks, listQuestions, postQuestion, saveNote, saveProgress, setBookmark, submitReview } from "../services/learning";
+import { getArticle, getFileLink, getState, listMarks, listQuestions, listWaitingQuestions, postQuestion, saveNote, saveProgress, setBookmark, submitReview } from "../services/learning";
 import { moderatePost } from "../services/moderation";
 
 const stateKey = (slug: string) => ["learning", "state", slug];
@@ -39,3 +39,5 @@ export const useQuestions = (lessonId: string, limit: number) => useQuery({ quer
 export const usePostQuestion = (lessonId: string) => useRefreshing(postQuestion, ["learning", "questions", lessonId]);
 export const useModerateOn = (lessonId: string) => useRefreshing(moderatePost, ["learning", "questions", lessonId]);
 export const useSubmitReview = (slug: string) => useRefreshing(submitReview, stateKey(slug));
+export const useWaitingQuestions = () => useQuery({ queryKey: ["learning", "questions", "waiting"], queryFn: listWaitingQuestions, staleTime: 0 });
+export const useAnswerWaiting = () => useRefreshing(postQuestion, ["learning", "questions"]);

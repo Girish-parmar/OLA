@@ -2,7 +2,7 @@ import { z } from "zod";
 import { callAction, callOptionalAction } from "@/lib/call-action";
 import { t } from "@/lib/i18n";
 import { browserDatabase } from "@/lib/supabase-browser";
-import { type LearningState, type Marks, marksSchema, type Progress, progressSchema, type Questions, questionsSchema, stateSchema } from "../schemas/learning";
+import { type LearningState, type Marks, marksSchema, type Progress, progressSchema, type Questions, questionsSchema, stateSchema, type WaitingQuestions, waitingQuestionsSchema } from "../schemas/learning";
 import type { Part } from "../schemas/watched";
 
 /** Messages of our own database functions are written for people, after a code. */
@@ -57,3 +57,10 @@ export async function listQuestions(lessonId: string, limit: number): Promise<Qu
 }
 export const postQuestion = (input: { lessonId: string; threadId: string | null; body: string }) => callAction("post-question", input);
 export const submitReview = (input: { courseId: string; rating: number; body: string | null }) => callAction("submit-review", input);
+
+/** For a creator: questions on their own courses that wait for an answer. */
+export async function listWaitingQuestions(): Promise<WaitingQuestions> {
+  const { data, error } = await browserDatabase().rpc("creator_questions");
+  if (error) throw new Error(t("staff.failed"));
+  return waitingQuestionsSchema.parse(data);
+}

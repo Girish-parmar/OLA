@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nameSchema } from "@/features/identity/schemas/identity";
+import { addressSchema, nameSchema } from "@/features/identity/schemas/identity";
 import { type MyCourse, splitCourses } from "@/features/learning/schemas/my-learning";
 import { LEARNER_MENU, ROUTES } from "@/lib/routes";
 
@@ -21,3 +21,6 @@ it.each([["Asha Rao", true], ["  Asha  ", true], ["A", false], ["   ", false], [
   expect(nameSchema.safeParse({ name }).success).toBe(ok);
 });
 it("every page of the learner's menu needs a sign-in", () => { for (const path of LEARNER_MENU) expect(ROUTES[path]).toMatchObject({ signedIn: true }); });
+it.each([["ravi-kumar", true], ["r2", true], ["r", false], ["Ravi", false], ["ravi--kumar", false], ["-ravi", false], ["ravi kumar", false], ["a/b", false]])("the page address %j: %s", (address, ok) => {
+  expect(addressSchema.safeParse({ address }).success).toBe(ok);
+});

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ResetForm, SignInForm, SignUpForm } from "../schemas/identity";
 import { newRecoveryCodes, openEmailLink, readTwoStep, removeAuthenticator, requestReset, revokeSessions, setPassword, signIn, signOut, signUp, startSetup, verifyCode, verifyRecoveryCode } from "../services/identity";
-import { readMyName, saveMyName } from "../services/profile";
+import { readMyAddress, readMyName, saveMyAddress, saveMyName } from "../services/profile";
 
 export const useSignIn = () => useMutation({ mutationFn: (input: SignInForm & { captchaToken?: string }) => signIn({ email: input.email, password: input.password }, input.captchaToken) });
 export const useSignUp = () => useMutation({ mutationFn: ({ captchaToken, ...form }: SignUpForm & { captchaToken?: string }) => signUp(form, captchaToken) });
@@ -24,4 +24,9 @@ export const useMyName = () => useQuery({ queryKey: ["identity", "name"], queryF
 export function useSaveName() {
   const client = useQueryClient();
   return useMutation({ mutationFn: saveMyName, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "name"] }) });
+}
+export const useCreatorAddress = () => useQuery({ queryKey: ["identity", "address"], queryFn: readMyAddress });
+export function useSetCreatorAddress() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: saveMyAddress, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "address"] }) });
 }
