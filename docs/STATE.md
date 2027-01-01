@@ -63,18 +63,18 @@ All four parts are built: rules and actions, uploads, creator builder, and the a
 
 ## P20a (legal), done with these gaps
 Built: versioned policies with acceptance, consents, data requests, consent export and the public report form with clocks; the staff page `/admin/legal` for reports, data requests, documents and incidents; taking a course down; and `get-file`, so reviewers see thumbnails and open files (CR-7, CR-8). Run on 1 Jan 2027, local: browser 159 of 159, database 217 of 217, API 65 of 65, unit 139 of 139. Safari, Firefox, real phones and the hosted site: NOT RUN. Design: `docs/design/P20a.md`.
-- **Do not open the report form to the public before emails are sent (P17a part 2).** Alerts are written as messages, but nobody receives them yet, and the legal clocks start on sending.
+- **Do not open the report form to the public before email sending is switched on (steps in `docs/design/P17a.md`).** Until then staff see alerts only inside the site, and the legal clocks start when a report is sent in.
 - No real policy texts exist. A lawyer must write or approve them (Q9).
 - The owner must give retention periods (sign-in log, reports, consents). Until then an "erase" request is recorded and done by hand.
 - The safety check still has no scanner, so on a hosted site no PDF or slides file is marked clean, and none opens.
 - After a course is taken down, saved public pages may show its details for about 5 more minutes if the site cannot be told. Its videos and files stop at once.
 
-## P17a (notifications), doing
-Part 1 built: templates, messages made from every queued event each minute, no duplicates, retries, quiet hours, consent and preference checks, the Resend adapter and sender code, and message choices in Settings. Run on 1 Jan 2027, local: browser 162 of 162, database 259 of 259, API 67 of 67, unit 151 of 151. Design: `docs/design/P17a.md`.
-- **No email leaves yet, and in-app messages have no page.** The frozen design has no action or page for them: CR-9 waits for the owner.
-- No Resend account, key or verified domain exists, so real sending is NOT RUN. The sender is tested against a stand-in.
+## P17a (notifications), in review
+Built: templates, messages made from every queued event each minute, no duplicates, retries, quiet hours, consent and preference checks, message choices in Settings, sending on a schedule, the message page with an unread count, one-click unsubscribe, and the staff page `/admin/messages` with template editing, tests and the email log (CR-9). Run on 1 Jan 2027, local: browser 171 of 171, database 277 of 277, API 70 of 70, unit 162 of 162. Design: `docs/design/P17a.md`.
+- **Real sending is NOT RUN.** No Resend account, key or verified domain exists. The set-up steps are in the design file. The call from the database was checked by hand against a small local server, which accepted its signature; the sender itself runs against a stand-in.
 - The owner must say how long messages are kept. Nothing is deleted now.
-- Emails that wait longer than a day without a sender are still sent later if never tried. Empty the queue before switching sending on for real people.
+- Nothing sends marketing yet (P17c), so the unsubscribe link is tested but not in use.
+- Templates are in English only, and new ones come with their own task.
 
 ## Next task
-P17a part 2 after the owner answers CR-9 in `docs/CHANGE_REQUESTS.md`.
+After the owner sets P17a `done`: P22a (course claims and regulated-topic checks).

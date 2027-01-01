@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { Toaster } from "@/components/ui/toaster";
 import { PolicyNotice } from "@/features/legal/components/policy-notice";
 import { policiesToAccept } from "@/features/legal/services/policies";
+import { MessagesLink } from "@/features/notifications/components/messages-link";
 import { AccountLinks } from "@/features/identity/components/sign-out-button";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
@@ -11,7 +12,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   const signedIn = (await cookies()).getAll().some(({ name }) => name.includes("-auth-token"));
   const waiting = signedIn ? await policiesToAccept() : [];
   return (
-    <SiteShell account={signedIn ? <AccountLinks /> : undefined}>
+    <SiteShell account={signedIn ? <AccountLinks messages={<MessagesLink />} /> : undefined}>
       {waiting.length > 0 && <PolicyNotice policies={waiting} />}
       {children}
       <Toaster />

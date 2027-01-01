@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
 import { useSignOut } from "../hooks/use-identity";
@@ -21,9 +22,10 @@ export function SignOutButton() {
 }
 
 /** What the header shows to someone who is signed in. */
-export function AccountLinks() {
+export function AccountLinks({ messages }: { messages: ReactNode }) {
   return (
     <>
+      {messages}
       <Link href="/learn/settings" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{t("identity.settings")}</Link>
       <SignOutButton />
     </>

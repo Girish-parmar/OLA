@@ -655,7 +655,7 @@ isOneToOne: false
                            },
 "claim_emails":
 { Args: { "p_limit": number }; Returns: {
-              "address": string,"body": string,"category": Database["public"]['Enums']["notification_category"],"id": string,"path": string,"title": string
+              "address": string,"body": string,"category": Database["public"]['Enums']["notification_category"],"id": string,"path": string,"title": string,"user_id": string
             }[]
                            },
 "course_detail":
@@ -689,6 +689,11 @@ isOneToOne: false
 "drop_upload":
 { Args: { "p_id": string,"p_user": string }; Returns: undefined
                            },
+"email_log":
+{ Args: { "p_limit"?: number,"p_status"?: Database["public"]['Enums']["notification_status"] }; Returns: {
+              "attempts": number,"created_at": string,"id": string,"last_error": string,"receiver": string,"send_at": string,"sent_at": string,"status": Database["public"]['Enums']["notification_status"],"title": string,"total": number
+            }[]
+                           },
 "export_consents":
 { Args: { "p_actor": string,"p_ip": unknown,"p_request_id": string,"p_user": string }; Returns: Json
                            },
@@ -718,6 +723,9 @@ isOneToOne: false
 { Args: { "p_entity": string,"p_id": string }; Returns: {
               "at": string,"by_name": string,"reason": string,"status": string
             }[]
+                           },
+"mark_read":
+{ Args: { "p_notification": string,"p_user": string }; Returns: number
                            },
 "my_devices":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -778,6 +786,12 @@ isOneToOne: false
                            },
 "save_policy":
 { Args: { "p_body": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["policy_kind"],"p_material": boolean,"p_policy": string,"p_request_id": string,"p_start": string,"p_user": string }; Returns: Json
+                           },
+"save_template":
+{ Args: { "p_body": string,"p_ip": unknown,"p_request_id": string,"p_seen": string,"p_template": string,"p_title": string,"p_user": string }; Returns: Json
+                           },
+"send_test":
+{ Args: { "p_ip": unknown,"p_request_id": string,"p_template": string,"p_user": string }; Returns: Json
                            },
 "set_consent":
 { Args: { "p_granted": boolean,"p_ip": unknown,"p_purpose": Database["public"]['Enums']["consent_purpose"],"p_user": string }; Returns: Json

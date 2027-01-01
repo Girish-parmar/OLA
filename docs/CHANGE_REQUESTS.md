@@ -72,7 +72,7 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** medium. A wrongly published policy cannot be edited, only replaced by a new version.
 - **Owner's reply:** APPROVED, 1 Jan 2027
 
-## CR-9 Send, read and manage messages · PROPOSED
+## CR-9 Send, read and manage messages · APPROVED
 - **Problem:** the frozen design has the three message tables, but no action that sends email on a schedule, marks a message as read, unsubscribes, or edits a template, and no page to read messages. P17a cannot be finished without them.
 - **Proposed change:**
   - `send-emails`: called every minute by the database itself, signed with a secret. People cannot call it. Needs the Supabase extension `pg_net`, which lets the database call our own server.
@@ -82,4 +82,4 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Screens and tables affected:** site header, admin menu, three new pages. No new tables. **Migration:** the extension, one schedule, database functions and read access for `notification.view`.
 - **Risk:** medium. A bad template reaches many people, so a test send and the variable check come first. Every template change is audit-logged.
 - **Alternative:** in-app messages only, with no email. Legal alerts could then be missed.
-- **Owner's reply:** waiting
+- **Owner's reply:** APPROVED, 1 Jan 2027

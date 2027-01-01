@@ -17,8 +17,9 @@ create function pg_temp.status(p_key text) returns text language sql as $$ selec
 -- Only what this test makes counts, whatever other tests left behind.
 update jobs set status = 'running' where status = 'queued';
 update notifications set status = 'skipped' where status = 'queued';
-\set noon '2027-01-05 12:00+05:30'
-\set night '2027-01-05 23:00+05:30'
+-- Tomorrow in India, so the test does not depend on the day it runs.
+select ((now() at time zone 'Asia/Kolkata')::date + 1 + time '12:00') at time zone 'Asia/Kolkata' as noon,
+  ((now() at time zone 'Asia/Kolkata')::date + 1 + time '23:00') at time zone 'Asia/Kolkata' as night \gset
 
 -- Templates
 select throws_like($$ insert into templates (event, channel, category, title, body, variables) values ('test_bad', 'email', 'courses', 'Hello', 'Dear {name}', '{course}') $$, '%{name} is not available%', 'a template cannot use an unknown variable');
@@ -70,7 +71,7 @@ select app.notify('quiet-0001', 'data_request_decided', '{"status": "done"}', :'
 select app.notify('quiet-0002', 'role_assigned', '{"role": "Creator"}', :'user1');
 select results_eq(format('select title from app.claim_emails(50, %L)', :'night'), $$ values ('You were given the role Creator') $$, 'at night only urgent email goes');
 update notifications set status = 'sent' where status = 'sending'; -- the clock jumps, which would look like a stopped sender
-select results_eq(format('select title, address from app.claim_emails(50, %L)', :'noon'), $$ values ('An update on your data request', 'user1@example.test') $$, 'the rest follows by day');
+select results_eq(format('select title, address from app.claim_emails(50, %L::timestamptz + interval ''1 day'')', :'noon'), $$ values ('An update on your data request', 'user1@example.test') $$, 'the rest follows by day');
 
 -- Retries
 update notifications set status = 'sent' where status = 'sending'; -- the clock jumps, which would look like a stopped sender

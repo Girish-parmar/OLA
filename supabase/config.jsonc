@@ -487,7 +487,12 @@
     "publish-policy": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "decide-report": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "decide-data-request": { "verify_jwt": false, "import_map": "./functions/deno.json" },
-    "save-incident": { "verify_jwt": false, "import_map": "./functions/deno.json" }
+    "save-incident": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-emails": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "unsubscribe": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "mark-read": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "save-template": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-test": { "verify_jwt": false, "import_map": "./functions/deno.json" }
   },
 
   "edge_runtime": {

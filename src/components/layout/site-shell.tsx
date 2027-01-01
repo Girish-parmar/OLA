@@ -12,7 +12,7 @@ export function SiteShell({ children, account }: { children: ReactNode; account?
         {/* Rows are set by screen width, not by wrapping, so the page does not jump when fonts load. */}
         <div className="mx-auto flex max-w-6xl flex-col items-start px-4 py-2 min-[30rem]:flex-row min-[30rem]:items-center min-[30rem]:justify-between">
           <Link href="/" aria-label={t("nav.home")} className="inline-flex min-h-11 items-center font-heading text-lg leading-tight font-extrabold text-primary">{t("app.name")}</Link>
-          <nav aria-label={t("nav.main")} className="flex gap-6">
+          <nav aria-label={t("nav.main")} className="flex gap-3 whitespace-nowrap min-[40rem]:gap-6">
             <Link href="/courses" className={link}>{t("nav.courses")}</Link>
             <Link href="/contact" className={link}>{t("nav.contact")}</Link>
             {account ?? <Link href="/sign-in" className={link}>{t("nav.signIn")}</Link>}

@@ -211,6 +211,9 @@ Release 1 actions (every action can also return the common codes above):
 | save-policy / publish-policy (CR-8) | kind, body, material, start date / policyId | policy | INVALID_STATE |
 | decide-report / decide-data-request (CR-8) | id, decision, reason | status | INVALID_STATE |
 | save-incident (CR-8) | title, severity, status, time, details, checklist, note | incident | NOT_FOUND |
+| send-emails (CR-9) | signed call from the database | counts | UNAUTHENTICATED, FEATURE_DISABLED |
+| mark-read / unsubscribe (CR-9) | notificationId, or null for all / signed token | count / consent | NOT_FOUND |
+| save-template / send-test (CR-9) | templateId, title, body / templateId | template / channel | INVALID_STATE |
 | report-content | category, url, details, contact | reference, due time | RATE_LIMITED |
 | create-ticket / reply-ticket / set-ticket-state | category, body, files / id, body / id, state | ticket | INVALID_STATE |
 | set-flag / set-setting | key, value, reason | value | MFA_REQUIRED |
@@ -242,7 +245,7 @@ Contrast was calculated, not judged by eye. Text pairs need 4.5:1 and input bord
 ## 8. Layouts and navigation
 | Area | Path | Layout | Release 1 menu |
 | --- | --- | --- | --- |
-| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report` | Header, footer | Courses, Verify certificate, Help, Sign in |
+| Public | `/`, `/courses`, `/courses/[slug]`, `/creators/[slug]`, `/about`, `/contact`, `/verify/[publicId]`, `/legal/[kind]`, `/grievance`, `/report`, `/unsubscribe` (CR-9) | Header, footer | Courses, Verify certificate, Help, Sign in |
 | Sign-in | `/sign-in`, `/sign-up`, `/reset`, `/two-step`, `/parental-consent` | Single column | none |
 | Buying | `/cart`, `/checkout`, `/orders/[id]/result` | Minimal header | none |
 | Learner | `/learn` | Bottom tabs on phone, sidebar on desktop | Home, My courses, Certificates, Orders, Support, Settings |
