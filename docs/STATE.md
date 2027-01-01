@@ -133,7 +133,7 @@ Built: a certificate when every required lesson is complete, "My certificates", 
 - Safari, Firefox, real phones, a real printer and the hosted site: NOT RUN.
 
 ## P27a (learner dashboard), waiting for the owner's review
-Built: `/learn` with the lesson to go on with, progress and newest certificates; `/learn/courses`; `/learn/wishlist` with a "Save for later" button on course pages; one menu for all learner pages (sidebar, or tabs on a phone); the name in Settings; asking to delete the account, which the server allows only within 15 minutes of signing in. Also the rule that a refund revokes the certificate. Run on 1 Jan 2027, local: unit 272 of 272; the full database, API and browser run is not finished yet. Design: `docs/design/P27a.md`.
+Built: `/learn` with the lesson to go on with, progress and newest certificates; `/learn/courses`; `/learn/wishlist` with a "Save for later" button on course pages; one menu for all learner pages (sidebar, or tabs on a phone); the name in Settings; asking to delete the account, which the server allows only within 15 minutes of signing in. Also the rule that a refund revokes the certificate. Run on 1 Jan 2027, local: browser 251 of 251 (one test needed a clearer selector; it and the 5 tests after it were run again separately), database 703 of 703, API 111 of 111, unit 272 of 272. Design: `docs/design/P27a.md`.
 - **Deleting an account sends a request to staff.** Nothing is erased by itself. What is erased and kept is decided in P28a, with the retention periods the owner still has to give.
 - "Choose interests and goal" on the first visit is left out: the frozen design has no table for it. It needs a change request if wanted.
 - People with an account can still save a course they already own. It does no harm.
