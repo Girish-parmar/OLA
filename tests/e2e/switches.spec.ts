@@ -52,6 +52,13 @@ test("maintenance mode closes the site for visitors and learners, and staff open
   await signInAs(context, boss);
   await page.goto("/super/switches");
   await shot(page, "switches");
+  // A learner was just here, so the page's own copy of the switches still says "open" when the site closes.
+  const outside = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 360, height: 740 } });
+  const learner = await signedInUser();
+  await signInAs(outside, learner);
+  const other = await outside.newPage();
+  await other.goto("/learn/support");
+  await expect(other.getByRole("button", { name: "I accept" })).toBeVisible();
   await flip(page, "Turn on maintenance mode", "Moving the database");
   await expect(page.getByText("The site is closed.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Turn off maintenance mode" })).toBeVisible();
@@ -65,10 +72,6 @@ test("maintenance mode closes the site for visitors and learners, and staff open
   expect(await closed.text()).not.toContain("Poster design");
   for (const path of ["/sign-in", "/reset", "/unsubscribe"]) expect((await request.get(path)).status(), path).toBe(200);
 
-  const outside = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 360, height: 740 } });
-  const learner = await signedInUser();
-  await signInAs(outside, learner);
-  const other = await outside.newPage();
   await other.goto("/learn/support");
   await expect(other.getByRole("heading", { name: "We're updating the academy" })).toBeVisible();
   await expect(other.getByRole("button", { name: "I accept" })).toHaveCount(0);

@@ -27,6 +27,11 @@ async function checkSettled(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   await check(page);
 }
+/** A "saved" message stays while the pointer rests on it, and can cover a button. A person would move away, so the test does too. */
+async function messagesGone(page: Page) {
+  await page.mouse.move(0, 0);
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
+}
 const shot = async (page: Page, name: string) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/P20a-staff-${name}-${test.info().project.name}.png`, fullPage: true });
 };
@@ -144,6 +149,7 @@ test("an admin writes and publishes a document, and logs an incident", async ({ 
   const incident = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(incident).toContainText("Late");
   await shot(page, "incidents");
+  await messagesGone(page);
   await incident.getByRole("button", { name: "Update" }).click();
   await page.getByRole("checkbox", { name: "Reported to CERT-In" }).check();
   await page.getByLabel("Add a note").fill("Reported by email.");

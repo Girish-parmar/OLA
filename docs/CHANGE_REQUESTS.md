@@ -92,7 +92,7 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Alternative:** keep the answer for staff only. Learners are then not told.
 - **Owner's reply:** APPROVED, 1 Jan 2027
 
-## CR-11 Add and remove redirects, and see broken links · WAITING FOR THE OWNER
+## CR-11 Add and remove redirects, and see broken links · APPROVED
 - **Problem:** the frozen design has the `redirects` table, and P23 asks for an admin table of redirects and a broken-link report. But there is no action to add or remove a redirect, and no page or table for broken links. Redirects already work, but only someone with database access can add one.
 - **Proposed change:**
   - `save-redirect` (old address, new address, 301 or 302, reason) and `delete-redirect` (reason), right `traffic.edit`, which admin already holds. Each is audit-logged. The database already refuses loops, other websites and protected pages.
@@ -101,4 +101,4 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Screens and tables affected:** one page; one new table. **Migration:** the table and three database functions.
 - **Risk:** low. A wrong 301 is remembered by browsers even after it is removed, so the form starts at 302.
 - **Alternative:** leave out the broken-link report, or wait with all of it until P25a.
-- **Owner's reply:** waiting
+- **Owner's reply:** APPROVED, 1 Jan 2027

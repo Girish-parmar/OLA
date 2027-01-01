@@ -25,6 +25,20 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"broken_links": {
+                  Row: {
+                    "count": number,"created_at": string,"id": string,"last_seen_at": string,"path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"created_at"?: string,"id"?: string,"last_seen_at"?: string,"path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "count"?: number,"created_at"?: string,"id"?: string,"last_seen_at"?: string,"path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"categories": {
                   Row: {
                     "created_at": string,"deleted_at": string | null,"id": string,"name": string,"slug": string,"updated_at": string
@@ -807,6 +821,9 @@ isOneToOne: false
 "decide_report":
 { Args: { "p_decision": Database["public"]['Enums']["report_status"],"p_ip": unknown,"p_reason": string,"p_report": string,"p_request_id": string,"p_user": string }; Returns: Json
                            },
+"delete_redirect":
+{ Args: { "p_ip": unknown,"p_reason": string,"p_redirect": string,"p_request_id": string,"p_user": string }; Returns: Json
+                           },
 "drop_upload":
 { Args: { "p_id": string,"p_user": string }; Returns: undefined
                            },
@@ -864,6 +881,9 @@ isOneToOne: false
               "asset_id": string,"course_title": string,"duration_s": number,"lesson_id": string,"lesson_title": string,"max_bytes": number,"status": Database["public"]['Enums']["video_status"]
             }[]
                            },
+"note_broken_link":
+{ Args: { "p_path": string }; Returns: undefined
+                           },
 "note_sign_in":
 { Args: { "p_agent": string,"p_ip": unknown,"p_session": string }; Returns: undefined
                            },
@@ -913,6 +933,9 @@ isOneToOne: false
                            },
 "save_policy":
 { Args: { "p_body": string,"p_ip": unknown,"p_kind": Database["public"]['Enums']["policy_kind"],"p_material": boolean,"p_policy": string,"p_request_id": string,"p_start": string,"p_user": string }; Returns: Json
+                           },
+"save_redirect":
+{ Args: { "p_code": number,"p_from": string,"p_ip": unknown,"p_reason": string,"p_request_id": string,"p_to": string,"p_user": string }; Returns: Json
                            },
 "save_template":
 { Args: { "p_body": string,"p_ip": unknown,"p_request_id": string,"p_seen": string,"p_template": string,"p_title": string,"p_user": string }; Returns: Json
