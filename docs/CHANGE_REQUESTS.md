@@ -111,10 +111,10 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Alternative:** approve a PDF library, and files are added in a later task from the same saved contents.
 - **Owner's reply:** APPROVED, 1 Jan 2027
 
-## CR-13 Hide a review, question or answer · WAITING FOR THE OWNER
+## CR-13 Hide a review, question or answer · APPROVED
 - **Problem:** P11 asks for admin moderation of reviews, but the frozen design has no action for it. Anyone can report a review, and staff can decide the report, but nothing takes the text off the page. Only someone with database access could.
 - **Proposed change:** the action `moderate-post` (review, question or answer; hide or show again; reason of 10 to 500 characters), right `moderation.edit`, which admin already holds. Each use is audit-logged. Staff with that right see a "Hide" button next to questions and answers on the lesson page, and a list of reviews on `/admin/legal`. A hidden review no longer counts in the average.
 - **Screens and tables affected:** lesson page for staff, one tab on `/admin/legal`; no new tables (the `status` columns exist). **Migration:** one function to decide and one to list.
 - **Risk:** low. Hiding honest criticism would mislead buyers, so the reason is required and kept, and staff cannot edit a text or write one.
 - **Alternative:** reviews wait for approval before anyone sees them. That is safer, but means work for every review.
-- **Owner's reply:** waiting
+- **Owner's reply:** APPROVED, 1 Jan 2027

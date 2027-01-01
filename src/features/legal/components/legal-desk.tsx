@@ -12,12 +12,14 @@ import { REPORT_STEPS, type ReportStatus, REQUEST_STEPS, type StaffRequest } fro
 import { download } from "./download";
 import { Incidents } from "./incidents";
 import { Policies } from "./policies";
+import { Reviews } from "./reviews";
 import { DecisionButton, Due, OpenOrClosed, StaffList, Steps } from "./staff-parts";
 
 export function LegalDesk({ rights }: { rights: string[] }) {
   const can = (right: string) => rights.includes(right);
   const tabs = [
     { id: "reports", right: "moderation.view", content: <Reports canEdit={can("moderation.edit")} canOpen={can("course.approve")} /> },
+    { id: "reviews", right: "moderation.view", content: <Reviews canEdit={can("moderation.edit")} /> },
     { id: "requests", right: "consent.view", content: <Requests canEdit={can("consent.edit")} canExport={can("consent.export")} /> },
     { id: "policies", right: "policy.view", content: <Policies canEdit={can("policy.edit")} canPublish={can("policy.publish")} /> },
     { id: "incidents", right: "incident.view", content: <Incidents canEdit={can("incident.edit")} /> },

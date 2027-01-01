@@ -113,10 +113,9 @@ Built: cart, checkout with Razorpay, free courses, the result page, orders with 
 - An unpublished course is closed for its buyers too. The rule for this is decided in P28a.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
-## P11 (course player, progress, notes, questions, reviews), waiting for the owner's review
+## P11 (course player, progress, notes, questions, reviews), accepted by the owner on 1 Jan 2027
 Built: the lesson page for videos, articles, PDFs and slides, with the lesson list, our own video buttons and keys, resume on any device, progress that the server checks, private notes and bookmarks, questions with answers from the course team, reviews on the course page with a Report link, and the 30% watch limit for refunds. Run on 1 Jan 2027, local: browser 233 of 233, database 619 of 619, API 106 of 106, unit 258 of 258. Design: `docs/design/P11.md`.
 - **Real Bunny video is NOT RUN.** The player's messages follow a standard that Bunny names but does not print in full. Check play, resume, speed and progress with a real video before launch.
-- **Staff cannot hide a review or question yet.** This waits for CR-13. Do not open the site to the public before it is settled.
 - "Mark as complete" works without watching, as P11 asks. It counts for the course percentage, and so for certificates (P12a), but not as watching for refunds.
 - Videos without a known length cannot reach 90% by themselves.
 - Creators cannot add extra download files yet: only PDF and slides lessons have files.
@@ -124,5 +123,14 @@ Built: the lesson page for videos, articles, PDFs and slides, with the lesson li
 - Captions: P9, part 3c. Wishlist: P27a.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
+## P12a (certificates) and CR-13 (hiding posts), waiting for the owner's review
+Built: a certificate when every required lesson is complete, "My certificates", a page to print or save as PDF with a code and QR code, the public check at `/verify`, revoking with a reason (button on the check page, for staff with `certificate.edit`), and hiding or showing reviews, questions and answers. Run on 1 Jan 2027, local: browser 239 of 239, database 672 of 672, API 109 of 109, unit 260 of 260. Design: `docs/design/P12a.md`. New library: `qrcode-generator` 2.0.4 (MIT, no dependencies of its own), for the QR code.
+- **A refunded course keeps its certificate.** Someone could mark every lesson as complete without watching, get the certificate, and ask for a refund. P28a needs the owner's rule before launch. Suggested: a refund revokes the certificate.
+- Revoking is final. There is no way back in the site, and no new certificate for that person and course.
+- The QR code holds the site's address, so the real domain must be set before the first real certificate.
+- Grades come with exams (P12b). Until then every certificate says "Completed".
+- Hindi names print with the site's own font. A very long name was not tried on paper.
+- Safari, Firefox, real phones, a real printer and the hosted site: NOT RUN.
+
 ## Next task
-P12a: completion certificates, the public check page, and revoking. It starts when the owner has accepted P11.
+P27a: the learner dashboard. It starts when the owner has accepted P12a.

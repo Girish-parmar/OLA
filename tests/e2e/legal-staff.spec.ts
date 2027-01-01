@@ -48,7 +48,7 @@ test("the super admin sees the lists but cannot decide", async ({ page, context 
   clean.push(owner.removeRole);
   await signInAs(context, owner);
   await page.goto("/admin/legal");
-  await expect(page.getByRole("tab")).toHaveText(["Reports", "Data requests", "Documents", "Incidents"]);
+  await expect(page.getByRole("tab")).toHaveText(["Reports", "Reviews", "Data requests", "Documents", "Incidents"]);
   await page.getByRole("tab", { name: "Incidents" }).click();
   await expect(page.getByLabel("Show")).toBeVisible();
   await expect(page.getByRole("button", { name: "Log an incident" })).toHaveCount(0);
