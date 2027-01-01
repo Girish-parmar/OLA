@@ -25,7 +25,8 @@ test("a person signs out another device, then this one, and an ended session sho
   await page.goto(`/confirm?type=email&token_hash=${link.data.properties!.hashed_token}`);
   await page.getByRole("button", { name: "Confirm my email" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("link", { name: "Learning", exact: true })).toBeVisible();
+  await page.goto("/learn/settings");
 
   await expect(page.getByRole("heading", { name: "Your devices" })).toBeVisible();
   await expect(page.locator("main li")).toHaveCount(2);
@@ -50,7 +51,7 @@ test("a person signs out another device, then this one, and an ended session sho
   await page.goto(`/confirm?type=email&token_hash=${again.data.properties!.hashed_token}`);
   await page.getByRole("button", { name: "Confirm my email" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Learning", exact: true })).toBeVisible();
   const elsewhere = visitor();
   await elsewhere.auth.signInWithPassword({ email: user.email, password: user.password });
   await elsewhere.auth.signOut({ scope: "others" });

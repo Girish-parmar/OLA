@@ -123,14 +123,22 @@ Built: the lesson page for videos, articles, PDFs and slides, with the lesson li
 - Captions: P9, part 3c. Wishlist: P27a.
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
-## P12a (certificates) and CR-13 (hiding posts), waiting for the owner's review
+## P12a (certificates) and CR-13 (hiding posts), accepted by the owner on 1 Jan 2027
 Built: a certificate when every required lesson is complete, "My certificates", a page to print or save as PDF with a code and QR code, the public check at `/verify`, revoking with a reason (button on the check page, for staff with `certificate.edit`), and hiding or showing reviews, questions and answers. Run on 1 Jan 2027, local: browser 239 of 239, database 672 of 672, API 109 of 109, unit 260 of 260. Design: `docs/design/P12a.md`. New library: `qrcode-generator` 2.0.4 (MIT, no dependencies of its own), for the QR code.
-- **A refunded course keeps its certificate.** Someone could mark every lesson as complete without watching, get the certificate, and ask for a refund. P28a needs the owner's rule before launch. Suggested: a refund revokes the certificate.
-- Revoking is final. There is no way back in the site, and no new certificate for that person and course.
+- A completed refund revokes the certificate (owner's rule of 1 Jan 2027, built with P27a).
+- Revoking by staff is final. There is no way back in the site, and no new certificate for that person and course. After a refund, a person who buys the course again gets a new one.
 - The QR code holds the site's address, so the real domain must be set before the first real certificate.
 - Grades come with exams (P12b). Until then every certificate says "Completed".
 - Hindi names print with the site's own font. A very long name was not tried on paper.
 - Safari, Firefox, real phones, a real printer and the hosted site: NOT RUN.
 
+## P27a (learner dashboard), waiting for the owner's review
+Built: `/learn` with the lesson to go on with, progress and newest certificates; `/learn/courses`; `/learn/wishlist` with a "Save for later" button on course pages; one menu for all learner pages (sidebar, or tabs on a phone); the name in Settings; asking to delete the account, which the server allows only within 15 minutes of signing in. Also the rule that a refund revokes the certificate. Run on 1 Jan 2027, local: unit 272 of 272; the full database, API and browser run is not finished yet. Design: `docs/design/P27a.md`.
+- **Deleting an account sends a request to staff.** Nothing is erased by itself. What is erased and kept is decided in P28a, with the retention periods the owner still has to give.
+- "Choose interests and goal" on the first visit is left out: the frozen design has no table for it. It needs a change request if wanted.
+- People with an account can still save a course they already own. It does no harm.
+- The header now says "Learning" instead of "Settings"; Settings is in the learner's menu.
+- Safari, Firefox, real phones and the hosted site: NOT RUN.
+
 ## Next task
-P27a: the learner dashboard. It starts when the owner has accepted P12a.
+P26a: the creator dashboard. It starts when the owner has accepted P27a.

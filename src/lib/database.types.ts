@@ -81,14 +81,14 @@ isOneToOne: false
                   ]
                 },"certificates": {
                   Row: {
-                    "course_id": string,"course_snapshot": string,"created_at": string,"enrollment_id": string,"id": string,"issued_at": string,"name_snapshot": string,"public_id": string,"revoke_reason": string | null,"revoked_at": string | null,"updated_at": string,"user_id": string
+                    "course_id": string,"course_snapshot": string,"created_at": string,"enrollment_id": string,"id": string,"issued_at": string,"name_snapshot": string,"public_id": string,"refunded": boolean,"revoke_reason": string | null,"revoked_at": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id": string,"course_snapshot": string,"created_at"?: string,"enrollment_id": string,"id"?: string,"issued_at"?: string,"name_snapshot": string,"public_id": string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id": string
+                    "course_id": string,"course_snapshot": string,"created_at"?: string,"enrollment_id": string,"id"?: string,"issued_at"?: string,"name_snapshot": string,"public_id": string,"refunded"?: boolean,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "course_id"?: string,"course_snapshot"?: string,"created_at"?: string,"enrollment_id"?: string,"id"?: string,"issued_at"?: string,"name_snapshot"?: string,"public_id"?: string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "course_id"?: string,"course_snapshot"?: string,"created_at"?: string,"enrollment_id"?: string,"id"?: string,"issued_at"?: string,"name_snapshot"?: string,"public_id"?: string,"refunded"?: boolean,"revoke_reason"?: string | null,"revoked_at"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1241,6 +1241,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wishlists": {
+                  Row: {
+                    "course_id": string,"created_at": string,"id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"id"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wishlists_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wishlists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1385,6 +1411,9 @@ isOneToOne: false
               "current": boolean,"id": string,"label": string,"last_seen_at": string
             }[]
                            },
+"my_learning":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
@@ -1508,6 +1537,9 @@ isOneToOne: false
 "set_ticket_state":
 { Args: { "p_ip": unknown,"p_request_id": string,"p_state": Database["public"]['Enums']["ticket_status"],"p_ticket": string,"p_user": string }; Returns: Json
                            },
+"set_wish":
+{ Args: { "p_course": string,"p_on": boolean }; Returns: undefined
+                           },
 "sign_in_attempt":
 { Args: { "p_key": string }; Returns: {
               "allowed": boolean,"retry_after_seconds": number
@@ -1515,6 +1547,9 @@ isOneToOne: false
                            },
 "sign_in_succeeded":
 { Args: { "p_key": string }; Returns: undefined
+                           },
+"signed_in_lately":
+{ Args: { "p_session": string,"p_user": string }; Returns: boolean
                            },
 "site_paused":
 { Args: { "p_user": string }; Returns: boolean

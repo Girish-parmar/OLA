@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { callDatabase } from "./database.ts";
+import { AppError } from "./errors.ts";
 import type { ActionConfig } from "./pipeline.ts";
 
 const HOUR = 3600;
@@ -31,8 +32,13 @@ const requestInput = z.discriminatedUnion("kind", [
 export function createDataRequest(admin: SupabaseClient): ActionConfig<typeof requestInput> {
   return {
     action: "create-data-request", input: requestInput, ipLimit, access: signedIn(10),
-    service: ({ input, userId, ip, requestId }) =>
-      callDatabase(admin, "create_data_request", { p_user: userId, p_kind: input.kind, p_details: input.details ?? null, p_ip: ip, p_request_id: requestId }),
+    async service({ input, userId, sessionId, ip, requestId }) {
+      // Someone else at an unlocked phone must not be able to delete the account.
+      if (input.kind === "erase" && !(await callDatabase(admin, "signed_in_lately", { p_user: userId, p_session: sessionId }))) {
+        throw new AppError("UNAUTHENTICATED", "For your safety, sign in again first.");
+      }
+      return callDatabase(admin, "create_data_request", { p_user: userId, p_kind: input.kind, p_details: input.details ?? null, p_ip: ip, p_request_id: requestId });
+    },
   };
 }
 

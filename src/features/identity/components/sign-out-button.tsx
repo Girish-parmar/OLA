@@ -26,7 +26,7 @@ export function AccountLinks({ messages }: { messages: ReactNode }) {
   return (
     <>
       {messages}
-      <Link href="/learn/settings" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{t("identity.settings")}</Link>
+      <Link href="/learn" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{t("learner.link")}</Link>
       <SignOutButton />
     </>
   );

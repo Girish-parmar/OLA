@@ -6,8 +6,8 @@ import type { CourseDetail } from "../schemas/catalogue";
 import { CourseCover } from "./course-cover";
 import { accessLabel, priceLabel } from "./labels";
 
-/** `buy` is the button and `note` the line below it. They and the reviews come from the page, because other modules own them. */
-export function CoursePage({ course, buy, note, reviews }: { course: CourseDetail; buy: ReactNode; note: string | null; reviews: ReactNode }) {
+/** `buy` is the button and `note` the line below it. They, `save` and the reviews come from the page, because other modules own them. */
+export function CoursePage({ course, buy, note, save, reviews }: { course: CourseDetail; buy: ReactNode; note: string | null; save: ReactNode; reviews: ReactNode }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <article className="grid min-w-0 content-start gap-8">
@@ -25,6 +25,7 @@ export function CoursePage({ course, buy, note, reviews }: { course: CourseDetai
             {course.rating_avg !== null && <p>{t("course.rating", { rating: course.rating_avg.toFixed(1) })}</p>}
           </div>
         </CourseCover>
+        {save}
 
         {course.outcomes.length > 0 && (
           <section className="grid gap-4">

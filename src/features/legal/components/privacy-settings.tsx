@@ -71,7 +71,8 @@ function DataRequests({ requests }: { requests: DataRequest[] }) {
       <form noValidate onSubmit={submit} className="grid gap-4">
         <Select required label={t("legal.request.kind")} error={message(errors.kind)} {...register("kind")}>
           <option value="">{t("legal.request.choose")}</option>
-          {REQUEST_KINDS.map((item) => <option key={item} value={item}>{t(`legal.request.${item}`)}</option>)}
+          {/* Deleting the account has its own button, which needs a recent sign-in. */}
+          {REQUEST_KINDS.filter((item) => item !== "erase").map((item) => <option key={item} value={item}>{t(`legal.request.${item}`)}</option>)}
         </Select>
         {kind && (
           <Textarea label={t("legal.request.details")} maxLength={2000} required={kind === "correct" || kind === "nominate"} error={message(errors.details)}

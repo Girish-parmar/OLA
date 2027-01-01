@@ -38,3 +38,6 @@ export type TwoStepState = { required: boolean; step: "setup" | "verify" | "done
 
 export const deviceSchema = z.object({ id: z.uuid(), label: z.string(), last_seen_at: z.string(), current: z.boolean() });
 export type Device = z.output<typeof deviceSchema>;
+
+export const nameSchema = z.object({ name: z.string().trim().min(2, "profile.error").max(120, "profile.error").regex(/^\P{Cc}*$/u, "profile.error") });
+export type NameForm = z.output<typeof nameSchema>;

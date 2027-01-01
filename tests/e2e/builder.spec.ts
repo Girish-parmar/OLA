@@ -37,7 +37,7 @@ async function open(page: Page) {
   await page.goto(`/confirm?type=email&token_hash=${link.data.properties!.hashed_token}`);
   await page.getByRole("button", { name: "Confirm my email" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Learning", exact: true })).toBeVisible();
   await page.goto("/creator/courses");
   return creator;
 }
