@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CoursePage } from "@/features/catalogue/components/course-page";
+import { BuyButton } from "@/features/commerce/components/buy-button";
+import { getCommerceDetails } from "@/features/commerce/services/details";
 import { getCourse } from "@/features/catalogue/services/catalogue";
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
@@ -20,6 +22,10 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
 export default async function Page({ params }: PageProps<"/courses/[slug]">) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
+  const free = course.price_paise === 0;
+  const details = free ? null : await getCommerceDetails();
+  const open = free || details?.open === true;
+  const note = open ? details && t("course.refund", { days: details.refundDays, percent: details.refundMaxWatched }) : t("course.notOpen");
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -36,7 +42,7 @@ export default async function Page({ params }: PageProps<"/courses/[slug]">) {
       {/* "<" is escaped so course text can never close the script tag. */}
       {/* eslint-disable-next-line react/no-danger -- JSON made here, with "<" escaped so it cannot close the tag */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c") }} />
-      <CoursePage course={course} />
+      <CoursePage course={course} note={note} buy={<BuyButton slug={course.slug} free={free} open={open} />} />
     </>
   );
 }

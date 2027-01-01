@@ -18,11 +18,11 @@ export class ActionError extends Error {
   }
 }
 
-/** Calls an Edge Function as the signed-in user. */
-export async function callAction(action: string, input: Record<string, unknown>): Promise<unknown> {
+/** Calls an Edge Function as the signed-in user. With a key, sending it twice does it once. */
+export async function callAction(action: string, input: Record<string, unknown>, key?: string): Promise<unknown> {
   const { data } = await browserDatabase().auth.getSession();
   if (!data.session) throw new ActionError("UNAUTHENTICATED", t("ui.signedOut"));
-  return send(action, input, data.session.access_token);
+  return send(action, input, data.session.access_token, key);
 }
 
 /** Calls an Edge Function that needs no session, such as sign-in. */
@@ -34,12 +34,12 @@ export async function callOptionalAction(action: string, input: Record<string, u
   return send(action, input, data.session?.access_token ?? env.supabaseKey);
 }
 
-async function send(action: string, input: Record<string, unknown>, token: string): Promise<unknown> {
+async function send(action: string, input: Record<string, unknown>, token: string, key?: string): Promise<unknown> {
   let answer: z.output<typeof envelope>;
   try {
     const response = await fetch(`${env.supabaseUrl}/functions/v1/${action}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: env.supabaseKey, Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json", apikey: env.supabaseKey, Authorization: `Bearer ${token}`, ...(key && { "Idempotency-Key": key }) },
       body: JSON.stringify({ v: 1, ...input }),
       signal: AbortSignal.timeout(20_000),
     });

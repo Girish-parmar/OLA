@@ -26,8 +26,6 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - P9 NOT RUN: anything against a real Bunny account. No account exists yet. See `docs/design/P9.md` for the set-up and tests.
 - The repository is public; the owner confirmed it on 1 Jan 2027. Dependabot alerts: the owner still has to turn them on.
 - P7 left out, per the release plan and your answers: under-18 sign-up and parental consent, creator application and KYC, SMS codes, Google sign-in (needs your key). CAPTCHA is asked on every attempt, not only after failures.
-- "Expired access ends at once" cannot be tested until enrolments exist. P13a must add it to `can_access` with a test. Suspension and unpublishing are tested.
-- Nothing calls `can_access` yet. P9 (video) and file links must.
 - Hosted Supabase must have TOTP and recovery codes switched on. Before the first real admin signs in, they must set up two-step at once.
 - On hosted Supabase, check after the first migration that an ended session is refused: it relies on the `db_pre_request` setting.
 - P7 NOT RUN: a real authenticator app scanning the picture, recovery codes on hosted Supabase, the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
@@ -35,7 +33,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
 - No screen sets a creator's page address yet (P9a or P10a).
-- Testimonials and reviews: P11. Certificate check: P12a. Buy button and refund summary: P13a. Legal links: P20a.
+- Testimonials and reviews: P11. Certificate check: P12a.
 
 ## Not run
 - Real phones, Safari and Firefox. Browser tests used Chromium only.
@@ -52,7 +50,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - The first super_admin on staging and production must be added by hand in the database. Write the steps in P32a.
 - A super_admin can give the creator role without the P7 approval and KYC check. An admin cannot.
 - The owner should confirm the default rights in `docs/design/P6.md`: admins have no export rights.
-- Owner to answer Q7 (refund rule) before P13a, and Q9 (named people) before P32a. Q11 only if outside creators sell.
+- Owner to answer Q9 (named people) before P32a. Q11 only if outside creators sell.
 - High risks K1 to K5 in `DECISIONS.md` section 1.4.
 - **K1 stays open until CAPTCHA is switched on in hosted Supabase Auth.** The owner accepted on 26 Dec 2026 that direct calls are then slowed, not locked.
 - Do not open sign-up to real people before the privacy notice and consent (P20a).
@@ -101,8 +99,19 @@ Built: the form on the Help page for visitors and signed-in people (CR-2), `/lea
 Built: one list of every page with its title, right, menu and search rule; sign-in and two-step lead back to the page asked for; redirects with loop protection; `/super/switches` with maintenance mode and new accounts, each change needing a reason and a fresh code. Run on 1 Jan 2027, local: with CR-11: browser 218 of 218, database 415 of 415, API 86 of 86, unit 233 of 233. Design: `docs/design/P23a.md`.
 - **Two-step codes have no limit for each account.** They go straight to Supabase, and its hook for this needs the Team plan. Locally, 60 wrong codes in a row were not limited. Check the hosted limit for each address on staging. The owner has not yet said whether to accept this or take the Team plan.
 - CR-11 is built: `/admin/settings` adds and removes redirects and lists pages people could not find. Anyone can send made-up addresses to that list, but it holds no more than 1,000.
-- The `payments` switch comes with P13a, and the certificate check limit with P12a.
+- The certificate check limit comes with P12a.
 - Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
 
+## P13a (cart, checkout, payment, invoice, refunds, ledger), waiting for the owner's review
+Built: cart, checkout with Razorpay, free courses, the result page, orders with invoice and credit notes, refund requests, `/admin/refunds`, the ledger, the 15-minute payment check and the `payments` switch. Run on 1 Jan 2027, local, against a stand-in for Razorpay: browser 227 of 227, database 526 of 526, API 100 of 100, unit 250 of 250. Design: `docs/design/P13a.md`.
+- **Real Razorpay is NOT RUN, not even in test mode.** No account or keys exist. The set-up steps are in the design file.
+- Paid courses stay closed until the seller's details and the tax rate are saved and a CA has confirmed them.
+- Invoices are pages to print, not stored files. This waits for the owner's answer to CR-12.
+- Watch time is measured from P11, so the 30% refund limit cannot be checked until then.
+- If one order is paid twice, staff are alerted and refund the second payment in the Razorpay dashboard.
+- There is no screen to see all orders yet (P25a), and no creator share (Q11).
+- An unpublished course is closed for its buyers too. The rule for this is decided in P28a.
+- Safari, Firefox, real phones and the hosted site: NOT RUN.
+
 ## Next task
-P13a (cart, checkout and payment). It waits for the rest of the owner's answer to Q7. Given on 1 Jan 2027: a refund is possible up to 30% watched. Missing: within how many days. Progress is only measured from P11, so until then staff check it by hand.
+P11: the course player, progress, notes, questions and reviews. It starts when the owner has accepted P13a.

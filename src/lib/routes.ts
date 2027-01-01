@@ -1,7 +1,7 @@
 import type { TextKey } from "./i18n";
 
 /** Switches a super admin can flip. Each is a row in `feature_flags`. */
-export const FLAGS = ["maintenance", "sign_ups"] as const;
+export const FLAGS = ["maintenance", "payments", "sign_ups"] as const;
 export type FlagKey = (typeof FLAGS)[number];
 
 type Route = {
@@ -39,9 +39,15 @@ export const ROUTES = {
   "/confirm": { title: "identity.confirm.title", duringMaintenance: true },
   "/two-step": { title: "identity.twoStep.title", signedIn: true, duringMaintenance: true },
 
+  "/cart": { title: "cart.title" },
+  "/checkout": { title: "checkout.title", signedIn: true },
+  "/orders/[id]/result": { title: "result.title", signedIn: true },
+
   // Visitors may watch free previews.
   "/learn/[course]/[lesson]": { title: "player.title" },
   "/learn/notifications": { title: "messages.title", signedIn: true },
+  "/learn/orders": { title: "orders.title", signedIn: true },
+  "/learn/orders/[id]": { title: "invoice.title", signedIn: true },
   "/learn/settings": { title: "identity.settings", signedIn: true },
   "/learn/support": { title: "support.title", signedIn: true },
 
@@ -50,6 +56,7 @@ export const ROUTES = {
 
   "/admin/courses": { title: "review.title", rights: ["course.approve"], menu: true },
   "/admin/courses/[versionId]": { title: "review.title", rights: ["course.approve"] },
+  "/admin/refunds": { title: "refunds.title", rights: ["order.view"], menu: true },
   "/admin/tickets": { title: "desk.title", rights: ["ticket.view"], menu: true },
   // One right for each tab.
   "/admin/legal": { title: "staff.title", rights: ["moderation.view", "consent.view", "policy.view", "incident.view"], menu: true },
@@ -64,7 +71,8 @@ export const ROUTES = {
 
 export type RoutePath = keyof typeof ROUTES;
 const LIST = Object.entries(ROUTES) as [RoutePath, Route][];
-const PATTERNS = LIST.filter(([path]) => path.includes("["))
+// The one with the longest fixed beginning first, as Next.js does: an invoice is not a lesson of a course called "orders".
+const PATTERNS = LIST.filter(([path]) => path.includes("[")).sort(([a], [b]) => b.indexOf("[") - a.indexOf("["))
   .map(([path, route]) => ({ path, route, test: new RegExp(`^${path.replace(/\[[^\]]+\]/g, "[^/]+")}$`) }));
 
 /** `fixed` is false when part of the address names a course, a person or a record. */

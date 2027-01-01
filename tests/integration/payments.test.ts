@@ -19,8 +19,10 @@ const handlers = {
   order: createHandler(createOrder(admin, razorpay), ports), verify: createHandler(verifyPayment(admin, razorpay), ports),
   request: createHandler(requestRefund(admin), ports), decide: createHandler(decideRefund(admin, razorpay), ports),
 };
+// Every field any of these actions can answer with.
+type Answer = { orderId: string; number: string; refundId: string; status: string; outcome: string; checkout: { providerOrderId: string } };
 async function read(response: Response) {
-  const { data, error } = await response.json() as { data: any; error: { code: string; message: string } | null };
+  const { data, error } = await response.json() as { data: Answer; error: { code: string; message: string } | null };
   return { data, code: error?.code ?? null, status: response.status };
 }
 const call = async (action: keyof typeof handlers, token: string | null, body: object, key = randomUUID() as string) =>
@@ -50,7 +52,7 @@ async function buyer() { const one = await person("user"); await acceptPolicies(
 async function order(one: Person) {
   const made = await call("order", one.token, { courseIds: [COURSE], seenTotalPaise: PRICE, billing });
   expect(made.code).toBeNull();
-  return { id: made.data.orderId as string, providerId: made.data.checkout.providerOrderId as string, number: made.data.number as string };
+  return { id: made.data.orderId, providerId: made.data.checkout.providerOrderId, number: made.data.number };
 }
 async function paidOrder(one: Person) {
   const made = await order(one);
