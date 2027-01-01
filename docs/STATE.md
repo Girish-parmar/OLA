@@ -2,7 +2,7 @@
 
 Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 
-**Stage:** 3, build (Release 1) · **Design:** APPROVED and FROZEN · **Updated:** 26 Dec 2026
+**Stage:** 3, build (Release 1) · **Design:** APPROVED and FROZEN · **Updated:** 1 Jan 2027
 
 ## Done
 | Task | Evidence |
@@ -19,6 +19,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | Task | Evidence (run on 26 Dec 2026) |
 | --- | --- |
 | P8 Security hardening (scanning moved to P9, CR-5) | Threat model approved. Local: browser 110 of 110, database 175 of 175, API 50 of 50, unit 90 of 90. The GitHub run passed. Hosting: NOT RUN |
+| P10a Course builder, review and publishing | Run on 1 Jan 2027, local: browser 138 of 138, database 175 of 175, API 56 of 56, unit 114 of 114. Design and gaps: `docs/design/P10a.md` |
 
 ## Not finished
 - **P9 is in progress** (Bunny Stream, no DRM). Built: video records, the three server actions, player page with free previews and email watermark, creator upload screen with resume, usage and cost page with a warning (CR-6). Run on 26 Dec 2026, local, against a stand-in for Bunny: browser 125 of 125, database 175 of 175, API 53 of 53, unit 104 of 104. Not built: captions (owner's yes), document uploads with scanning (needs a scanner), email alerts (P17a).
@@ -58,8 +59,14 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - Do not open sign-up to real people before the privacy notice and consent (P20a).
 - K1 tested on 26 Dec 2026 (local): 12 wrong passwords sent straight to Supabase Auth, then the right one signed in. There is no lockout there.
 
-## P10a (course builder), doing
-Part 1 built: tables, rules and the actions save-course-draft, submit-course, decide-course and publish-course. Local: browser 125 of 125, database 175 of 175, API 55 of 55, unit 104 of 104. Part 2 built: thumbnail and document uploads through create-upload and complete-upload, checked by content, private storage, scan hook (no scanner chosen, so documents stay pending). Now: API 56 of 56, unit 106 of 106. Part 3 built: creator builder screens with autosave. Now: browser 128 of 128, unit 110 of 110. Not built: review screen. Design: `docs/design/P10a.md`. The hosted site needs `SITE_URL` set for Edge Functions.
+## P10a (course builder), review
+All four parts are built: rules and actions, uploads, creator builder, and the admin review screens (`/admin/courses`).
+- **A reviewer cannot see the thumbnail, PDFs or slides.** `get-file` is not built, and a thumbnail has no assetId, so showing it needs a change request.
+- No malware scanner is chosen, so a course with a PDF or slides cannot be submitted.
+- The outdated-copy check is made by the screen, not by the database. A direct API call could still approve a copy sent seconds earlier.
+- Run `pnpm db:reset` before `pnpm test:db` if browser or API tests ran first: two database tests count the sample courses, and made-up courses stay hidden in the table.
+- Decision notices are queued as `notify_course_decided` jobs. P17a sends them.
+- The hosted site needs `SITE_URL` set for Edge Functions. Hosted run: NOT RUN.
 
 ## Next task
-P10a part 4: the admin review screen.
+P20a (policies, consent, data requests, takedown). It depends on P7 and P8, so **the owner must approve P8 first**.

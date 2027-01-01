@@ -17,6 +17,7 @@ export default async function SettingsPage() {
       <h1 className="text-3xl font-extrabold">{t("identity.settings")}</h1>
       <p><Link href="/two-step" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("identity.devices.twoStep")}</Link></p>
       {viewer?.rights.has("course.create") && <p><Link href="/creator/courses" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("authoring.title")}</Link></p>}
+      {viewer?.rights.has("course.approve") && <p><Link href="/admin/courses" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("review.title")}</Link></p>}
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("identity.devices.title")}</h2>
         <p className="text-muted">{t("identity.devices.body")}</p>

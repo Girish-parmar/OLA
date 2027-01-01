@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+import { admin, person, visitor } from "../integration/local";
+import { check, connectReview, sentCourse, signInAs, tickAll } from "./review-helpers";
+
+const clean: (() => PromiseLike<unknown>)[] = [];
+test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+
+test("a course is public only after it is approved and published", async ({ page, context }) => {
+  const [creator, boss] = await Promise.all([person("creator"), person("admin")]);
+  clean.push(creator.removeRole, boss.removeRole);
+  const course = await sentCourse(creator);
+  clean.push(course.remove);
+  const { slug } = (await admin.from("courses").select("slug").eq("id", course.courseId).single()).data as { slug: string };
+  // Asked of the database: the site may keep an earlier "not found" for a few minutes.
+  const isPublic = async () => (await visitor().rpc("course_detail", { p_slug: slug })).data !== null;
+  await connectReview(page);
+  await signInAs(context, boss);
+  await page.goto(`/admin/courses/${course.versionId}`);
+  await tickAll(page);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("heading", { name: "Approved" })).toBeVisible();
+  expect(await isPublic()).toBe(false);
+
+  await page.getByRole("button", { name: "Publish" }).click();
+  const dialog = page.getByRole("dialog", { name: `Publish ${course.title}?` });
+  await expect(dialog).toBeVisible();
+  await check(page);
+  await dialog.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("heading", { name: "Published" })).toBeVisible();
+  expect(await isPublic()).toBe(true);
+  await page.goto(`/courses/${slug}`);
+  await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
+});

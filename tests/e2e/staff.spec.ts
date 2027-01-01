@@ -44,6 +44,8 @@ async function check(page: Page) {
   await expect(page.locator("h1")).toHaveCount(1);
   const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(content).toBeLessThanOrEqual(screen!);
+  // A message that is still fading in has too little contrast for a moment.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
