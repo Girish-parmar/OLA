@@ -16,6 +16,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
 | P8 Security hardening (scanning moved to P9, CR-5) | Owner approved on 1 Jan 2027. Hosting: NOT RUN |
 | P17a Notifications | Owner approved on 1 Jan 2027. Real email: NOT RUN |
+| P21a Support tickets, Help form, complaints page | Owner approved on 1 Jan 2027, with the extra table `ticket_files`. Gaps listed below |
 | P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
@@ -85,15 +86,15 @@ Built: the questions a creator answers when submitting, the content checks a rev
 - Any reviewer may sign finance, health and law courses. The owner should confirm that no special qualification is needed.
 - A course approved before this change has no checks and cannot be published. None exists outside test data.
 
-## P21a (support tickets), in review
+## P21a (support tickets), done with these gaps
 Built: the form on the Help page for visitors and signed-in people (CR-2), `/learn/support` with replies and reopening, `/admin/tickets` with staff notes and steps, the complaints page `/grievance`, files on messages, clocks that alert staff once when missed, and messages to both sides. Run on 1 Jan 2027, local: browser 189 of 189, database 340 of 340, API 74 of 74, unit 191 of 191. Design: `docs/design/P21a.md`.
 - **No grievance officer is named (Q9).** The page says so. The owner must give a name and contact before launch. The screen to enter it comes with P25a; until then it is a setting in the database.
 - **Visitors get our answers only by email, so the public form needs email sending switched on first** (steps in `docs/design/P17a.md`).
 - There is no malware scanner, so on a hosted site no file on a ticket can be opened yet.
-- One table was added to the frozen list, `ticket_files`, because the frozen action takes files but no table kept them. The owner should confirm it.
+- One table was added to the frozen list, `ticket_files`, because the frozen action takes files but no table kept them. The owner confirmed it on 1 Jan 2027.
 - The owner must say how long tickets and their files are kept. Nothing is deleted now.
 - Every admin gets a message for each new ticket.
 - Safari, Firefox, real phones, real email and the hosted site: NOT RUN.
 
 ## Next task
-After the owner sets P21a `done`: P13a (cart, checkout and payment). It needs the owner's answer to Q7, the refund rule, first: how many days, and up to how much of the course watched.
+P13a (cart, checkout and payment). It waits for the owner's answer to Q7, the refund rule: how many days, and up to how much of the course watched.
