@@ -19,6 +19,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P21a Support tickets, Help form, complaints page | Owner approved on 1 Jan 2027, with the extra table `ticket_files`. Gaps listed below |
 | P22a Course claims and regulated topics, with the AI line on course pages (CR-10) | Owner approved on 1 Jan 2027. Gaps listed below |
 | P23a Page access, redirects, limits, switches, with the Settings page for redirects (CR-11) | Owner approved P23a and CR-11 on 1 Jan 2027. Gaps listed below |
+| P13a Cart, checkout, payment, invoice, refunds, ledger, with the invoice as a page to print (CR-12) | Owner approved on 1 Jan 2027. Real Razorpay: NOT RUN. Gaps listed below |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
@@ -102,11 +103,11 @@ Built: one list of every page with its title, right, menu and search rule; sign-
 - The certificate check limit comes with P12a.
 - Switches on more than one web server, Safari, Firefox, real phones and the hosted site: NOT RUN.
 
-## P13a (cart, checkout, payment, invoice, refunds, ledger), waiting for the owner's review
+## P13a (cart, checkout, payment, invoice, refunds, ledger), done with these gaps
 Built: cart, checkout with Razorpay, free courses, the result page, orders with invoice and credit notes, refund requests, `/admin/refunds`, the ledger, the 15-minute payment check and the `payments` switch. Run on 1 Jan 2027, local, against a stand-in for Razorpay: browser 227 of 227, database 526 of 526, API 100 of 100, unit 250 of 250. Design: `docs/design/P13a.md`.
 - **Real Razorpay is NOT RUN, not even in test mode.** No account or keys exist. The set-up steps are in the design file.
 - Paid courses stay closed until the seller's details and the tax rate are saved and a CA has confirmed them.
-- Invoices are pages to print, not stored files. This waits for the owner's answer to CR-12.
+- Invoices are pages to print, not stored files (CR-12).
 - Watch time is measured from P11, so the 30% refund limit cannot be checked until then.
 - If one order is paid twice, staff are alerted and refund the second payment in the Razorpay dashboard.
 - There is no screen to see all orders yet (P25a), and no creator share (Q11).
@@ -114,4 +115,4 @@ Built: cart, checkout with Razorpay, free courses, the result page, orders with 
 - Safari, Firefox, real phones and the hosted site: NOT RUN.
 
 ## Next task
-P11: the course player, progress, notes, questions and reviews. It starts when the owner has accepted P13a.
+P11: the course player, progress, notes, questions and reviews. In progress since 1 Jan 2027.

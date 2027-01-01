@@ -136,7 +136,7 @@ Direction is UI, hook, service, data access. Modules never import another module
 | certificates | public_id, enrollment_id, name_snapshot, course_snapshot, issued_at, revoked_at, revoke_reason | P12a |
 | orders, order_items | number, status, subtotal, discount, tax, total (paise), buyer_gstin; course, version, amounts | P13a |
 | payments, payment_events | order_id, provider_id, status, amount; provider_event_id unique, payload_hash | P13a |
-| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. `storage_key` is not made: see CR-12 | P13a |
+| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. No `storage_key`: the invoice is a page to print (CR-12) | P13a |
 | ledger_accounts, ledger_transactions, ledger_entries, creator_earnings | code, kind; ref_type, ref_id; debit, credit (paise); shares, hold_until, status | P13a; `creator_earnings` waits for Q11 |
 | templates, notifications, notification_preferences | event, channel, locale, body; dedupe_key unique, status, attempts; category, channel, enabled | P17a |
 | policies, policy_acceptances, consents | kind, version, effective_at, body; user, version, ip; purpose, granted_at, withdrawn_at | P20a |
