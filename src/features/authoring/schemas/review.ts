@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ContentCheck, Rule, Topic } from "./content";
 import type { CourseState, Files, LessonType, LEVELS } from "./builder";
 
 export const CHECKS = ["quality", "copyright", "pricing"] as const;
@@ -17,13 +18,14 @@ export type ReviewLesson = { id: string; title: string; type: LessonType; isPrev
 export type ReviewCourse = QueueItem & {
   status: CourseState; subtitle: string | null; description: string | null; category: string | null; level: (typeof LEVELS)[number]; language: string;
   outcomes: string[]; prerequisites: string[]; pricePaise: number; validityDays: number | null; thumbnail: boolean;
+  topic: Topic; usesAi: boolean | null; priceDataUntil: string | null; checks: ContentCheck[];
   sections: { id: string; title: string; lessons: ReviewLesson[] }[];
   history: { id: string; decision: CourseState; at: string; comments: Comment[] }[];
 };
 
 /** What the reviewer has filled in. `lessons` holds comments by lesson id. */
-export type ReviewForm = { checklist: Checklist; general: string; lessons: Record<string, string> };
-export const EMPTY_FORM: ReviewForm = { checklist: { quality: false, copyright: false, pricing: false }, general: "", lessons: {} };
+export type ReviewForm = { checklist: Checklist; checks: Partial<Record<Rule, boolean>>; general: string; lessons: Record<string, string> };
+export const EMPTY_FORM: ReviewForm = { checklist: { quality: false, copyright: false, pricing: false }, checks: {}, general: "", lessons: {} };
 
 export function toComments(form: ReviewForm): Comment[] {
   const comments: Comment[] = Object.entries(form.lessons).map(([lessonId, text]) => ({ lessonId, text: text.trim() }));
@@ -31,9 +33,9 @@ export function toComments(form: ReviewForm): Comment[] {
 }
 
 /** What stops a decision. The server checks everything again. */
-export function reviewProblem(decision: Decision, form: ReviewForm): "checklist" | "comments" | "short" | null {
+export function reviewProblem(decision: Decision, form: ReviewForm, rules: Rule[]): "checklist" | "comments" | "short" | null {
   const comments = toComments(form);
   if (comments.some(({ text }) => text.length < 5 || text.length > 1000)) return "short";
-  if (decision === "approved") return CHECKS.every((check) => form.checklist[check]) ? null : "checklist";
+  if (decision === "approved") return CHECKS.every((check) => form.checklist[check]) && rules.every((rule) => form.checks[rule]) ? null : "checklist";
   return comments.length ? null : "comments";
 }

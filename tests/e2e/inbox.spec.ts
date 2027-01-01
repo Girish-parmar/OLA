@@ -9,7 +9,7 @@ import { check, signInAs } from "./review-helpers";
 const secret = "s".repeat(32);
 const ports = testPorts(["http://localhost:3111"]);
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 async function connect(page: Page) {
   const handlers = {
@@ -39,7 +39,8 @@ test("an admin edits a template, sends a test, and reads it in their messages", 
   const event = { "phone-light": "course_approved", "phone-dark": "course_changes", desktop: "data_request_decided" }[test.info().project.name]!;
   const { data: old } = await boss.client.from("templates").select("id, title, body, variables").eq("event", event).eq("channel", "in_app").single();
   clean.push(async () => {
-    const { data } = await boss.client.from("templates").select("updated_at").eq("id", old!.id).single();
+    const { data, error } = await boss.client.from("templates").select("updated_at").eq("id", old!.id).single();
+    expect(error).toBeNull();
     expect((await admin.rpc("save_template", { p_user: boss.id, p_template: old!.id, p_title: old!.title, p_body: old!.body, p_seen: data!.updated_at, p_ip: null, p_request_id: null })).error).toBeNull();
   });
   await connect(page);

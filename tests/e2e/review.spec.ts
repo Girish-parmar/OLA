@@ -4,7 +4,7 @@ import { admin, person, roleId, SEED_SUPER } from "../integration/local";
 import { check, connectReview, sentCourse, signInAs, tickAll } from "./review-helpers";
 
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 test("only a reviewer can open the review screens", async ({ page, context }) => {
   const creator = await person("creator");
@@ -63,7 +63,7 @@ test("a reviewer asks for changes, is stopped on an outdated copy, then approves
   const approve = page.getByRole("button", { name: "Approve" });
   const ask = page.getByRole("button", { name: "Ask for changes" });
   await approve.click();
-  await expect(page.getByText("Tick all three checks to approve.")).toBeVisible();
+  await expect(page.getByText("Tick every check to approve.")).toBeVisible();
   await ask.click();
   await expect(page.getByText("Write at least one comment")).toBeVisible();
   await page.getByLabel("Comment on Read first").fill("No");
@@ -119,5 +119,32 @@ test("nobody gets a decision form for their own course, and an unknown course is
   await check(page);
   await page.goto(`/admin/courses/${randomUUID()}`);
   await expect(page.getByRole("heading", { name: "Course not found" })).toBeVisible();
+  await check(page);
+});
+
+test("a finance course shows its extra checks, points to risky words, and keeps the reviewer's name", async ({ page, context }) => {
+  const [creator, boss] = await Promise.all([person("creator"), person("admin")]);
+  clean.push(creator.removeRole, boss.removeRole);
+  const course = await sentCourse(creator, { p_topic: "finance", p_price_data_until: "2026-06-30" });
+  clean.push(course.remove);
+  expect((await admin.from("course_versions").update({ description: "Guaranteed results. Only 5 seats left!" }).eq("id", course.versionId)).error).toBeNull();
+  await connectReview(page);
+  await signInAs(context, boss);
+  await page.goto(`/admin/courses/${course.versionId}`);
+  await expect(page.getByText("30 Jun 2026")).toBeVisible();
+  await expect(page.getByText("“guaranteed” in Description")).toBeVisible();
+  await expect(page.getByText("“seats left” in Description")).toBeVisible();
+  await tickAll(page);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Tick every check to approve.")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Regulated topic" }).check();
+  await page.getByRole("checkbox", { name: "Share market" }).check();
+  await check(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/P22a-review-${test.info().project.name}.png`, fullPage: true });
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("heading", { name: "Approved" })).toBeVisible();
+  const signed = page.getByRole("region", { name: "Content checks" }).getByRole("listitem");
+  await expect(signed).toHaveCount(7);
+  await expect(signed.filter({ hasText: `Checked by ${boss.name}` })).toHaveCount(7);
   await check(page);
 });

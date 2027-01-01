@@ -15,6 +15,7 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 | P6 Roles and role assignment, with custom roles (CR-4) | Owner approved on 26 Dec 2026 |
 | P7 Sign-in, sessions, access, for Release 1 | Owner approved on 26 Dec 2026 |
 | P8 Security hardening (scanning moved to P9, CR-5) | Owner approved on 1 Jan 2027. Hosting: NOT RUN |
+| P17a Notifications | Owner approved on 1 Jan 2027. Real email: NOT RUN |
 | P10a Course builder, review and publishing | Owner approved on 1 Jan 2027. Gaps listed below |
 
 ## Not finished
@@ -69,12 +70,20 @@ Built: versioned policies with acceptance, consents, data requests, consent expo
 - The safety check still has no scanner, so on a hosted site no PDF or slides file is marked clean, and none opens.
 - After a course is taken down, saved public pages may show its details for about 5 more minutes if the site cannot be told. Its videos and files stop at once.
 
-## P17a (notifications), in review
+## P17a (notifications), done with these gaps
 Built: templates, messages made from every queued event each minute, no duplicates, retries, quiet hours, consent and preference checks, message choices in Settings, sending on a schedule, the message page with an unread count, one-click unsubscribe, and the staff page `/admin/messages` with template editing, tests and the email log (CR-9). Run on 1 Jan 2027, local: browser 171 of 171, database 277 of 277, API 70 of 70, unit 162 of 162. Design: `docs/design/P17a.md`.
 - **Real sending is NOT RUN.** No Resend account, key or verified domain exists. The set-up steps are in the design file. The call from the database was checked by hand against a small local server, which accepted its signature; the sender itself runs against a stand-in.
 - The owner must say how long messages are kept. Nothing is deleted now.
 - Nothing sends marketing yet (P17c), so the unsubscribe link is tested but not in use.
 - Templates are in English only, and new ones come with their own task.
 
+## P22a (course claims and regulated topics), in review
+Built: the questions a creator answers when submitting, the content checks a reviewer signs by name, a database rule that no course becomes public without them, and a list of words to look at twice. Run on 1 Jan 2027, local: browser 174 of 174, database 288 of 288, API 71 of 71, unit 171 of 171. Design: `docs/design/P22a.md`.
+- Learners cannot see the AI answer yet: CR-10 waits for the owner.
+- Student testimonials are not allowed inside courses, because there is nowhere to store the student's written consent. P11 must add that consent with real reviews.
+- Videos, PDFs and slides are checked by the reviewer only. Nothing searches them.
+- Any reviewer may sign finance, health and law courses. The owner should confirm that no special qualification is needed.
+- A course approved before this change has no checks and cannot be published. None exists outside test data.
+
 ## Next task
-After the owner sets P17a `done`: P22a (course claims and regulated-topic checks).
+After the owner sets P22a `done`: P13a (cart, checkout and payment). It needs the owner's answer to Q7, the refund rule, first. P21a (support tickets) can go ahead of it without that answer.

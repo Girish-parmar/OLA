@@ -1,6 +1,7 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { refreshCatalogue } from "../../supabase/functions/_shared/refresh.ts";
 import { admin } from "../integration/local";
+import { approve } from "../integration/video-fixtures";
 
 // The seed course that waits for review. It ends unpublished, so no visitor sees it afterwards.
 const COURSE = "00000000-0000-4000-8000-0000000000d3";
@@ -10,11 +11,11 @@ const secret = process.env.E2E_REVALIDATE_SECRET!;
 async function save(query: PromiseLike<{ error: unknown }>) {
   expect((await query).error).toBeNull();
 }
-const setVersion = (status: "approved" | "published" | "unpublished") => save(admin.from("course_versions").update({ status }).eq("id", VERSION));
+const setVersion = (status: "published" | "unpublished") => save(admin.from("course_versions").update({ status }).eq("id", VERSION));
 
 async function publish() {
   const { data } = await admin.from("course_versions").select("status").eq("id", VERSION).single();
-  if (data!.status === "submitted") await setVersion("approved");
+  if (data!.status === "submitted") await approve(VERSION);
   if (data!.status !== "published") await setVersion("published");
   await save(admin.from("courses").update({ status: "published", published_version_id: VERSION }).eq("id", COURSE));
 }

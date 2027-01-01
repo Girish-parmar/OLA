@@ -83,3 +83,11 @@ The design in `DECISIONS.md` is frozen. Only the owner approves a change here.
 - **Risk:** medium. A bad template reaches many people, so a test send and the variable check come first. Every template change is audit-logged.
 - **Alternative:** in-app messages only, with no email. Legal alerts could then be missed.
 - **Owner's reply:** APPROVED, 1 Jan 2027
+
+## CR-10 Say on the course page that material was made with AI · PROPOSED
+- **Problem:** P22 asks creators to label AI-generated material. The answer is now stored and checked by a reviewer, but learners cannot see it, because the public course page is frozen.
+- **Proposed change:** one line in the course facts on `/courses/[slug]`, shown only when the answer is yes: "Some material in this course was made with AI."
+- **Screens and tables affected:** the public course page. No tables. **Migration:** one field added to the answer of `course_detail`.
+- **Risk:** low.
+- **Alternative:** keep the answer for staff only. Learners are then not told.
+- **Owner's reply:** waiting

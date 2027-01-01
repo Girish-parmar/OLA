@@ -12,10 +12,12 @@ import { formatPaise } from "@/lib/money";
 import { useDecide, usePublish, useReview, useUnpublish } from "../hooks/use-review";
 import { CHECKS, type Decision, EMPTY_FORM, type ReviewCourse, type ReviewForm, type ReviewLesson, reviewProblem } from "../schemas/review";
 import { Sender, when } from "./review-queue";
+import { CheckBoxes, SignedChecks, WordsToCheck } from "./content-checks";
 import { OpenFile, Thumbnail } from "./course-files";
 
 type PlayerSlot = (lesson: ReviewLesson) => ReactNode;
 const MAX_COMMENT = 1000;
+const day = (date: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date));
 const card = "grid gap-3 rounded-card border border-line bg-surface p-4";
 
 function Lines({ items }: { items: string[] }) {
@@ -33,6 +35,9 @@ function About({ course }: { course: ReviewCourse }) {
     [t("builder.prerequisites"), <Lines key="prerequisites" items={course.prerequisites} />],
     [t("builder.summary.price"), course.pricePaise ? formatPaise(course.pricePaise) : t("builder.summary.free")],
     [t("builder.summary.access"), course.validityDays ? t("builder.summary.days", { days: course.validityDays }) : t("builder.summary.lifetime")],
+    [t("declare.topic"), t(`declare.topic.${course.topic}`)],
+    [t("declare.usesAi"), course.usesAi === null ? t("review.none") : t(course.usesAi ? "declare.yes" : "declare.no")],
+    ...(course.topic === "finance" ? [[t("declare.priceDate"), course.priceDataUntil ? day(course.priceDataUntil) : t("declare.noPrices")] as [string, ReactNode]] : []),
     [t("review.thumbnail"), course.thumbnail ? <Thumbnail key="thumbnail" versionId={course.id} title={course.title} /> : t("review.none")],
   ];
   return (
@@ -132,7 +137,7 @@ function Body({ course, player, decide }: { course: ReviewCourse; player: Player
   const edit = (patch: Partial<ReviewForm>) => { setForm((current) => ({ ...current, ...patch })); setWrong(null); };
 
   function send(decision: Decision) {
-    const problem = reviewProblem(decision, form);
+    const problem = reviewProblem(decision, form, course.checks.map(({ rule }) => rule));
     setWrong(problem);
     decide.reset();
     if (!problem) decide.mutate({ course, decision, form });
@@ -157,16 +162,19 @@ function Body({ course, player, decide }: { course: ReviewCourse; player: Player
           </div>
         ))}
       </section>
+      {!open && course.checks.length > 0 && <SignedChecks checks={course.checks} />}
       {course.history.length > 0 && <History course={course} />}
       {open && (
         <section aria-labelledby="decision" className="grid gap-4">
           <h2 id="decision" className="text-xl font-bold">{t("review.decision")}</h2>
+          <WordsToCheck course={course} />
           {CHECKS.map((check) => (
             <label key={check} className="flex min-h-11 items-start gap-3">
               <input type="checkbox" className="mt-1 size-5 shrink-0" checked={form.checklist[check]} onChange={(event) => edit({ checklist: { ...form.checklist, [check]: event.target.checked } })} />
               {t(`review.check.${check}`)}
             </label>
           ))}
+          <CheckBoxes checks={course.checks} ticked={form.checks} onTick={(rule, on) => edit({ checks: { ...form.checks, [rule]: on } })} />
           <Textarea label={t("review.general")} hint={t("review.comment.hint")} maxLength={MAX_COMMENT} value={form.general} onChange={(event) => edit({ general: event.target.value })} />
           <div role="alert" className="text-danger">{wrong && t(`review.problem.${wrong}`)}</div>
           <div className="flex flex-wrap gap-3">

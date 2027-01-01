@@ -9,7 +9,7 @@ import { check, signInAs } from "./review-helpers";
 
 const ports = testPorts(["http://localhost:3111"]);
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 async function connect(page: Page) {
   const handlers = {

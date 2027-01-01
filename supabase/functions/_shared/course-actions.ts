@@ -47,13 +47,21 @@ export function saveCourseDraft(admin: SupabaseClient): ActionConfig<typeof save
 const submitInput = z.strictObject({
   versionId: z.uuid(),
   copyrightDeclared: z.literal(true, "Confirm that you have the right to use everything in this course."),
+  claimsDeclared: z.literal(true, "Confirm that the course makes no false or unproved claims."),
+  topic: z.enum(["none", "finance", "health", "law"], "Say whether the course is about finance, health or law."),
+  usesAi: z.boolean("Say whether any material was made with AI."),
+  /** The newest share price shown, or null when the course shows none. */
+  priceDataUntil: z.iso.date("Give the date of the newest share price.").nullable(),
 });
 
 export function submitCourse(admin: SupabaseClient): ActionConfig<typeof submitInput> {
   return {
     action: "submit-course", input: submitInput, ipLimit, access: { kind: "user", permission: null, ...limited(30) },
     service: ({ input, userId, ip, requestId }) =>
-      callDatabase(admin, "submit_course", { p_user: userId, p_version: input.versionId, p_ip: ip, p_request_id: requestId }),
+      callDatabase(admin, "submit_course", {
+        p_user: userId, p_version: input.versionId, p_topic: input.topic === "none" ? null : input.topic, p_uses_ai: input.usesAi,
+        p_price_data_until: input.priceDataUntil, p_ip: ip, p_request_id: requestId,
+      }),
   };
 }
 
@@ -61,6 +69,11 @@ const decideInput = z.strictObject({
   versionId: z.uuid(),
   decision: z.enum(["approved", "changes_requested"]),
   checklist: z.strictObject({ quality: z.boolean(), copyright: z.boolean(), pricing: z.boolean() }),
+  /** One answer for each content check of this version. Approving needs all of them ticked. */
+  checks: z.strictObject({
+    topic: z.boolean(), ai_label: z.boolean(), claims: z.boolean(), recognition: z.boolean(), testimonials: z.boolean(),
+    regulated_topic: z.boolean().optional(), market_data: z.boolean().optional(),
+  }),
   comments: z.array(z.strictObject({ lessonId: z.uuid().optional(), text: z.string().trim().min(5).max(1000) })).max(100).default([]),
 });
 
@@ -69,7 +82,7 @@ export function decideCourse(admin: SupabaseClient): ActionConfig<typeof decideI
     action: "decide-course", input: decideInput, ipLimit, access: { kind: "user", permission: "course.approve", ...limited(120) },
     service: ({ input, userId, ip, requestId }) =>
       callDatabase(admin, "decide_course", {
-        p_user: userId, p_version: input.versionId, p_decision: input.decision, p_checklist: input.checklist,
+        p_user: userId, p_version: input.versionId, p_decision: input.decision, p_checklist: input.checklist, p_checks: input.checks,
         p_comments: input.comments, p_ip: ip, p_request_id: requestId,
       }),
   };

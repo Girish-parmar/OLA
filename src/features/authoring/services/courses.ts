@@ -4,6 +4,7 @@ import { callAction, ActionError } from "@/lib/call-action";
 import { env } from "@/lib/env";
 import { browserDatabase } from "@/lib/supabase-browser";
 import { type Course, type CourseState, type Draft, type FileKind, type FileResult, type Files, fileTargetSchema, savedSchema, toInput } from "../schemas/builder";
+import type { Declarations } from "../schemas/content";
 
 const failed = (code: string) => new Error(`Courses could not be read (${code})`);
 
@@ -76,7 +77,7 @@ export async function loadFiles(versionId: string): Promise<Files> {
 
 export const saveDraft = async (draft: Draft, courseId: string | null) => savedSchema.parse(await callAction("save-course-draft", toInput(draft, courseId)));
 
-export const submitCourse = async (versionId: string) => { await callAction("submit-course", { versionId, copyrightDeclared: true }); };
+export const submitCourse = async (versionId: string, declarations: Declarations) => { await callAction("submit-course", { versionId, ...declarations }); };
 
 /** Kept so that "Try again" carries on with the same upload. */
 const unfinished = new Map<string, ReturnType<typeof fileTargetSchema.parse>>();

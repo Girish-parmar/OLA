@@ -59,6 +59,32 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"content_checks": {
+                  Row: {
+                    "created_at": string,"id": string,"result": Database["public"]['Enums']["content_result"],"reviewer_id": string | null,"rule": Database["public"]['Enums']["content_rule"],"updated_at": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"result"?: Database["public"]['Enums']["content_result"],"reviewer_id"?: string | null,"rule": Database["public"]['Enums']["content_rule"],"updated_at"?: string,"version_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"result"?: Database["public"]['Enums']["content_result"],"reviewer_id"?: string | null,"rule"?: Database["public"]['Enums']["content_rule"],"updated_at"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_checks_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "content_checks_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "course_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"course_reviews_admin": {
                   Row: {
                     "checklist": NonNullable<Json>,"comments": NonNullable<Json>,"created_at": string,"decision": Database["public"]['Enums']["course_version_status"],"id": string,"reviewer_id": string,"updated_at": string,"version_id": string
@@ -87,14 +113,14 @@ isOneToOne: false
                   ]
                 },"course_versions": {
                   Row: {
-                    "copyright_declared_at": string | null,"course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"prerequisites": (string)[],"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"thumbnail_key": string | null,"title": string,"updated_at": string,"validity_days": number | null,"version_no": number
+                    "copyright_declared_at": string | null,"course_id": string,"created_at": string,"description": string | null,"id": string,"language": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"prerequisites": (string)[],"price_data_until": string | null,"price_paise": number,"status": Database["public"]['Enums']["course_version_status"],"subtitle": string | null,"thumbnail_key": string | null,"title": string,"updated_at": string,"uses_ai": boolean | null,"validity_days": number | null,"version_no": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "copyright_declared_at"?: string | null,"course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title": string,"updated_at"?: string,"validity_days"?: number | null,"version_no": number
+                    "copyright_declared_at"?: string | null,"course_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_data_until"?: string | null,"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title": string,"updated_at"?: string,"uses_ai"?: boolean | null,"validity_days"?: number | null,"version_no": number
                   }
                   Update: {
-                    "copyright_declared_at"?: string | null,"course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title"?: string,"updated_at"?: string,"validity_days"?: number | null,"version_no"?: number
+                    "copyright_declared_at"?: string | null,"course_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"prerequisites"?: (string)[],"price_data_until"?: string | null,"price_paise"?: number,"status"?: Database["public"]['Enums']["course_version_status"],"subtitle"?: string | null,"thumbnail_key"?: string | null,"title"?: string,"updated_at"?: string,"uses_ai"?: boolean | null,"validity_days"?: number | null,"version_no"?: number
                   }
                   Relationships: [
                     {
@@ -678,7 +704,7 @@ isOneToOne: false
             }[]
                            },
 "decide_course":
-{ Args: { "p_checklist": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+{ Args: { "p_checklist": Json,"p_checks": Json,"p_comments": Json,"p_decision": Database["public"]['Enums']["course_version_status"],"p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
                            },
 "decide_data_request":
 { Args: { "p_decision": Database["public"]['Enums']["data_request_status"],"p_ip": unknown,"p_reason": string,"p_request": string,"p_request_id": string,"p_user": string }; Returns: Json
@@ -805,7 +831,7 @@ isOneToOne: false
 { Args: { "p_key": string }; Returns: undefined
                            },
 "submit_course":
-{ Args: { "p_ip": unknown,"p_request_id": string,"p_user": string,"p_version": string }; Returns: Json
+{ Args: { "p_ip": unknown,"p_price_data_until": string,"p_request_id": string,"p_topic": Database["public"]['Enums']["regulated_topic"],"p_user": string,"p_uses_ai": boolean,"p_version": string }; Returns: Json
                            },
 "touch_session":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -833,7 +859,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
+            "asset_kind": "document"|"slides"|"caption"|"resource","consent_purpose": "marketing_email","content_result": "pending"|"passed"|"failed","content_rule": "topic"|"ai_label"|"claims"|"recognition"|"testimonials"|"regulated_topic"|"market_data","course_level": "beginner"|"intermediate"|"advanced"|"all_levels","course_status": "draft"|"published"|"unpublished"|"archived","course_version_status": "draft"|"submitted"|"changes_requested"|"approved"|"published"|"unpublished"|"archived","data_request_kind": "access"|"correct"|"erase"|"nominate","data_request_status": "received"|"in_progress"|"completed"|"rejected","incident_severity": "low"|"medium"|"high"|"critical","incident_status": "open"|"contained"|"closed","job_status": "queued"|"running"|"done"|"failed","lesson_type": "video"|"pdf"|"article"|"slides","notification_category": "security"|"courses"|"marketing","notification_channel": "in_app"|"email","notification_status": "queued"|"sending"|"sent"|"failed"|"skipped","policy_kind": "terms"|"privacy"|"cookies"|"refund"|"creator_agreement"|"copyright"|"community","regulated_topic": "finance"|"health"|"law","report_category": "court_order"|"intimate_imagery"|"copyright"|"impersonation"|"unlawful_content","report_status": "received"|"under_review"|"removed"|"rejected"|"appealed","scan_status": "pending"|"clean"|"infected"|"failed","session_event": "signed_in"|"signed_out"|"replaced"|"revoked","user_state": "pending"|"active"|"suspended"|"banned"|"deletion_requested"|"deleted","video_status": "uploading"|"processing"|"ready"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -949,7 +975,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
+            "asset_kind": ["document", "slides", "caption", "resource"],"consent_purpose": ["marketing_email"],"content_result": ["pending", "passed", "failed"],"content_rule": ["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"],"course_level": ["beginner", "intermediate", "advanced", "all_levels"],"course_status": ["draft", "published", "unpublished", "archived"],"course_version_status": ["draft", "submitted", "changes_requested", "approved", "published", "unpublished", "archived"],"data_request_kind": ["access", "correct", "erase", "nominate"],"data_request_status": ["received", "in_progress", "completed", "rejected"],"incident_severity": ["low", "medium", "high", "critical"],"incident_status": ["open", "contained", "closed"],"job_status": ["queued", "running", "done", "failed"],"lesson_type": ["video", "pdf", "article", "slides"],"notification_category": ["security", "courses", "marketing"],"notification_channel": ["in_app", "email"],"notification_status": ["queued", "sending", "sent", "failed", "skipped"],"policy_kind": ["terms", "privacy", "cookies", "refund", "creator_agreement", "copyright", "community"],"regulated_topic": ["finance", "health", "law"],"report_category": ["court_order", "intimate_imagery", "copyright", "impersonation", "unlawful_content"],"report_status": ["received", "under_review", "removed", "rejected", "appealed"],"scan_status": ["pending", "clean", "infected", "failed"],"session_event": ["signed_in", "signed_out", "replaced", "revoked"],"user_state": ["pending", "active", "suspended", "banned", "deletion_requested", "deleted"],"video_status": ["uploading", "processing", "ready", "failed"]
           }
         }
 } as const

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Course, type Draft, type FileKind, problem, type Problem, type Version, withIds } from "../schemas/builder";
+import type { Declarations } from "../schemas/content";
 import { fileLink, listCategories, listMyCourses, loadCourse, loadFiles, saveDraft, submitCourse, uploadFile } from "../services/courses";
 
 export const useMyCourses = () => useQuery({ queryKey: ["authoring", "courses"], queryFn: listMyCourses });
@@ -85,9 +86,9 @@ export function useAutosave(course: Course) {
     return () => removeEventListener("beforeunload", warn);
   }, []);
 
-  const submit = async () => {
+  const submit = async (declarations: Declarations) => {
     if (!await flush()) return;
-    await submitCourse(version.versionId);
+    await submitCourse(version.versionId, declarations);
     setVersion((before) => ({ ...before, status: "submitted" }));
   };
 

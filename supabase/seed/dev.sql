@@ -42,6 +42,12 @@ select id, 'document', 'sample/' || id || '.pdf' from public.lessons where type 
 
 update public.course_versions set status = 'submitted' where version_no = 1 and id <> '00000000-0000-4000-8000-0000000000e2';
 update public.course_versions set status = 'approved' where id = '00000000-0000-4000-8000-0000000000e1';
+insert into public.content_checks (version_id, rule, result, reviewer_id)
+select '00000000-0000-4000-8000-0000000000e1', r, 'passed', '00000000-0000-4000-8000-000000000002'
+from unnest(array['topic', 'ai_label', 'claims', 'recognition', 'testimonials']::public.content_rule[]) r;
+insert into public.content_checks (version_id, rule)
+select '00000000-0000-4000-8000-0000000000e3', r from unnest(array['topic', 'ai_label', 'claims', 'recognition', 'testimonials']::public.content_rule[]) r;
+update public.course_versions set uses_ai = false where status in ('submitted', 'approved');
 update public.course_versions set status = 'published' where id = '00000000-0000-4000-8000-0000000000e1';
 update public.courses set status = 'published', published_version_id = '00000000-0000-4000-8000-0000000000e1'
 where id = '00000000-0000-4000-8000-0000000000d1';

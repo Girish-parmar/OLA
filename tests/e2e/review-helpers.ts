@@ -59,7 +59,7 @@ const call = async (name: string, input: object) => {
 };
 
 /** A course that its creator has sent for review. */
-export async function sentCourse(creator: Person) {
+export async function sentCourse(creator: Person, answers: { p_topic?: string; p_price_data_until?: string } = {}) {
   const title = `Colour mixing ${randomUUID().slice(0, 8)}`;
   const category = (await admin.from("categories").select("id").limit(1).single()).data!.id as string;
   const made = await call("save_course_draft", { p_user: creator.id, p_course: null, p_data: draft(title, category) }) as { courseId: string; versionId: string; sections: { lessons: { id: string }[] }[] };
@@ -74,7 +74,7 @@ export async function sentCourse(creator: Person) {
   expect((await admin.from("lesson_assets").update({ scan_status: "clean" }).eq("storage_key", keys.notes)).error).toBeNull();
   const thumbnail = await admin.from("course_versions").update({ thumbnail_key: keys.picture }).eq("id", made.versionId);
   expect(thumbnail.error).toBeNull();
-  const send = () => call("submit_course", { p_user: creator.id, p_version: made.versionId });
+  const send = () => call("submit_course", { p_user: creator.id, p_version: made.versionId, p_topic: null, p_uses_ai: false, p_price_data_until: null, ...answers });
   await send();
   return { title, courseId: made.courseId, versionId: made.versionId, send, remove: () => admin.from("courses").update({ deleted_at: new Date().toISOString() }).eq("id", made.courseId) };
 }
@@ -89,5 +89,5 @@ export async function check(page: Page) {
 
 /** By name, so that it waits for the page. */
 export async function tickAll(page: Page) {
-  for (const name of ["Quality", "Copyright", "Pricing"]) await page.getByRole("checkbox", { name }).check();
+  for (const name of ["Quality", "Copyright", "Pricing", "Topic:", "AI:", "Claims", "Recognition", "Testimonials"]) await page.getByRole("checkbox", { name: new RegExp(`^${name}`) }).check();
 }

@@ -192,8 +192,8 @@ Release 1 actions (every action can also return the common codes above):
 | assign-role / revoke-role | userId, roleId, expiresAt?, reason | assignment | FORBIDDEN (own role, last super_admin) |
 | create-role / update-role (CR-4) | name, cloneRoleId, reason / roleId, add, remove, reason | role / rights | FORBIDDEN (a held or owner role) |
 | set-user-state | userId, state, reason | state | INVALID_STATE |
-| save-course-draft / submit-course | version fields / versionId | version | INVALID_STATE |
-| decide-course / publish-course | versionId, decision, comments / versionId | status | INVALID_STATE |
+| save-course-draft / submit-course | version fields / versionId, and the creator's answers (P22a) | version | INVALID_STATE |
+| decide-course / publish-course | versionId, decision, comments, content checks (P22a) / versionId | status | INVALID_STATE |
 | unpublish-course (CR-8) | versionId, reason | status | INVALID_STATE |
 | create-upload / complete-upload | lessonId, kind, name, size / assetId | upload target / status | VALIDATION_FAILED |
 | get-playback / get-file | lessonId / assetId, or versionId for a thumbnail (CR-7) | short-lived URL or token | FORBIDDEN |

@@ -7,7 +7,7 @@ import { fakeHost, videoLesson } from "../integration/video-fixtures";
 
 const ORIGIN = "http://localhost:3111";
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 async function check(page: Page) {
   await expect(page.locator("h1")).toHaveCount(1);

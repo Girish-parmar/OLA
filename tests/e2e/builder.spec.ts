@@ -9,12 +9,14 @@ import { admin, person, testPorts } from "../integration/local";
 
 const ORIGIN = "http://localhost:3111";
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 async function check(page: Page) {
   await expect(page.locator("h1")).toHaveCount(1);
   const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(content).toBeLessThanOrEqual(screen!);
+  // A button that has just been enabled is still fading in, see MISTAKES #12.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
@@ -101,12 +103,26 @@ test("a creator builds a course, reorders it and sends it for review", async ({ 
   await expect(page.getByText("₹499")).toBeVisible();
   await check(page);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/P10a-builder.png`, fullPage: true });
+  const submit = page.getByRole("button", { name: "Submit for review" });
+  const daysAgo = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(Date.now() - days * 86_400_000);
   await page.getByLabel("I have the right to use everything").check();
-  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByLabel("The course promises no guaranteed results").check();
+  await page.getByLabel("Was any material made with AI?").selectOption("Yes");
+  await expect(submit).toBeDisabled();
+  await page.getByLabel("Is it about finance, health or law?").selectOption("Finance");
+  await expect(submit).toBeDisabled();
+  await page.getByLabel("Does it show share prices?").selectOption("Yes");
+  await page.getByLabel("Date of the newest share price shown").fill(daysAgo(5));
+  await check(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/P22a-declare.png`, fullPage: true });
+  await submit.click();
+  await expect(page.getByText("Share prices must be at least 30 days old", { exact: false })).toBeVisible();
+  await page.getByLabel("Date of the newest share price shown").fill(daysAgo(45));
+  await submit.click();
   await expect(page.getByRole("heading", { name: "Sent for review" })).toBeVisible();
   await check(page);
 
-  const version = await admin.from("course_versions").select("status, price_paise, courses!course_versions_course_id_fkey!inner(creator_id)").eq("courses.creator_id", creator.id);
-  expect(version.data).toMatchObject([{ status: "submitted", price_paise: 49900 }]);
+  const version = await admin.from("course_versions").select("status, price_paise, uses_ai, price_data_until, courses!course_versions_course_id_fkey!inner(creator_id)").eq("courses.creator_id", creator.id);
+  expect(version.data).toMatchObject([{ status: "submitted", price_paise: 49900, uses_ai: true, price_data_until: daysAgo(45) }]);
   expect(problems).toEqual([]);
 });

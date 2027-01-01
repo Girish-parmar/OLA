@@ -29,16 +29,17 @@ export async function listQueue(status: QueueStatus): Promise<Queue> {
 
 export async function loadReview(versionId: string): Promise<ReviewCourse | null> {
   const db = browserDatabase();
-  const [me, version, sections, files, reviews] = await Promise.all([
+  const [me, version, sections, files, reviews, checks] = await Promise.all([
     myId(),
     db.from("course_versions")
-      .select("id, status, version_no, title, subtitle, description, level, language, outcomes, prerequisites, price_paise, validity_days, thumbnail_key, copyright_declared_at, courses!course_versions_course_id_fkey!inner(creator_id, categories(name), profiles(full_name))")
+      .select("id, status, version_no, title, subtitle, description, level, language, outcomes, prerequisites, price_paise, validity_days, thumbnail_key, copyright_declared_at, uses_ai, price_data_until, courses!course_versions_course_id_fkey!inner(creator_id, regulated_topic, categories(name), profiles(full_name))")
       .eq("id", versionId).is("courses.deleted_at", null).maybeSingle(),
     db.from("sections").select("id, title, lessons(id, title, type, is_preview, required, position, lesson_contents(body))").eq("version_id", versionId).order("position").limit(50),
     db.from("lesson_assets").select("id, lesson_id, scan_status, lessons!inner(sections!inner(version_id))").eq("lessons.sections.version_id", versionId),
     db.from("course_reviews_admin").select("id, decision, comments, created_at").eq("version_id", versionId).order("created_at", { ascending: false }).limit(LIMIT),
+    db.from("content_checks").select("rule, result, profiles(full_name)").eq("version_id", versionId).order("rule"),
   ]);
-  const error = version.error ?? sections.error ?? files.error ?? reviews.error;
+  const error = version.error ?? sections.error ?? files.error ?? reviews.error ?? checks.error;
   if (error) throw failed(error.code);
   const v = version.data;
   if (!v) return null;
@@ -48,6 +49,8 @@ export async function loadReview(versionId: string): Promise<ReviewCourse | null
     creator: v.courses.profiles?.full_name ?? null, own: v.courses.creator_id === me,
     subtitle: v.subtitle, description: v.description, category: v.courses.categories?.name ?? null, level: v.level, language: v.language,
     outcomes: v.outcomes, prerequisites: v.prerequisites, pricePaise: v.price_paise, validityDays: v.validity_days, thumbnail: v.thumbnail_key !== null,
+    topic: v.courses.regulated_topic ?? "none", usesAi: v.uses_ai, priceDataUntil: v.price_data_until,
+    checks: checks.data!.map(({ rule, result, profiles }) => ({ rule, result, reviewer: profiles?.full_name ?? null })),
     sections: sections.data!.map((section) => ({
       id: section.id, title: section.title,
       lessons: [...section.lessons].sort((a, b) => a.position - b.position).map((lesson) => ({
@@ -64,7 +67,9 @@ export async function decideCourse(seen: ReviewCourse, decision: Decision, form:
   const now = await browserDatabase().from("course_versions").select("status, copyright_declared_at").eq("id", seen.id).maybeSingle();
   if (now.error) throw new Error(t("ui.actionFailed"));
   if (now.data?.status !== "submitted" || now.data.copyright_declared_at !== seen.sentAt) throw new Error(t("review.changed"));
-  await callAction("decide-course", { versionId: seen.id, decision, checklist: form.checklist, comments: toComments(form) });
+  await callAction("decide-course", { versionId: seen.id, decision, checklist: form.checklist, comments: toComments(form),
+    checks: Object.fromEntries(seen.checks.map(({ rule }) => [rule, form.checks[rule] ?? false])),
+  });
 }
 
 export const publishCourse = async (versionId: string) => { await callAction("publish-course", { versionId }); };

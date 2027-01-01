@@ -14,6 +14,7 @@ begin
   values (v_course, 1, p_title, p_price, p_level, p_language) returning id into v_version;
   update course_versions set status = 'submitted' where id = v_version;
   update course_versions set status = 'approved' where id = v_version;
+  insert into content_checks (version_id, rule, result, reviewer_id) values (v_version, 'topic', 'passed', '00000000-0000-4000-8000-000000000002');
   update course_versions set status = 'published' where id = v_version;
   update courses set status = 'published', published_version_id = v_version where id = v_course;
 end $$;

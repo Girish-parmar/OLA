@@ -25,6 +25,8 @@ afterAll(async () => {
   for (const step of roles) await step();
 });
 
+const declared = { copyrightDeclared: true, claimsDeclared: true, topic: "none", usesAi: false, priceDataUntil: null };
+const checks = { topic: true, ai_label: true, claims: true, recognition: true, testimonials: true };
 const good = { quality: true, copyright: true, pricing: true };
 const lesson = (title: string, extra: object = {}) => ({ title, type: "article", body: "Some text to read.", ...extra });
 const draft = (title: string, categoryId: string | null, sections: object[]) => ({ title, categoryId, pricePaise: 49900, validityDays: 365, outcomes: ["Do a thing"], sections });
@@ -61,7 +63,7 @@ describe("course authoring", () => {
     expect((await call("save", creator.token, { courseId, ...draft("A full course title", category, first), pricePaise: 50 })).code).toBe("VALIDATION_FAILED");
     expect((await call("save", creator.token, { courseId, ...draft("A full course title", category, first), validityDays: 3651 })).code).toBe("VALIDATION_FAILED");
 
-    const submit = () => call("submit", creator.token, { versionId, copyrightDeclared: true });
+    const submit = () => call("submit", creator.token, { versionId, ...declared });
     expect((await submit()).message).toContain("title");
     await call("save", creator.token, { courseId, ...draft("A full course title", null, []) });
     expect((await submit()).message).toContain("category");
@@ -86,23 +88,23 @@ describe("course authoring", () => {
     expect((await submit()).message).toContain("video");
     const videoId = randomUUID();
     await admin.from("video_assets").insert({ lesson_id: alpha!.id, provider_id: videoId, status: "ready", size_bytes: 10, created_by: creator.id });
-    expect((await call("submit", creator.token, { versionId, copyrightDeclared: false })).code).toBe("VALIDATION_FAILED");
-    expect((await call("submit", other.token, { versionId, copyrightDeclared: true })).code).toBe("NOT_FOUND");
+    expect((await call("submit", creator.token, { versionId, ...declared, copyrightDeclared: false })).code).toBe("VALIDATION_FAILED");
+    expect((await call("submit", other.token, { versionId, ...declared })).code).toBe("NOT_FOUND");
     expect(await publicTitle(courseId)).toBeNull();
     expect((await submit()).code).toBeNull();
     expect((await call("save", creator.token, { courseId, ...draft("Changed while waiting", category, first) })).code).toBe("INVALID_STATE");
 
-    expect((await call("decide", creator.token, { versionId, decision: "approved", checklist: good })).code).toBe("FORBIDDEN");
-    expect((await call("decide", boss.token, { versionId, decision: "changes_requested", checklist: good })).code).toBe("VALIDATION_FAILED");
-    expect((await call("decide", boss.token, { versionId, decision: "approved", checklist: { ...good, pricing: false } })).code).toBe("VALIDATION_FAILED");
+    expect((await call("decide", creator.token, { versionId, decision: "approved", checklist: good, checks })).code).toBe("FORBIDDEN");
+    expect((await call("decide", boss.token, { versionId, decision: "changes_requested", checklist: good, checks })).code).toBe("VALIDATION_FAILED");
+    expect((await call("decide", boss.token, { versionId, decision: "approved", checklist: { ...good, pricing: false }, checks })).code).toBe("VALIDATION_FAILED");
     expect((await call("publish", boss.token, { versionId })).code).toBe("INVALID_STATE");
-    expect((await call("decide", boss.token, { versionId, decision: "changes_requested", checklist: good, comments: [{ lessonId: beta!.id, text: "Say more here." }] })).code).toBeNull();
+    expect((await call("decide", boss.token, { versionId, decision: "changes_requested", checklist: good, checks, comments: [{ lessonId: beta!.id, text: "Say more here." }] })).code).toBeNull();
     expect((await creator.client.from("course_reviews_admin").select("decision").eq("version_id", versionId)).data).toEqual([{ decision: "changes_requested" }]);
     expect((await other.client.from("course_reviews_admin").select("decision").eq("version_id", versionId)).data).toEqual([]);
     expect((await other.client.from("lesson_contents").select("body").eq("lesson_id", beta!.id)).data).toEqual([]);
     expect((await visitor().from("lesson_contents").select("body").eq("lesson_id", beta!.id)).data).toBeNull();
     expect((await submit()).code).toBeNull();
-    expect((await call("decide", boss.token, { versionId, decision: "approved", checklist: good })).code).toBeNull();
+    expect((await call("decide", boss.token, { versionId, decision: "approved", checklist: good, checks })).code).toBeNull();
     expect(await publicTitle(courseId)).toBeNull(); // approved is not yet public
     expect((await call("publish", creator.token, { versionId })).code).toBe("FORBIDDEN");
     expect(refresh).not.toHaveBeenCalled();
@@ -122,9 +124,9 @@ describe("course authoring", () => {
     expect(await publicTitle(courseId)).toBe("A full course title");
     const version2 = next.data.versionId;
     await admin.from("course_versions").update({ thumbnail_key: `test/${randomUUID()}.jpg` }).eq("id", version2);
-    expect((await call("submit", creator.token, { versionId: version2, copyrightDeclared: true })).code).toBeNull();
+    expect((await call("submit", creator.token, { versionId: version2, ...declared })).code).toBeNull();
     expect(await publicTitle(courseId)).toBe("A full course title");
-    await call("decide", boss.token, { versionId: version2, decision: "approved", checklist: good });
+    await call("decide", boss.token, { versionId: version2, decision: "approved", checklist: good, checks });
     expect((await call("publish", boss.token, { versionId: version2 })).code).toBeNull();
     expect(await publicTitle(courseId)).toBe("A better course title");
 
@@ -133,6 +135,41 @@ describe("course authoring", () => {
       "course.created", "course.new_version", "decide-course", "decide-course", "decide-course",
       "publish-course", "publish-course", "submit-course", "submit-course", "submit-course",
     ]);
+  });
+
+  it("a finance course needs old prices and every check signed by a named reviewer", async () => {
+    const [creator, boss] = await Promise.all([person("creator"), person("admin")]);
+    roles.push(creator.removeRole, boss.removeRole);
+    const category = (await admin.from("categories").select("id").limit(1).single()).data!.id as string;
+    const made = await call("save", creator.token, draft("How share markets work", category, [{ title: "Start", lessons: [lesson("Read this")] }]));
+    const { courseId, versionId } = made.data;
+    courses.push(courseId);
+    await admin.from("course_versions").update({ thumbnail_key: `test/${randomUUID()}.jpg` }).eq("id", versionId);
+    const daysAgo = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(Date.now() - days * 86_400_000);
+    const submit = (input: object) => call("submit", creator.token, { versionId, ...declared, ...input });
+    for (const missing of ["topic", "usesAi", "priceDataUntil", "claimsDeclared"]) expect((await submit({ [missing]: undefined })).code).toBe("VALIDATION_FAILED");
+    expect((await submit({ claimsDeclared: false })).code).toBe("VALIDATION_FAILED");
+    expect((await submit({ topic: "finance", priceDataUntil: daysAgo(29) })).message).toContain("30 days old");
+    expect((await submit({ topic: "finance", priceDataUntil: daysAgo(-1) })).message).toContain("30 days old");
+    expect((await submit({ priceDataUntil: daysAgo(60) })).message).toContain("Finance");
+    expect((await submit({ topic: "finance", priceDataUntil: daysAgo(30) })).code).toBeNull();
+
+    const rows = async () => (await boss.client.from("content_checks").select("rule, result, reviewer_id").eq("version_id", versionId).order("rule")).data!;
+    expect((await rows()).map(({ rule, result }) => [rule, result])).toEqual(["topic", "ai_label", "claims", "recognition", "testimonials", "regulated_topic", "market_data"].map((rule) => [rule, "pending"]));
+    const decide = (signed: object, decision = "approved") => call("decide", boss.token, { versionId, decision, checklist: good, checks: signed, comments: [{ text: "Please look again." }] });
+    expect((await decide(checks)).message).toContain("every content check"); // the two extra ones are missing
+    expect((await decide({ ...checks, regulated_topic: true, market_data: false })).code).toBe("VALIDATION_FAILED");
+    expect((await rows()).every(({ result }) => result === "pending")).toBe(true); // a refused decision leaves nothing behind
+    expect((await decide({ ...checks, regulated_topic: true, market_data: false }, "changes_requested")).code).toBeNull();
+    expect((await rows()).filter(({ result }) => result === "failed")).toEqual([{ rule: "market_data", result: "failed", reviewer_id: boss.id }]);
+
+    expect((await submit({ topic: "finance" })).code).toBeNull();
+    expect((await rows()).every(({ result, reviewer_id }) => result === "pending" && reviewer_id === null)).toBe(true); // old ticks are gone
+    expect((await decide({ ...checks, regulated_topic: true, market_data: true })).code).toBeNull();
+    expect((await rows()).every(({ result, reviewer_id }) => result === "passed" && reviewer_id === boss.id)).toBe(true);
+    expect((await call("publish", boss.token, { versionId })).code).toBeNull();
+    const logged = await admin.from("audit_logs").select("after").eq("entity_id", versionId).eq("action", "submit-course").order("created_at").limit(1).single();
+    expect(logged.data!.after).toMatchObject({ topic: "finance", priceDataUntil: daysAgo(30) });
   });
 
   it("nobody approves their own course, whatever their rights", async () => {
@@ -145,8 +182,8 @@ describe("course authoring", () => {
     const own = await call("save", boss.token, draft("My own course title", category, [{ title: "Start", lessons: [lesson("Read this")] }]));
     courses.push(own.data.courseId);
     await admin.from("course_versions").update({ thumbnail_key: `test/${randomUUID()}.jpg` }).eq("id", own.data.versionId);
-    expect((await call("submit", boss.token, { versionId: own.data.versionId, copyrightDeclared: true })).code).toBeNull();
-    const decided = await call("decide", boss.token, { versionId: own.data.versionId, decision: "approved", checklist: good });
+    expect((await call("submit", boss.token, { versionId: own.data.versionId, ...declared })).code).toBeNull();
+    const decided = await call("decide", boss.token, { versionId: own.data.versionId, decision: "approved", checklist: good, checks });
     expect([decided.code, decided.message]).toEqual(["FORBIDDEN", "You cannot review your own course."]);
   });
 });

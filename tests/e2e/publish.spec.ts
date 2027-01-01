@@ -3,7 +3,7 @@ import { admin, person, visitor } from "../integration/local";
 import { check, connectReview, sentCourse, signInAs, tickAll } from "./review-helpers";
 
 const clean: (() => PromiseLike<unknown>)[] = [];
-test.afterAll(async () => { for (const step of clean.reverse()) await step(); });
+test.afterAll(async () => { for (const step of clean.splice(0).reverse()) await step(); });
 
 test("a course is public only after it is approved and published", async ({ page, context }) => {
   const [creator, boss] = await Promise.all([person("creator"), person("admin")]);
