@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refresh } from "@/lib/refresh-queries";
 import type { ResetForm, SignInForm, SignUpForm } from "../schemas/identity";
 import { newRecoveryCodes, openEmailLink, readTwoStep, removeAuthenticator, requestReset, revokeSessions, setPassword, signIn, signOut, signUp, startSetup, verifyCode, verifyRecoveryCode } from "../services/identity";
 import { readMyAddress, readMyName, saveMyAddress, saveMyName } from "../services/profile";
@@ -17,16 +18,16 @@ export const useVerifyCode = () => useMutation({ mutationFn: (input: { factorId:
 export const useVerifyRecoveryCode = () => useMutation({ mutationFn: verifyRecoveryCode });
 export function useRemoveAuthenticator() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: removeAuthenticator, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "two-step"] }) });
+  return useMutation({ mutationFn: removeAuthenticator, onSuccess: () => refresh(client, ["identity", "two-step"]) });
 }
 export const useRevokeSessions = () => useMutation({ mutationFn: revokeSessions });
 export const useMyName = () => useQuery({ queryKey: ["identity", "name"], queryFn: readMyName });
 export function useSaveName() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: saveMyName, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "name"] }) });
+  return useMutation({ mutationFn: saveMyName, onSuccess: () => refresh(client, ["identity", "name"]) });
 }
 export const useCreatorAddress = () => useQuery({ queryKey: ["identity", "address"], queryFn: readMyAddress });
 export function useSetCreatorAddress() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: saveMyAddress, onSuccess: () => client.invalidateQueries({ queryKey: ["identity", "address"] }) });
+  return useMutation({ mutationFn: saveMyAddress, onSuccess: () => refresh(client, ["identity", "address"]) });
 }

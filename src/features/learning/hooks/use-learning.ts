@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { refresh } from "@/lib/refresh-queries";
 import type { LearningState, Progress } from "../schemas/learning";
 import { getArticle, getFileLink, getState, listMarks, listQuestions, listWaitingQuestions, postQuestion, saveNote, saveProgress, setBookmark, submitReview } from "../services/learning";
 import { moderatePost } from "../services/moderation";
@@ -18,7 +19,7 @@ export function useShowProgress(slug: string, lessonId: string) {
       ...state, percent, lastLessonId: lessonId, lessons: state.lessons.map((lesson) => (lesson.id === lessonId ? { ...lesson, ...mine } : lesson)),
     });
     // The last lesson may have brought a certificate.
-    if (mine.completed && !wasDone) void client.invalidateQueries({ queryKey: stateKey(slug) });
+    if (mine.completed && !wasDone) void refresh(client, stateKey(slug));
   }, [client, slug, lessonId]);
 }
 export function useMarkComplete(slug: string, lessonId: string) {
@@ -30,7 +31,7 @@ export const useOpenFile = () => useMutation({ mutationFn: getFileLink });
 
 function useRefreshing<Input>(work: (input: Input) => Promise<unknown>, key: string[]) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: work, onSuccess: () => client.invalidateQueries({ queryKey: key }) });
+  return useMutation({ mutationFn: work, onSuccess: () => refresh(client, key) });
 }
 export const useMarks = (origin: string) => useQuery({ queryKey: ["learning", "marks", origin], queryFn: () => listMarks(origin) });
 export const useSaveNote = (origin: string) => useRefreshing(saveNote, ["learning", "marks", origin]);

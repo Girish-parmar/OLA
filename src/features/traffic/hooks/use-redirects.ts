@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { refresh } from "@/lib/refresh-queries";
 import type { NewRedirect } from "../schemas/redirects";
 import { addRedirect, listBrokenLinks, listRedirects, noteBrokenLink, removeRedirect } from "../services/redirects";
 
@@ -8,7 +9,7 @@ export const useBrokenLinks = () => useQuery({ queryKey: ["traffic", "broken-lin
 
 function useChange<Input>(change: (input: Input) => Promise<unknown>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: change, onSuccess: () => client.invalidateQueries({ queryKey: ["traffic"] }) });
+  return useMutation({ mutationFn: change, onSuccess: () => refresh(client, ["traffic"]) });
 }
 export const useAddRedirect = () => useChange((form: NewRedirect) => addRedirect(form));
 export const useRemoveRedirect = (id: string) => useChange((reason: string) => removeRedirect(id, reason));

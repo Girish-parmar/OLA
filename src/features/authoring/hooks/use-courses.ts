@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { refresh } from "@/lib/refresh-queries";
 import { type Course, type Draft, type FileKind, problem, type Problem, type Version, withIds } from "../schemas/builder";
 import type { Declarations } from "../schemas/content";
 import { fileLink, listCategories, listMyCourses, loadCourse, loadFiles, saveDraft, submitCourse, uploadFile } from "../services/courses";
@@ -23,7 +24,7 @@ export function useFiles(versionId: string) {
   const key = ["authoring", "files", versionId];
   const files = useQuery({ queryKey: key, queryFn: () => loadFiles(versionId) });
   const upload = (kind: FileKind, targetId: string, file: File, onProgress: (percent: number) => void) =>
-    uploadFile(kind, targetId, file, onProgress).finally(() => client.invalidateQueries({ queryKey: key }));
+    uploadFile(kind, targetId, file, onProgress).finally(() => refresh(client, key));
   return { files: files.data, upload };
 }
 
