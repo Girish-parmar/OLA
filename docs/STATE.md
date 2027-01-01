@@ -28,7 +28,6 @@ Read this and `docs/MISTAKES.md` before each task. Update it after each task.
 - On hosted Supabase, check after the first migration that an ended session is refused: it relies on the `db_pre_request` setting.
 - P7 NOT RUN: a real authenticator app scanning the picture, recovery codes on hosted Supabase, the CAPTCHA widget and its content policy (no key yet), hosted Supabase settings, real email delivery, an expired session being renewed.
 - Custom roles cannot be renamed or deleted. Say if you need that (a new change request).
-- Role change notices are queued as `notify_role_changed` jobs. P17a sends them.
 - Admins may give ordinary roles through the API, but their screen for it comes with Users (P25a). With today's four roles that is only `user`.
 - `refreshCatalogue` is ready but nothing calls it yet. P10a calls it on publish and unpublish.
 - No screen sets a creator's page address yet (P9a or P10a).
@@ -60,16 +59,22 @@ All four parts are built: rules and actions, uploads, creator builder, and the a
 - No malware scanner is chosen, so a course with a PDF or slides cannot be submitted.
 - The outdated-copy check is made by the screen, not by the database. A direct API call could still approve a copy sent seconds earlier.
 - Run `pnpm db:reset` before `pnpm test:db` if browser or API tests ran first: two database tests count the sample courses, and made-up courses stay hidden in the table.
-- Decision notices are queued as `notify_course_decided` jobs. P17a sends them.
 - The hosted site needs `SITE_URL` set for Edge Functions. Hosted run: NOT RUN.
 
-## P20a (legal), review
+## P20a (legal), done with these gaps
 Built: versioned policies with acceptance, consents, data requests, consent export and the public report form with clocks; the staff page `/admin/legal` for reports, data requests, documents and incidents; taking a course down; and `get-file`, so reviewers see thumbnails and open files (CR-7, CR-8). Run on 1 Jan 2027, local: browser 159 of 159, database 217 of 217, API 65 of 65, unit 139 of 139. Safari, Firefox, real phones and the hosted site: NOT RUN. Design: `docs/design/P20a.md`.
-- **Do not open the report form to the public before P17a.** Alerts are queued (`notify_content_report`, `notify_data_request`, `notify_legal_overdue`, `notify_incident`, and a notice of each decision), but nobody receives them yet, and the legal clocks start on sending.
+- **Do not open the report form to the public before emails are sent (P17a part 2).** Alerts are written as messages, but nobody receives them yet, and the legal clocks start on sending.
 - No real policy texts exist. A lawyer must write or approve them (Q9).
 - The owner must give retention periods (sign-in log, reports, consents). Until then an "erase" request is recorded and done by hand.
 - The safety check still has no scanner, so on a hosted site no PDF or slides file is marked clean, and none opens.
 - After a course is taken down, saved public pages may show its details for about 5 more minutes if the site cannot be told. Its videos and files stop at once.
 
+## P17a (notifications), doing
+Part 1 built: templates, messages made from every queued event each minute, no duplicates, retries, quiet hours, consent and preference checks, the Resend adapter and sender code, and message choices in Settings. Run on 1 Jan 2027, local: browser 162 of 162, database 259 of 259, API 67 of 67, unit 151 of 151. Design: `docs/design/P17a.md`.
+- **No email leaves yet, and in-app messages have no page.** The frozen design has no action or page for them: CR-9 waits for the owner.
+- No Resend account, key or verified domain exists, so real sending is NOT RUN. The sender is tested against a stand-in.
+- The owner must say how long messages are kept. Nothing is deleted now.
+- Emails that wait longer than a day without a sender are still sent later if never tried. Empty the queue before switching sending on for real people.
+
 ## Next task
-P17a (in-app and email messages) after the owner sets P20a to `done`.
+P17a part 2 after the owner answers CR-9 in `docs/CHANGE_REQUESTS.md`.

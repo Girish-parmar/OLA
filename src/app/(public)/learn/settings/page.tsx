@@ -6,6 +6,7 @@ import { getViewer } from "@/features/access/services/viewer";
 import { DeviceList } from "@/features/identity/components/device-list";
 import { listMyDevices } from "@/features/identity/services/devices";
 import { PrivacySettings } from "@/features/legal/components/privacy-settings";
+import { MessageSettings } from "@/features/notifications/components/message-settings";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("identity.settings"), robots: { index: false } };
@@ -24,6 +25,7 @@ export default async function SettingsPage() {
         <p className="text-muted">{t("identity.devices.body")}</p>
         <DeviceList devices={devices} />
       </section>
+      <MessageSettings />
       <PrivacySettings />
     </div>
   );

@@ -1,0 +1,12 @@
+{
+  "messages.title": "Messages",
+  "messages.body": "Choose how we write to you.",
+  "messages.failed": "Your choices could not be loaded",
+  "messages.security": "Security, access and legal messages are always sent, in the app and by email.",
+  "messages.marketing": "Offers need your consent, under Privacy and consent.",
+  "messages.category.courses": "Courses you teach: reviews and changes",
+  "messages.channel.in_app": "In the app",
+  "messages.channel.email": "By email",
+  "messages.quiet": "Emails that are not urgent wait from 9 pm to 8 am, India time.",
+  "messages.saved": "Saved"
+}
