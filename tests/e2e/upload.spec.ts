@@ -60,8 +60,9 @@ test("a creator uploads a video, after a failed first try, and sees it become re
   await page.goto(`/confirm?type=email&token_hash=${link.data.properties!.hashed_token}`);
   await page.getByRole("button", { name: "Confirm my email" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("link", { name: "My courses" }).click();
+  await expect(page.getByRole("link", { name: "Learning", exact: true })).toBeVisible();
+  await page.goto("/learn/settings");
+  await page.getByRole("link", { name: "My courses as a creator" }).click();
   await page.getByRole("link", { name: "Video test course" }).click();
   for (let step = 0; step < 2; step += 1) await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();

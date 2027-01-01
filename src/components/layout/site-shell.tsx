@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
+import { LearnerSidebar, LearnerTabs } from "./learner-menu";
 
 const link = "inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline";
 
-/** `minimal` leaves out the menus, so nothing distracts from paying. */
-export function SiteShell({ children, account, minimal }: { children: ReactNode; account?: ReactNode; minimal?: boolean }) {
+/** `learner` adds the learner's own menu. `minimal` leaves out the menus, so nothing distracts from paying. */
+export function SiteShell({ children, account, learner, minimal }: { children: ReactNode; account?: ReactNode; learner?: boolean; minimal?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-10 rounded-control bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t("nav.skip")}</a>
@@ -21,7 +22,10 @@ export function SiteShell({ children, account, minimal }: { children: ReactNode;
           </nav>}
         </div>
       </header>
-      <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none">{children}</main>
+      <div className="mx-auto flex w-full max-w-6xl flex-1">
+        {learner && <LearnerSidebar />}
+        <main id="content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-8 outline-none">{children}</main>
+      </div>
       <footer className="border-t border-line bg-surface print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6">
           <p className="text-sm text-muted">{t("footer.note")}</p>
@@ -37,6 +41,7 @@ export function SiteShell({ children, account, minimal }: { children: ReactNode;
           </nav>}
         </div>
       </footer>
+      {learner && <LearnerTabs />}
     </div>
   );
 }

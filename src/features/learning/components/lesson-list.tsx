@@ -2,17 +2,13 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import type { LearningState, Syllabus } from "../schemas/learning";
+import { ProgressBar } from "./progress-bar";
 
 export function LessonList({ course, state, current }: { course: Syllabus; state: LearningState | null | undefined; current: string }) {
   const open = state?.enrolled || state?.teaches;
   return (
     <div className="grid grid-cols-1 gap-4">
-      {state?.enrolled && (
-        <div className="grid gap-1">
-          <p className="text-sm font-semibold">{t("learn.percent", { percent: state.percent })}</p>
-          <progress aria-label={t("learn.progress")} value={state.percent} max={100} className="h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-line [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-primary" />
-        </div>
-      )}
+      {state?.enrolled && <ProgressBar percent={state.percent} label={t("learn.progress")} />}
       {course.sections.map((section, index) => (
         <section key={index} className="grid grid-cols-1 gap-2">
           <h3 className="font-semibold wrap-anywhere">{section.title}</h3>

@@ -67,6 +67,7 @@
   "identity.error.code": "Enter the 6 digits",
   "identity.error.recovery": "Enter a recovery code",
   "identity.settings": "Settings",
+  "identity.settings.creator": "My courses as a creator",
   "identity.devices.title": "Your devices",
   "identity.devices.body": "You can be signed in on 2 devices. Signing in on a third signs out the one used longest ago.",
   "identity.devices.current": "This device",

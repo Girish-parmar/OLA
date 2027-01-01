@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { signOut } from "@/features/identity/services/identity";
 import { acceptPolicies, createDataRequest, exportConsents, loadPrivacy, reportContent, setConsent } from "../services/legal";
 
 const KEY = ["legal", "privacy"];
@@ -13,3 +14,5 @@ function useChange<Input>(change: (input: Input) => Promise<void>) {
 }
 export const useSetConsent = () => useChange(setConsent);
 export const useCreateDataRequest = () => useChange(createDataRequest);
+/** Ends this session, so that the next sign-in is a recent one. */
+export const useSignInAgain = () => useMutation({ mutationFn: signOut });

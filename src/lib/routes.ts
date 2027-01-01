@@ -47,6 +47,9 @@ export const ROUTES = {
 
   // Visitors may watch free previews.
   "/learn/[course]/[lesson]": { title: "player.title" },
+  "/learn": { title: "learner.title", signedIn: true },
+  "/learn/courses": { title: "learner.courses", signedIn: true },
+  "/learn/wishlist": { title: "wishlist.title", signedIn: true },
   "/learn/certificates": { title: "certificate.mine", signedIn: true },
   "/learn/certificates/[publicId]": { title: "certificate.title", signedIn: true },
   "/learn/notifications": { title: "messages.title", signedIn: true },
@@ -85,6 +88,9 @@ export function findRoute(address: string): { path: RoutePath; route: Route; fix
   const found = PATTERNS.find(({ test }) => test.test(address));
   return found ? { path: found.path, route: found.route, fixed: false } : null;
 }
+
+/** The learner's menu, in its order. Everyone who is signed in may open all of it. */
+export const LEARNER_MENU = ["/learn", "/learn/courses", "/learn/certificates", "/learn/orders", "/learn/wishlist", "/learn/support", "/learn/settings"] as const satisfies readonly RoutePath[];
 
 export const menuFor = (area: "/admin" | "/creator" | "/super", rights: ReadonlySet<string> | undefined) =>
   LIST.filter(([path, route]) => route.menu && path.startsWith(`${area}/`) && route.rights?.some((right) => rights?.has(right)))
