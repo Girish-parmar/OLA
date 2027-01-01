@@ -35,13 +35,13 @@ export async function proxy(request: NextRequest) {
     `img-src 'self' data: blob: ${new URL(env.supabaseUrl).origin}`,
     "font-src 'self'",
     // Video files go straight from the browser to the video host.
-    `connect-src 'self' ${new URL(env.supabaseUrl).origin} https://video.bunnycdn.com`,
+    `connect-src 'self' ${new URL(env.supabaseUrl).origin} https://video.bunnycdn.com https://api.razorpay.com https://lumberjack.razorpay.com`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    // The video player, and the CAPTCHA when it is switched on.
-    `frame-src https://player.mediadelivery.net${env.captchaSiteKey ? " https://challenges.cloudflare.com" : ""}`,
+    // The video player, the payment window, and the CAPTCHA when it is switched on.
+    `frame-src https://player.mediadelivery.net https://api.razorpay.com https://checkout.razorpay.com${env.captchaSiteKey ? " https://challenges.cloudflare.com" : ""}`,
   ].join("; ");
 
   // Next.js reads the nonce from the request header and adds it to its own scripts.

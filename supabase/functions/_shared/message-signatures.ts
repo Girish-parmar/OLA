@@ -8,12 +8,12 @@ async function matches(secret: string, text: string, signature: string): Promise
   return await crypto.subtle.verify("HMAC", await keyFor(secret), bytes, new TextEncoder().encode(text));
 }
 
-/** True for a call the database signed within the last 5 minutes. */
-export async function isSenderCall(secret: string, headers: Headers, nowSeconds: number): Promise<boolean> {
+/** True for a call to this action that the database signed within the last 5 minutes. */
+export async function isSenderCall(secret: string, headers: Headers, nowSeconds: number, action = "send-emails"): Promise<boolean> {
   const time = headers.get("x-sender-timestamp") ?? "";
   const age = nowSeconds - Number(time);
   if (!/^\d{10}$/.test(time) || age > 300 || age < -60) return false;
-  return await matches(secret, `send-emails:${time}`, headers.get("x-sender-signature") ?? "");
+  return await matches(secret, `${action}:${time}`, headers.get("x-sender-signature") ?? "");
 }
 
 // The link must work for as long as the email exists, so it has no end date. All it can do is withdraw one consent.

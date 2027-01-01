@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import { type Mailer, resend } from "./email.ts";
 import type { Links } from "./email-delivery.ts";
+import { type PaymentProvider, razorpay } from "./payments.ts";
 import { type ActionConfig, createHandler } from "./pipeline.ts";
 import { refreshCatalogue } from "./refresh.ts";
 import { supabasePorts } from "./supabase-ports.ts";
@@ -47,4 +48,13 @@ export function emailFromEnv(): { mailer: Mailer; links: Links } | null {
   const [apiKey, from, siteUrl, unsubscribeSecret, supabaseUrl] = ["EMAIL_API_KEY", "EMAIL_FROM", "SITE_URL", "UNSUBSCRIBE_SECRET", "SUPABASE_URL"].map((name) => Deno.env.get(name) ?? "");
   if (!apiKey || !from || !siteUrl || !supabaseUrl || (unsubscribeSecret ?? "").length < 32) return null;
   return { mailer: resend({ apiKey, from }), links: { siteUrl, unsubscribeSecret: unsubscribeSecret!, unsubscribeUrl: `${supabaseUrl}/functions/v1/unsubscribe` } };
+}
+
+/** Null until both keys are set. Real-money keys are refused everywhere except production. */
+export function paymentsFromEnv(): PaymentProvider | null {
+  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
+  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
+  if (!keyId || !keySecret) return null;
+  if (!keyId.startsWith("rzp_test_") && Deno.env.get("APP_ENV") !== "production") throw new Error("Only test payment keys may be used here");
+  return razorpay({ keyId, keySecret });
 }

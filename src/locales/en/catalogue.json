@@ -49,5 +49,6 @@
   "course.gst": "Includes GST",
   "course.buy": "Buy course",
   "course.enrolFree": "Join for free",
-  "course.notOpen": "Enrolment has not opened yet."
+  "course.notOpen": "Enrolment has not opened yet.",
+  "course.refund": "Refund within {days} days if you have watched {percent}% or less."
 }

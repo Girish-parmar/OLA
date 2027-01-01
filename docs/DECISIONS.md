@@ -3,7 +3,7 @@
 **Status: APPROVED and FROZEN** · approved by the owner on 26 Dec 2026
 Changes need a Change Request (section 14). Approved so far: CR-1 to CR-4, in `CHANGE_REQUESTS.md`.
 
-Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Still open: Q7 (refund rule), Q9 (named people) and Q11 (creator share, only if outside creators sell).
+Approval accepted the defaults in section 15 for Q1 to Q6, Q8 and Q10. Q7 was answered on 1 Jan 2027. Still open: Q9 (named people) and Q11 (creator share, only if outside creators sell).
 
 Sources: `docs/Academy-Master-Prompt.md` (the contract, "MP") and `docs/TASK_PROMPTS.md` (details, "TP").
 R1, R2 and R3 are the releases defined in TP P2.
@@ -136,8 +136,8 @@ Direction is UI, hook, service, data access. Modules never import another module
 | certificates | public_id, enrollment_id, name_snapshot, course_snapshot, issued_at, revoked_at, revoke_reason | P12a |
 | orders, order_items | number, status, subtotal, discount, tax, total (paise), buyer_gstin; course, version, amounts | P13a |
 | payments, payment_events | order_id, provider_id, status, amount; provider_event_id unique, payload_hash | P13a |
-| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, storage_key, tax lines | P13a |
-| ledger_accounts, ledger_transactions, ledger_entries, creator_earnings | code, kind; ref_type, ref_id; debit, credit (paise); shares, hold_until, status | P13a |
+| refunds, invoices, credit_notes | order_id, amount, status, approver_id; sequential number, tax lines. Number counters are in `number_series`. `storage_key` is not made: see CR-12 | P13a |
+| ledger_accounts, ledger_transactions, ledger_entries, creator_earnings | code, kind; ref_type, ref_id; debit, credit (paise); shares, hold_until, status | P13a; `creator_earnings` waits for Q11 |
 | templates, notifications, notification_preferences | event, channel, locale, body; dedupe_key unique, status, attempts; category, channel, enabled | P17a |
 | policies, policy_acceptances, consents | kind, version, effective_at, body; user, version, ip; purpose, granted_at, withdrawn_at | P20a |
 | data_requests, takedown_reports, incidents | kind, status, due_at; category, clock_due_at, status; severity, timeline | P20a |
@@ -201,10 +201,11 @@ Release 1 actions (every action can also return the common codes above):
 | get-video-usage (CR-6) | none | stored, delivered, estimated cost, warning | FORBIDDEN |
 | save-progress | lessonId, positionS, watched ranges | progress | FORBIDDEN |
 | submit-review / post-question | courseId, rating, body / lessonId, body | record | FORBIDDEN (under 30% progress) |
-| create-order | courseIds, billing | orderId, price lines, provider order | ALREADY_OWNED |
+| create-order | courseIds, billing, total shown (checked, never used as the price) | orderId, price lines, provider order | ALREADY_OWNED |
 | verify-payment | orderId, provider ids, signature | order status | PROVIDER_ERROR |
+| reconcile-payments | signed call from the database | counts | UNAUTHENTICATED |
 | webhook-razorpay | signed provider event | acknowledged | UNAUTHENTICATED (bad signature) |
-| request-refund / decide-refund | orderId, reason / refundId, decision | refund | INVALID_STATE |
+| request-refund / decide-refund | orderId, itemId, reason / refundId, decision, reason | refund | INVALID_STATE |
 | verify-certificate | public_id | name, course, date, grade, status | NOT_FOUND |
 | revoke-certificate | id, reason | status | INVALID_STATE |
 | set-consent / accept-policy | purpose, granted / policyId | record | NOT_FOUND |
@@ -338,7 +339,7 @@ Problem · Proposed change · Screens and tables affected · Migration · Risk �
 | Q4 | Expected learners, course hours and monthly budget at launch? | The R1 column in section 11 |
 | Q5 | Is mobile sign-in by SMS needed at launch? It needs DLT registration | Built in P7 behind a flag, on when registration is ready |
 | Q6 | Is DRM needed, or are signed links and a moving watermark enough? | No DRM in R1; you decide in P9 |
-| Q7 | Refund rules: how many days, and any progress limit? | Partly answered on 1 Jan 2027: a refund is possible up to 30% watched. The number of days is not decided, so P23a was built before P13a |
+| Q7 | Refund rules: how many days, and any progress limit? | Answered on 1 Jan 2027: within 30 days of paying and up to 30% watched |
 | Q8 | Does "traffic and routes" mean the website only? | Yes |
 | Q9 | Who are the grievance officer, lawyer, CA and penetration tester? | Needed before P32a |
 | Q10 | Brand name, logo, colours and domain? | Name as given, tokens in section 7, no logo |

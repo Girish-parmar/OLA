@@ -37,6 +37,8 @@ describe("the page list", () => {
   it("finds fixed pages before pages with a part that varies", () => {
     expect(findRoute("/learn/support")).toMatchObject({ path: "/learn/support", fixed: true });
     expect(findRoute("/courses/colour-basics")).toMatchObject({ path: "/courses/[slug]", fixed: false });
+    expect(findRoute("/learn/orders/7f3c")).toMatchObject({ path: "/learn/orders/[id]", fixed: false });
+    expect(findRoute("/learn/colour-basics/7f3c")).toMatchObject({ path: "/learn/[course]/[lesson]" });
     for (const address of ["/courses/[slug]", "/toString"]) expect(findRoute(address)?.fixed ?? false).toBe(false);
     for (const address of ["/courses/a/b", "/nowhere", "/courses/", ""]) expect(findRoute(address), address).toBeNull();
   });

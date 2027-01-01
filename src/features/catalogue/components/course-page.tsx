@@ -1,13 +1,14 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import type { CourseDetail } from "../schemas/catalogue";
 import { CourseCover } from "./course-cover";
 import { accessLabel, priceLabel } from "./labels";
 
-export function CoursePage({ course }: { course: CourseDetail }) {
+/** `buy` is the button and `note` the line below it. Both come from the page, because buying is another module. */
+export function CoursePage({ course, buy, note }: { course: CourseDetail; buy: ReactNode; note: string | null }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <article className="grid min-w-0 content-start gap-8">
@@ -81,10 +82,9 @@ export function CoursePage({ course }: { course: CourseDetail }) {
             </p>
             {course.uses_ai && <p className="text-sm text-muted">{t("course.usesAi")}</p>}
           </div>
-          {/* P13a connects this to checkout. */}
-          <Button disabled aria-describedby="enrolment-note">{course.price_paise === 0 ? t("course.enrolFree") : t("course.buy")}</Button>
+          {buy}
         </div>
-        <p id="enrolment-note" className="mt-2 text-sm text-muted">{t("course.notOpen")}</p>
+        {note && <p id="enrolment-note" className="mt-2 text-sm text-muted">{note}</p>}
       </aside>
     </div>
   );

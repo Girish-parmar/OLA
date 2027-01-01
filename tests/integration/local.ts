@@ -81,3 +81,6 @@ export function testPorts(origins: readonly string[] = []): Ports {
     hitRateLimit: (bucket, max, seconds) => real.hitRateLimit(bucket.startsWith("ip:") ? randomUUID() : bucket, max, seconds),
   };
 }
+
+/** Makes a record older, which no function allows. Only for the local test database. */
+export const ago = (sql: string) => execFileSync("docker", ["exec", "supabase_db_OLA", "psql", "-U", "supabase_admin", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qc", sql], { stdio: ["ignore", "ignore", "inherit"] });
